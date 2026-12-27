@@ -64,13 +64,26 @@ function updateStyle(current:number|null, enabled:boolean, titleAllowed:boolean,
 const editor = createEditor($('#reader'), '', () => {
   stats()
   outline()
-  if (!saving) message.textContent = editor.value === original ? '' : '未保存'
+  if (!saving) message.textContent = editor.value === current.original ? '' : '未保存'
 },updateStyle)
-let original = editor.value
-let raw = original
-let filename = 'Untitled.md'
-let handle:FileSystemFileHandle|null = null
-let browserRevision:string|undefined
+interface FileTab {
+  filename:string
+  raw:string
+  original:string
+  handle:FileSystemFileHandle|null
+  browserRevision?:string
+  source?:TreeFile
+  snapshot?:ReturnType<typeof editor.snapshot>
+  dirty:boolean
+  placeholder:boolean
+  row:HTMLDivElement
+  button:HTMLButtonElement
+  close:HTMLButtonElement
+}
+const tabs:FileTab[] = []
+const tabList = $('#tabs')
+let current:FileTab
+let tabId = 0
 let saving = false
 let active:Element|undefined
 
@@ -138,7 +151,7 @@ function togglePreview() {
 }
 $('#preview').onclick = togglePreview
 
-const tree = createTree($('#tree'), (file,item) => loadFile(file,'createWritable' in item ? item : null))
+const tree = createTree($('#tree'), loadFile)
 const folderInput = $<HTMLInputElement>('#directory')
 const recent = createRecents(async item => {
   if (item.kind === 'directory') showFolder(item)
@@ -146,21 +159,18 @@ const recent = createRecents(async item => {
 })
 const documents = browserDocuments()
 const refreshLibrary = browserLibrary(documents,entry => {
-  replaceDocument(entry.name,entry.contents,null,entry.revision)
+  const existing = tabs.find(tab => tab.browserRevision && tab.filename === entry.name)
+  if (existing) activate(existing)
+  else openDocument(entry.name,entry.contents,undefined,entry.revision)
 })
 refreshLibrary()
 window.addEventListener('focus',() => {
   if (document.body.classList.contains('home')) refreshLibrary()
 })
 
-function enterWorkspace() {
-  document.body.classList.remove('home')
-  document.title = filename + ' — Vleet'
-}
 function showFolder(folder:FileSystemDirectoryHandle|LocalFolder) {
-  if (document.body.classList.contains('home')) {
-    replaceDocument('Untitled.md','',null)
-  }
+  if (!tabs.length) openDocument('Untitled.md','',undefined,undefined,true)
+  else if (document.body.classList.contains('home')) activate(current)
   if ('isSameEntry' in folder) recent(folder)
   tree.open(folder)
   sidebar(true)
@@ -175,59 +185,169 @@ folderInput.onchange = () => {
   folderInput.value = ''
 }
 function stats() {
-  $('#browserBadge').hidden = !browserRevision
-  $('#saveBrowser').textContent = browserRevision ? 'ブラウザに別名で保存' : 'ブラウザに保存'
-  $('#save').title = (browserRevision ? 'ブラウザに保存' : '保存')+' (⌘/Ctrl S)'
+  $('#browserBadge').hidden = !current.browserRevision
+  $('#saveBrowser').textContent = current.browserRevision ? 'ブラウザに別名で保存' : 'ブラウザに保存'
+  $('#save').title = (current.browserRevision ? 'ブラウザに保存' : '保存')+' (⌘/Ctrl S)'
   const text = editor.value
   $('#stats').textContent = Array.from(text).length + ' 文字　 · 　 ' + text.split('\n').length + ' 行'
-  $('#filename span').textContent = filename + (original !== text ? ' *' : '')
-  document.title = $('#filename span').textContent + ' — Vleet'
+  current.dirty = current.original !== text
+  if (current.dirty || current.handle || current.browserRevision) current.placeholder = false
+  const label = current.filename + (current.dirty ? ' *' : '')
+  if (current.button.textContent !== current.filename) current.button.textContent = current.filename
+  current.row.classList.toggle('dirty',current.dirty)
+  current.button.setAttribute('aria-label',current.filename + (current.dirty ? ' 未保存' : ''))
+  current.button.title = label
+  current.close.setAttribute('aria-label',current.filename+' を閉じる')
+  document.title = label + ' — Vleet'
 }
-function replaceDocument(name:string, contents:string, nextHandle:FileSystemFileHandle|null, revision?:string) {
-  if (saving || (editor.value !== original && !confirm('未保存の編集内容を破棄しますか？'))) return
-  enterWorkspace()
-  editor.value = contents.replace(/^\uFEFF/, '')
-  filename = name
-  browserRevision = revision
-  handle = nextHandle
-  if (handle) recent(handle)
-  raw = contents
-  original = editor.value
-  tree.clear()
-  message.textContent = ''
+
+function showHome() {
+  if (saving) return
+  document.body.classList.add('home')
+  document.title = 'Vleet'
+  $('#resume').hidden = !tabs.length
+  $('#resume').textContent = tabs.length ? '編集に戻る（'+tabs.length+' タブ）' : ''
+  recent()
+  refreshLibrary()
+  $('#startNew').focus()
+}
+$('#resume').onclick = () => activate(current)
+
+function activate(tab:FileTab) {
+  if (saving || browserDialog.open || !tabs.includes(tab)) return false
+  document.body.classList.remove('home')
+  if (current !== tab) {
+    if (tabs.includes(current)) {
+      current.snapshot = editor.snapshot()
+      current.button.setAttribute('aria-selected','false')
+      current.button.tabIndex = -1
+      current.row.classList.remove('current')
+    }
+    current = tab
+    if (tab.snapshot) {
+      editor.restore(tab.snapshot)
+      tab.snapshot = undefined
+    } else {
+      editor.value = tab.raw.replace(/^\uFEFF/, '')
+      tab.original = editor.value
+    }
+  }
+  tab.button.setAttribute('aria-selected','true')
+  tab.button.tabIndex = 0
+  tab.row.classList.add('current')
+  $('#reader').setAttribute('aria-labelledby',tab.button.id)
+  tree.select(tab.source)
+  message.textContent = tab.dirty ? '未保存' : ''
   stats()
+  tab.row.scrollIntoView({block:'nearest',inline:'nearest'})
   outline()
   if (compact.matches) sidebar(false)
   return true
 }
 
-async function loadFile(file:File|undefined, nextHandle:FileSystemFileHandle|null = null) {
+function removeTab(tab:FileTab) {
+  const index = tabs.indexOf(tab)
+  tabs.splice(index,1)
+  tab.row.remove()
+  return index
+}
+function closeTab(tab:FileTab) {
+  if (saving || browserDialog.open || !tabs.includes(tab)) return
+  if (tab.dirty && !confirm('「'+tab.filename+'」の未保存の編集内容を破棄して閉じますか？')) return
+  const index = removeTab(tab)
+  if (tab !== current) return
+  if (tabs.length) activate(tabs[index] ?? tabs[index-1])
+  else {
+    tree.clear()
+    showHome()
+    editor.value = ''
+  }
+}
+
+function openDocument(filename:string,raw:string,source?:TreeFile,revision?:string,placeholder=false) {
+  if (saving || browserDialog.open) return false
+  const existing = source && tabs.find(tab => tab.source === source)
+  if (existing) return activate(existing)
+  if (tabs.length && current.placeholder && !current.dirty) removeTab(current)
+  const row = document.createElement('div')
+  const button = document.createElement('button')
+  const close = document.createElement('button')
+  const tab:FileTab = {
+    filename, raw, original:'', source, browserRevision:revision,
+    handle:source && 'createWritable' in source ? source : null,
+    dirty:false, placeholder, row, button, close
+  }
+  row.className = 'fileTab'
+  row.setAttribute('role','presentation')
+  button.id = 'fileTab' + (++tabId)
+  button.setAttribute('role','tab')
+  button.setAttribute('aria-controls','reader')
+  button.onclick = () => activate(tab)
+  close.className = 'closeTab'
+  close.textContent = '×'
+  close.title = '閉じる'
+  close.tabIndex = -1
+  close.onclick = () => closeTab(tab)
+  button.onkeydown = event => {
+    const i = tabs.indexOf(tab)
+    const n = tabs.length
+    const targets:Record<string,number> = {ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}
+    if (event.key === 'Delete' || event.key === 'Backspace') closeTab(tab)
+    else if (event.key in targets) activate(tabs[targets[event.key]])
+    else return
+    event.preventDefault()
+    if (tabs.length) current.button.focus()
+  }
+  row.append(button,close)
+  tabList.append(row)
+  tabs.push(tab)
+  if (tab.handle) recent(tab.handle)
+  return activate(tab)
+}
+
+async function findOpenFile(source:TreeFile) {
+  for (const tab of tabs) {
+    if (tab.source === source || tab.handle === source) return tab
+    if (tab.handle && 'isSameEntry' in source && await source.isSameEntry(tab.handle)) return tab
+  }
+}
+async function loadFile(file:File|undefined, source?:TreeFile) {
   if (!file) return
   try {
-    return replaceDocument(file.name, await readMarkdown(file), nextHandle)
+    const existing = source && await findOpenFile(source)
+    if (existing) {
+      existing.source = source
+      return activate(existing)
+    }
+    return openDocument(file.name, await readMarkdown(file),source)
   } catch {
     alert('読み込めませんでした。UTF-8 のテキストファイルを選択してください。')
   }
 }
 
 const picker = $<HTMLInputElement>('#picker')
-const types:FilePickerAcceptType[] = [{description:'Markdown', accept:{'text/markdown':['.md','.markdown','.mdown','.txt']}}]
 $('.open').onclick = async () => {
   if (saving) return
   if (!window.showOpenFilePicker) return picker.click()
   try {
-    const [selected] = await window.showOpenFilePicker({types})
-    await loadFile(await selected.getFile(), selected)
+    const selected = await window.showOpenFilePicker({types,multiple:true})
+    for (const item of selected) await loadFile(await item.getFile(),item)
   } catch (error) {
     if (!(error instanceof DOMException && error.name === 'AbortError')) picker.click()
   }
 }
-picker.onchange = () => {
-  loadFile(picker.files?.[0])
+picker.onchange = async () => {
+  const files = Array.from(picker.files ?? [])
   picker.value = ''
+  for (const file of files) await loadFile(file)
 }
-$('#new').onclick = () => replaceDocument('Untitled.md', '', null)
+$('#new').onclick = () => {
+  let name = 'Untitled.md'
+  for (let n=2;tabs.some(tab => tab.filename === name);n++) name = 'Untitled '+n+'.md'
+  openDocument(name,'')
+}
 
+const types:FilePickerAcceptType[] = [{description:'Markdown', accept:{'text/markdown':['.md','.markdown','.mdown','.txt']}}]
 function download(name:string,blob:Blob) {
   const link = document.createElement('a')
   link.download = name
@@ -242,8 +362,8 @@ $('#saveBrowser').onclick = () => {
   $('#options').hidePopover()
   if (saving) return
   const title = editor.headings.find(item => item.level === 1)?.name
-  browserName.value = browserRevision ? exportName()+' のコピー' :
-    filename === 'Untitled.md' && title ? title : exportName()
+  browserName.value = current.browserRevision ? exportName()+' のコピー' :
+    /^Untitled(?: \d+)?\.md$/.test(current.filename) && title ? title : exportName()
   $('#browserWarning').textContent = ''
   browserDialog.showModal()
   browserName.select()
@@ -263,22 +383,23 @@ $('#browserForm').onsubmit = event => {
 async function saveBrowser(name:string,revision?:string) {
   if (saving) return
   const text = editor.value
-  const contents = serializeMarkdown(text,raw)
+  const contents = serializeMarkdown(text,current.raw)
   saving = true
   message.textContent = '保存中…'
   browserName.disabled = $<HTMLButtonElement>('#confirmBrowser').disabled = $<HTMLButtonElement>('#cancelBrowser').disabled = true
   try {
-    browserRevision = await documents.save(name,contents,revision)
-    filename = name
-    handle = null
-    original = text
-    raw = contents
+    current.browserRevision = await documents.save(name,contents,revision)
+    current.filename = name
+    current.handle = null
+    current.original = text
+    current.raw = contents
+    current.source = undefined
     tree.clear()
     if (browserDialog.open) browserDialog.close()
     stats()
-    message.textContent = editor.value === original ? 'ブラウザに保存しました' : '未保存'
+    message.textContent = editor.value === current.original ? 'ブラウザに保存しました' : '未保存'
   } catch (error) {
-    message.textContent = editor.value === original ? '' : '未保存'
+    message.textContent = editor.value === current.original ? '' : '未保存'
     if (browserDialog.open) $('#browserWarning').textContent = browserError(error)
     else alert(browserError(error)+' 編集内容は残っています。別名で保存してください。')
   } finally {
@@ -288,34 +409,42 @@ async function saveBrowser(name:string,revision?:string) {
 }
 
 async function save(asCopy:boolean) {
-  if (saving || browserDialog.open) return
-  if (!asCopy && browserRevision) return saveBrowser(filename,browserRevision)
+  if (saving || browserDialog.open || !tabs.length) return
+  if (!asCopy && current.browserRevision) return saveBrowser(current.filename,current.browserRevision)
   const text = editor.value
-  const contents = serializeMarkdown(text, raw)
-  const suggestedName = filename
+  const contents = serializeMarkdown(text, current.raw)
+  const suggestedName = current.filename
   saving = true
   message.textContent = '保存中…'
   try {
-    let target = asCopy ? null : handle
+    let target = asCopy ? null : current.handle
     if (!target && !window.showSaveFilePicker) {
       download(suggestedName,new Blob([contents], {type:'text/markdown;charset=utf-8'}))
       message.textContent = 'ダウンロードを確認してください'
       return
     }
     target ??= await window.showSaveFilePicker({suggestedName, types})
-    const same = handle && (target === handle || await target.isSameEntry(handle))
-    await writeMarkdown(target, contents, same ? raw : undefined)
-    browserRevision = undefined
-    handle = target
-    filename = target.name
-    raw = contents
-    original = text
-    recent(handle)
-    if (!same) tree.clear()
+    const same = current.handle && (target === current.handle || await target.isSameEntry(current.handle))
+    if (!same && await findOpenFile(target)) {
+      message.textContent = current.dirty ? '未保存' : ''
+      alert('保存先は別のタブで開いています。別のファイル名を選んでください。')
+      return
+    }
+    await writeMarkdown(target, contents, same ? current.raw : undefined)
+    current.browserRevision = undefined
+    current.handle = target
+    current.filename = target.name
+    current.raw = contents
+    current.original = text
+    recent(current.handle)
+    if (!same) {
+      current.source = undefined
+      tree.clear()
+    }
     stats()
-    message.textContent = editor.value === original ? '保存しました' : '未保存'
+    message.textContent = editor.value === current.original ? '保存しました' : '未保存'
   } catch (error) {
-    message.textContent = editor.value === original ? '' : '未保存'
+    message.textContent = editor.value === current.original ? '' : '未保存'
     if (!(error instanceof DOMException && error.name === 'AbortError')) {
       alert('保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。')
     }
@@ -330,7 +459,7 @@ $('#saveAs').onclick = () => {
 }
 
 function exportName() {
-  return filename.replace(/\.(md|mdown|markdown|txt)$/i,'') || 'Untitled'
+  return current.filename.replace(/\.(md|mdown|markdown|txt)$/i,'') || 'Untitled'
 }
 
 // Load converters on demand, including when the editor is opened via file://.
@@ -391,14 +520,18 @@ window.ondragleave = event => {
 }
 window.addEventListener('drop', async event => {
   document.body.classList.remove('drag')
-  const file = event.dataTransfer?.files[0]
-  if (!file) return
+  const transfer = event.dataTransfer
+  if (!transfer?.files.length) return
   event.preventDefault()
   event.stopPropagation()
-  const item = [...event.dataTransfer!.items].find(item => item.kind === 'file')
-  const dropped = await item?.getAsFileSystemHandle?.().catch(() => null) as RecentHandle|null|undefined
-  if (dropped?.kind === 'directory') return showFolder(dropped)
-  loadFile(file, dropped?.kind === 'file' ? dropped : null)
+  const files = Array.from(transfer.files)
+  const handles = [...transfer.items].filter(item => item.kind === 'file')
+    .map(item => item.getAsFileSystemHandle?.().catch(() => null))
+  for (const [index,file] of files.entries()) {
+    const dropped = await handles[index] as RecentHandle|null|undefined
+    if (dropped?.kind === 'directory') showFolder(dropped)
+    else await loadFile(file, dropped?.kind === 'file' ? dropped : undefined)
+  }
 }, true)
 window.addEventListener('keydown', event => {
   if (browserDialog.open) {
@@ -419,7 +552,7 @@ window.addEventListener('keydown', event => {
   }
 }, true)
 window.onbeforeunload = event => {
-  if (saving || editor.value !== original) {
+  if (saving || tabs.some(tab => tab.dirty)) {
     event.preventDefault()
     event.returnValue = true
   }
@@ -427,18 +560,11 @@ window.onbeforeunload = event => {
 
 $('#startSample').onclick = () => {
   const {folder,first} = VleetSamples
-  if (!replaceDocument(first.name,first.text,null)) return
+  if (!openDocument(first.name,first.text,first)) return
   tree.open(folder,first)
   if (!compact.matches) sidebar(true)
 }
 $('#startNew').onclick = () => $('#new').click()
 $('#startFile').onclick = $('#dropZone').onclick = () => $('.open').click()
 $('#startFolder').onclick = () => $('#folderOpen').click()
-$('.brand').onclick = () => {
-  if (!replaceDocument('Untitled.md','',null)) return
-  document.body.classList.add('home')
-  document.title = 'Vleet'
-  recent()
-  refreshLibrary()
-  $('#startNew').focus()
-}
+$('.brand').onclick = showHome

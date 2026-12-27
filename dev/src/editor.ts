@@ -235,6 +235,16 @@ export function createEditor(parent:HTMLElement, initial:string, onChange:()=>vo
   const state = (doc:string) => EditorState.create({doc,extensions})
   const view = new EditorView({parent,state:state(initial)})
   return {
+    snapshot() {
+      return {state:view.state, scroll:view.scrollSnapshot()}
+    },
+    restore(saved:{state:EditorState,scroll:StateEffect<unknown>}) {
+      const enabled = this.preview
+      view.contentDOM.blur()
+      view.setState(saved.state)
+      view.dispatch({effects:[focus.of(false),toggle.of(enabled),saved.scroll]})
+      reportStyle(view.state)
+    },
     get value() { return view.state.doc.toString() },
     get exportHtml() { return exportHtml(md,view.state.doc.toString()) },
     get html() { return md.render(view.state.doc.toString()) },

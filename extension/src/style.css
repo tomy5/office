@@ -48,7 +48,7 @@ body.dark:not(.home) :is(aside,main,footer){
  --ink:#fafafa;--text:#e4e4e4;--muted:#bdbdbd;--accent:#fafafa;
  --heading:#fafafa;--prose:#e8e8e8;--shade:#3a3a3a
 }
-header,footer,button,.brand,#filename,.modes,aside h2,footer span{display:flex;align-items:center;gap:8px}
+header,footer,button,.brand,.modes,aside h2,footer span{display:flex;align-items:center;gap:8px}
 header,footer{grid-column:1/-1;padding:0 24px}
 header{border-bottom:1px solid var(--line);gap:10px;background:var(--bar)}
 svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
@@ -58,9 +58,26 @@ button:hover{background:var(--tint);color:var(--accent)}
 .brand,.welcome h1{font-family:Outfit,var(--ui);font-weight:700;letter-spacing:-.0167em}
 .brand{font-size:23px;color:var(--ink)}
 .brand img{width:30px;height:auto}
-#filename{border-left:1px solid var(--line);padding-left:22px;margin-left:6px;height:24px;min-width:0}
-#filename span,nav button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#filename svg{color:var(--accent)}
+nav button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tabs{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;padding:3px 1px}
+.fileTab{display:flex;align-items:center;flex:none;max-width:210px;border-radius:8px;padding-right:4px}
+.fileTab.dirty:before{content:"*";padding-left:9px;font-weight:700}
+#tabs .dirty [role=tab]{padding-left:4px}
+.fileTab:hover{background:var(--soft)}
+.fileTab.current{background:var(--bg);box-shadow:0 1px 3px #16143022}
+#tabs [role=tab]{display:block;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:13px;padding:9px 8px 9px 12px}
+#tabs [role=tab]:hover{background:none}
+#tabs [aria-selected=true]{font-weight:650}
+#tabs .closeTab{flex:none;width:25px;height:25px;padding:0;font:17px/1 var(--ui);border-radius:6px}
+#tabs button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#resume{margin:0 auto 12px;max-width:100%;overflow-wrap:anywhere;background:var(--action);color:var(--on-action)}
+@media(max-width:900px){
+ body:not(.home){grid-template-rows:102px minmax(0,1fr) 32px}
+ body:not(.home) header{flex-wrap:wrap;row-gap:0}
+ #tabs{order:1;flex:0 0 100%;font-size:12px}
+ body:not(.home) #sidebar{top:102px}
+ body:not(.home) #styles{top:102px;max-height:calc(100dvh - 136px)}
+}
 #toggle,#theme{color:var(--accent)}
 #new{color:var(--accent)}
 footer span:last-child{color:var(--muted)}
@@ -107,11 +124,9 @@ footer svg{width:14px;height:14px}
 @media(max-width:900px){
  #sidebar{z-index:10;position:fixed;inset:68px 0 32px;box-shadow:6px 0 15px #16143012}
  header{gap:8px;padding:0 14px}
- #filename{padding-left:10px}
 }
 @media(max-width:720px){
- header button span,#filename svg{display:none}
- #filename{font-size:12px;margin:0}
+ header button span{display:none}
  .brand{font-size:18px;gap:4px}
  .brand img{width:25px}
  header{gap:4px;padding:0 10px}
@@ -140,7 +155,7 @@ header .open:hover{background:var(--tint)}
  header button,header .open,#save{padding:8px}
 }
 @media(max-width:780px){
- header .open span,.modes svg,#filename svg{display:none}
+ header .open span,.modes svg{display:none}
  .modes span,#save span{display:inline}
  .brand{font-size:18px;gap:3px}
  .brand img{width:24px}
@@ -148,12 +163,9 @@ header .open:hover{background:var(--tint)}
 @media(max-width:560px){
  .brand,#save span,footer span:last-child{display:none}
  header button,header .open,#save,#more,.modes button{padding:6px}
- #filename{border:none;padding:0}
  header{gap:2px;padding:0 6px}
 }
-@media(max-width:390px){
- #filename{display:none}
-}
+
 
 #reader,.cm-editor{height:100%;min-height:0}
 #reader .cm-editor{color:var(--prose);outline:none;font:15px/1.8 var(--code);font-variant-ligatures:none}
@@ -267,7 +279,6 @@ body.home{display:block}
 @media(max-width:410px){
  .brand img{width:21px}
  header #styleToggle,header button,header .open,#save,#more,#preview{padding:5px}
- #filename{display:none}
 }
 
 ::highlight(vleet-selection){background:var(--action);color:var(--on-action)}

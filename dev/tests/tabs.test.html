@@ -1,0 +1,110 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vleet タブの確認</title>
+<pre id="results"></pre>
+<iframe width="820" height="520" src="../../extension/index.html"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const results = document.querySelector('#results')
+function check(ok,label) {
+  if (!ok) throw Error(label)
+  results.textContent += 'PASS '+label+'\n'
+}
+frame.onload = async () => {
+  const win = frame.contentWindow
+  const doc = win.document
+  const find = selector => doc.querySelector(selector)
+  const click = selector => find(selector).click()
+  const tabs = () => [...doc.querySelectorAll('[role=tab]')]
+  const wait = async predicate => {
+    for (let i=0; i<100; i++) {
+      await new Promise(resolve => win.requestAnimationFrame(resolve))
+      if (predicate()) return
+    }
+    throw Error('timeout: '+predicate)
+  }
+  try {
+    win.confirm = () => false
+    click('#startSample')
+    await wait(() => find('#tree button'))
+    const first = tabs()[0]
+    const files = [...doc.querySelectorAll('#tree button')]
+    const other = files.find(item => item.title !== first.title)
+    click('#styleList [data-level="2"]')
+    check(first.title.endsWith('*'),'未保存マーク')
+    other.click()
+    await wait(() => tabs().length === 2)
+    check(!doc.title.includes('*') && doc.title.includes(other.title),'別ファイルは未変更')
+    const leave = new win.Event('beforeunload',{cancelable:true})
+    check(!win.dispatchEvent(leave),'背面タブの未保存警告')
+    files.find(item => first.title.startsWith(item.title)).click()
+    await wait(() => first.getAttribute('aria-selected') === 'true')
+    check(tabs().length === 2 && doc.title.includes('*'),'ツリーから再選択しても重複しない')
+    check(find('#tree [aria-current]').title === 'Markdown入門.md','ツリーの選択復元')
+    click('.closeTab')
+    check(tabs().length === 2,'未保存タブを閉じる操作のキャンセル')
+    click('.brand')
+    click('#resume')
+    check(doc.title.includes('*') && tabs().length === 2,'起動画面から復帰')
+    click('#preview')
+    check(find('.cm-content').textContent.startsWith('## '),'編集内容の復元')
+    const scroller = find('.cm-scroller')
+    await wait(() => scroller.scrollHeight > 1000)
+    scroller.scrollTop = 600
+    await wait(() => scroller.scrollTop > 500)
+    tabs()[1].click()
+    first.click()
+    await wait(() => scroller.scrollTop > 500)
+    check(true,'スクロール位置の復元')
+    win.confirm = () => true
+    click('.closeTab')
+    check(tabs().length === 1 && doc.title.includes(other.title),'閉じたら隣へ移動')
+    click('.closeTab')
+    check(doc.body.classList.contains('home') && find('#resume').hidden,'最後のタブから起動画面へ')
+    const selection = new DataTransfer()
+    for (const text of ['one','two']) selection.items.add(new File([text],'same.md'))
+    find('#picker').files = selection.files
+    find('#picker').dispatchEvent(new Event('change'))
+    await wait(() => tabs().length === 2)
+    check(find('.cm-content').textContent.includes('two'),'同名ファイルの複数選択')
+    tabs()[1].dispatchEvent(new win.KeyboardEvent('keydown',{key:'ArrowLeft'}))
+    check(find('.cm-content').textContent.includes('one'),'矢印キーで切り替え')
+    click('#new')
+    click('#new')
+    check(tabs()[2].title !== tabs()[3].title,'新規タブの連番')
+    frame.width = '375'
+    await wait(() => win.innerWidth === 375)
+    check(doc.body.scrollWidth <= win.innerWidth && find('#tabs').clientWidth > 0,'狭い画面のタブ表示')
+    const written = []
+    function mockHandle(name) {
+      const file = new File(['# '+name],name)
+      return {
+        name, kind:'file', getFile:async () => file,
+        isSameEntry:async item => item.name === name,
+        createWritable:async () => ({write:async text => written.push([name,text]),close:async () => {}})
+      }
+    }
+    const a = mockHandle('a.md'), b = mockHandle('b.md')
+    win.showOpenFilePicker = async () => [a,b]
+    click('.open')
+    await wait(() => tabs().length === 6)
+    click('#styleList [data-level="2"]')
+    tabs()[4].click()
+    click('#styleList [data-level="3"]')
+    tabs()[5].click()
+    click('#save')
+    await wait(() => written.length === 1 && !tabs()[5].title.endsWith('*'))
+    check(written[0][0] === 'b.md' && written[0][1] === '## b.md' && tabs()[4].title.endsWith('*'),'選択したタブだけを元のファイルに保存')
+    win.showOpenFilePicker = async () => [mockHandle('a.md')]
+    click('.open')
+    await wait(() => tabs()[4].getAttribute('aria-selected') === 'true')
+    check(tabs().length === 6 && tabs()[4].title.endsWith('*'),'同じファイルの再選択で未保存内容を維持')
+    const content = find('.cm-content')
+    content.focus()
+    const mac = /Mac/.test(win.navigator.platform)
+    content.dispatchEvent(new win.KeyboardEvent('keydown',{key:'z',code:'KeyZ',keyCode:90,metaKey:mac,ctrlKey:!mac,bubbles:true,cancelable:true}))
+    check(!tabs()[4].title.endsWith('*') && content.textContent.includes('# a.md'),'切り替え後の元に戻す')
+    results.textContent += 'DONE'
+  } catch(error) { results.textContent += 'FAIL '+error.message+'\n'+error.stack }
+}
+</script>

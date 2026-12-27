@@ -1,6 +1,12 @@
 "use strict";
 function createTree(root, openFile) {
+  const buttons = /* @__PURE__ */ new WeakMap();
   let selected;
+  function select(item) {
+    if (selected) buttons.get(selected)?.removeAttribute("aria-current");
+    selected = item;
+    if (item) buttons.get(item)?.setAttribute("aria-current", "true");
+  }
   const collator = new Intl.Collator("ja", { numeric: true });
   function label(element, icon, name) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -12,7 +18,7 @@ function createTree(root, openFile) {
     span.textContent = element.title = name;
     element.append(svg, span);
   }
-  function directory(handle, current) {
+  function directory(handle) {
     const node = document.createElement("details");
     const summary = document.createElement("summary");
     const children = document.createElement("div");
@@ -37,16 +43,11 @@ function createTree(root, openFile) {
           }
           const button = document.createElement("button");
           label(button, "file", item.name);
-          if (item === current) {
-            selected = button;
-            button.setAttribute("aria-current", "true");
-          }
+          buttons.set(item, button);
+          if (item === selected) button.setAttribute("aria-current", "true");
           button.onclick = async () => {
             try {
-              if (await openFile(await item.getFile(), item)) {
-                selected = button;
-                button.setAttribute("aria-current", "true");
-              }
+              if (await openFile(await item.getFile(), item)) select(item);
             } catch {
               alert("ファイルを開けません。フォルダを開き直してください。");
             }
@@ -61,11 +62,13 @@ function createTree(root, openFile) {
     return node;
   }
   return {
+    select,
     clear() {
-      selected?.removeAttribute("aria-current");
+      select();
     },
     open(handle, current) {
-      const node = directory(handle, current);
+      select(current);
+      const node = directory(handle);
       root.replaceChildren(node);
       node.open = true;
     }

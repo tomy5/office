@@ -38,7 +38,8 @@
 <header>
 <button id="toggle" title="サイドバーの表示切替" aria-controls="sidebar"><svg><use href="#panel"/></svg></button>
 <button class="brand" title="起動画面に戻る"><img src="assets/icons/128.png" alt="">Vleet</button>
-<span id="filename"><svg><use href="#file"/></svg><span>Untitled.md</span><small id="browserBadge" hidden>ブラウザ内</small></span>
+<div id="tabs" role="tablist" aria-label="開いている文書"></div>
+<small id="browserBadge" hidden>ブラウザ内</small>
 <div class="modes">
 <button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>
 </div>
@@ -57,7 +58,7 @@
 <button id="pdf">PDF で保存 <small>.pdf</small></button>
 </div>
 </div>
-<input id="picker" type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
+<input id="picker" multiple type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
 </header>
 <dialog id="browserDialog" aria-labelledby="browserHeading">
 <form id="browserForm">
@@ -77,7 +78,7 @@
 <nav></nav>
 </aside>
 <main>
-<div id="reader"></div>
+<div id="reader" role="tabpanel"></div>
 <section id="start" aria-label="起動画面">
 <div class="welcome">
 <h1><img src="assets/icons/128.png" alt="">Vleet</h1>
@@ -91,6 +92,7 @@
 <button id="startFile"><svg><use href="#file"/></svg>ファイルを開く</button>
 <button id="startFolder"><svg><use href="#folder"/></svg>フォルダを開く</button>
 </div>
+<button id="resume" hidden></button>
 <button id="startSample"><svg><use href="#book"/></svg>サンプルを開く</button>
 <section id="library" hidden>
 <div class="recentTitle"><h2><svg><use href="#saveIcon"/></svg>ブラウザに保存した文書</h2></div>
