@@ -47,9 +47,22 @@ HTML は文字として表示し、画像は説明文のみ表示します。外
 
 英数字とロゴは Inter、日本語の操作画面と見出しは Zen Kaku Gothic New、日本語本文は Noto Sans JP、コードと Markdown 原文の英数字は JetBrains Mono を使います。4書体を同梱しているため、フォントのインストールや外部配信サービスへの接続は不要です。絵文字や同梱書体にない文字の表示は環境によって変わります。
 
+## フォルダ構成
+
+起動用の `index.html` と Chrome 拡張用の `manifest.json` はプロジェクト直下に置いています。
+
+| フォルダ | 内容 |
+| --- | --- |
+| `src/` | エディター、ファイル操作、拡張機能の処理、スタイル |
+| `assets/` | アイコンと背景画像 |
+| `vendor/` | 同梱ライブラリ、フォント、ライセンス |
+| `scripts/` | ビルド用スクリプト |
+| `tests/` | 自動テストとブラウザ確認用ページ |
+| `dist/` | 配布用の拡張機能と ZIP |
+
 ## 開発
 
-`npm run build` は `copy-fonts.js` を使って Fontsource の WOFF2 ファイルと各ライセンスを `vendor/` にコピーします。
+`npm run build` は `scripts/copy-fonts.js` を使って Fontsource の WOFF2 ファイルと各ライセンスを `vendor/` にコピーします。
 
 Markdown の解析には markdown-it のブラウザ版を同梱しています。更新時は依存バージョンとロックファイルを更新し、以下の手順で配布物とライセンスを同期します。
 
@@ -58,12 +71,12 @@ npm ci --ignore-scripts
 cp node_modules/markdown-it/dist/browser/markdown-it.umd.min.js vendor/
 cp node_modules/markdown-it/LICENSE vendor/
 npm run build
-node --check app.js
+node --check src/app.js
 ```
 
-editor.js を変更したら `npm run build` で CodeMirror と highlight.js を含む vendor/editor.min.js を再生成します。依存ライブラリ更新時は vendor/EDITOR-LICENSES.txt も同期します。
+`src/editor.js` を変更したら `npm run build` で CodeMirror と highlight.js を含む vendor/editor.min.js を再生成します。依存ライブラリ更新時は vendor/EDITOR-LICENSES.txt も同期します。
 
-tree.test.html を開くと、サンプルの階層でツリーの展開と文書の切り替えを確認できます。
+`tests/tree.test.html` を開くと、サンプルの階層でツリーの展開と文書の切り替えを確認できます。
 
 Node.js 22 以降で `npm test` を実行します。配布用 ZIP は zip と unzip コマンドのある環境で `npm run package` により dist/Leet.zip に生成し、dist/Leet/ に展開します。
 

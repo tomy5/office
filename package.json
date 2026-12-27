@@ -2,9 +2,9 @@
   "name": "leet",
   "private": true,
   "scripts": {
-    "package": "npm run build && mkdir -p dist && zip -q -FS dist/Leet.zip manifest.json background.js files.js tree.js recent.js index.html app.js style.css landscape.svg icons/*.png vendor/* && unzip -oq dist/Leet.zip -d dist/Leet",
+    "package": "npm run build && mkdir -p dist && zip -q -FS dist/Leet.zip manifest.json index.html src/background.js src/files.js src/tree.js src/recent.js src/app.js src/style.css assets/landscape.svg assets/icons/*.png vendor/* && unzip -oq dist/Leet.zip -d dist/Leet",
     "test": "node --test",
-    "build": "node copy-fonts.js && esbuild editor.js --bundle --minify --outfile=vendor/editor.min.js"
+    "build": "node scripts/copy-fonts.js && esbuild src/editor.js --bundle --minify --outfile=vendor/editor.min.js"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.2",

@@ -1,11 +1,11 @@
-@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("vendor/inter-latin-wght-normal.woff2") format("woff2")}
-@font-face{font-family:"Inter";font-style:italic;font-weight:100 900;font-display:swap;src:url("vendor/inter-latin-wght-italic.woff2") format("woff2")}
-@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url("vendor/jetbrains-mono-latin-wght-normal.woff2") format("woff2")}
-@font-face{font-family:"JetBrains Mono";font-style:italic;font-weight:100 800;font-display:swap;src:url("vendor/jetbrains-mono-latin-wght-italic.woff2") format("woff2")}
-@font-face{font-family:"Noto Sans JP";font-style:normal;font-weight:100 900;font-display:swap;src:url("vendor/noto-sans-jp-japanese-wght-normal.woff2") format("woff2")}
-@font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:400;font-display:swap;src:url("vendor/zen-kaku-gothic-new-japanese-400-normal.woff2") format("woff2")}
-@font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:500;font-display:swap;src:url("vendor/zen-kaku-gothic-new-japanese-500-normal.woff2") format("woff2")}
-@font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:700;font-display:swap;src:url("vendor/zen-kaku-gothic-new-japanese-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("../vendor/inter-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:italic;font-weight:100 900;font-display:swap;src:url("../vendor/inter-latin-wght-italic.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url("../vendor/jetbrains-mono-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:italic;font-weight:100 800;font-display:swap;src:url("../vendor/jetbrains-mono-latin-wght-italic.woff2") format("woff2")}
+@font-face{font-family:"Noto Sans JP";font-style:normal;font-weight:100 900;font-display:swap;src:url("../vendor/noto-sans-jp-japanese-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:400;font-display:swap;src:url("../vendor/zen-kaku-gothic-new-japanese-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:500;font-display:swap;src:url("../vendor/zen-kaku-gothic-new-japanese-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:700;font-display:swap;src:url("../vendor/zen-kaku-gothic-new-japanese-700-normal.woff2") format("woff2")}
 
 :root{
  --ui:Inter,"Zen Kaku Gothic New","Noto Sans JP",sans-serif;
@@ -187,7 +187,7 @@ body.home{display:block}
 .home header{position:absolute;right:0;top:12px;padding:0 16px;background:none;border:none;z-index:2}
 .home #theme{border:1px solid var(--line);background:var(--bg);border-radius:50%}
 .home main{height:100%;overflow:auto;isolation:isolate}
-.home main:before{content:"";position:fixed;inset:auto 0 0;height:clamp(140px,20vw,360px);background:center bottom/cover url(landscape.svg);mask-image:linear-gradient(transparent,#000 95%);opacity:.33;filter:hue-rotate(-30deg) saturate(.65);z-index:-1;pointer-events:none}
+.home main:before{content:"";position:fixed;inset:auto 0 0;height:clamp(140px,20vw,360px);background:center bottom/cover url(../assets/landscape.svg);mask-image:linear-gradient(transparent,#000 95%);opacity:.33;filter:hue-rotate(-30deg) saturate(.65);z-index:-1;pointer-events:none}
 .home main{background:linear-gradient(155deg,var(--bar),var(--paper) 52%,var(--tint))}
 .dark.home main:before{opacity:.23}
 .welcome{width:min(640px,90%);margin:auto;text-align:center;padding:clamp(44px,10vh,115px) 0 60px}

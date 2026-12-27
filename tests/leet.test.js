@@ -3,10 +3,10 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
 const files = {TextDecoder}
-vm.runInNewContext(fs.readFileSync('files.js','utf8'), files)
+vm.runInNewContext(fs.readFileSync('src/files.js','utf8'), files)
 
 test('ツールバーから拡張内のタブを作成する', () => {
-  const manifest = require('./manifest.json')
+  const manifest = require('../manifest.json')
   let click, opened
   const chrome = {
     action:{onClicked:{addListener(fn){click = fn}}},
@@ -54,7 +54,7 @@ test('書き込みの確定失敗を呼び出し元に伝える', async () => {
 
 test('別フォルダの同名ファイルを区別して開ける', async () => {
   const context = {}
-  vm.runInNewContext(fs.readFileSync('tree.js','utf8'), context)
+  vm.runInNewContext(fs.readFileSync('src/tree.js','utf8'), context)
   const files = ['資料/下書き/README.md','資料/README.md'].map(webkitRelativePath =>
     ({name:'README.md',webkitRelativePath}))
   const root = context.directoryFromFiles(files)
