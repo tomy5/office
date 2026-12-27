@@ -20,17 +20,13 @@ md.renderer.rules.image = (tokens, index) =>
   md.utils.escapeHtml('[画像：' + (tokens[index].content || '説明なし') + ']')
 
 const colors = HighlightStyle.define([
-  {tag:tags.heading, color:'var(--accent)', fontWeight:'bold'},
-  {tag:tags.heading2, color:'var(--blue)', fontWeight:'bold'},
-  {tag:tags.heading3, color:'var(--green)', fontWeight:'bold'},
-  {tag:tags.heading4, color:'var(--orange)', fontWeight:'bold'},
-  {tag:[tags.heading5,tags.heading6], color:'var(--rose)', fontWeight:'bold'},
-  {tag:tags.strong, color:'var(--accent)', fontWeight:'bold'},
-  {tag:tags.emphasis, color:'var(--rose)', fontStyle:'italic'},
+  {tag:tags.heading, color:'var(--heading)', fontWeight:'bold'},
+  {tag:tags.strong, fontWeight:'bold'},
+  {tag:tags.emphasis, fontStyle:'italic'},
   {tag:tags.strikethrough, textDecoration:'line-through'},
-  {tag:[tags.url, tags.link], color:'var(--blue)'},
+  {tag:[tags.url, tags.link], color:'var(--link)'},
   {tag:tags.quote, color:'var(--quote-text)'},
-  {tag:[tags.processingInstruction,tags.meta], color:'var(--rose)'}
+  {tag:[tags.processingInstruction,tags.meta], color:'var(--muted)'}
 ])
 
 // Map rendered text nodes back to the source before replacing the preview.

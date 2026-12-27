@@ -8,8 +8,8 @@ function family(name) {
 }
 pdf.addFonts({Japanese:family('japanese'),Latin:family('latin')})
 
-const blue = '#284d78'
-const line = '#ccd7e5'
+const heading = '#27292c'
+const line = '#d5d5d5'
 // A single cell keeps the quote bar aligned with wrapped and paginated text.
 const quoteLayout = {
   hLineWidth:() => 0, vLineWidth:index => index === 0 ? 3 : 0,
@@ -34,10 +34,10 @@ function runs(node,style={}) {
     case 'STRONG': style = {...style,bold:true}; break
     case 'EM': style = {...style,color:'#454545',italics:true}; break
     case 'S': style = {...style,decoration:'lineThrough'}; break
-    case 'CODE': style = {...style,background:'#eef2f8',fontSize:10}; break
+    case 'CODE': style = {...style,background:'#f3f3f3',fontSize:10}; break
     case 'A': {
       const href = node.getAttribute('href')
-      style = {...style,color:blue,decoration:'underline'}
+      style = {...style,color:'#41648b',decoration:'underline'}
       if (/^(https?:\/\/|mailto:)/i.test(href)) style.link = href
       break
     }
@@ -63,8 +63,8 @@ function blocks(root) {
     switch (el.tagName) {
       case 'NAV':
         result.push({toc:{
-          title:{text:'目次',font:'Japanese',fontSize:14,bold:true,color:blue,margin:[0,5,0,6]},
-          textStyle:{fontSize:10,color:'#314966'},numberStyle:{font:'Latin',fontSize:10,color:'#536477'}
+          title:{text:'目次',font:'Japanese',fontSize:14,bold:true,color:heading,margin:[0,5,0,6]},
+          textStyle:{fontSize:10,color:'#393b3e'},numberStyle:{font:'Latin',fontSize:10,color:'#606060'}
         },margin:[0,0,0,16]})
         break
       case 'P': result.push({text:runs(el),preserveLeadingSpaces:true,margin}); break
@@ -86,7 +86,7 @@ function blocks(root) {
         break
       case 'TABLE': {
         const body = Array.from(el.rows,row => Array.from(row.cells,cell => ({
-          text:runs(cell),wordBreak:'break-all',bold:cell.tagName === 'TH',fillColor:cell.tagName === 'TH' ? '#edf3fb' : null,
+          text:runs(cell),wordBreak:'break-all',bold:cell.tagName === 'TH',fillColor:cell.tagName === 'TH' ? '#efefef' : null,
           alignment:cell.style.textAlign || 'left'
         })))
         if (body.length) result.push({table:{headerRows:el.tHead ? 1 : 0,
@@ -100,7 +100,7 @@ function blocks(root) {
       default: {
         const level = Number(el.tagName[1])
         const entry = el.id ? {id:el.id,tocItem:true,tocMargin:[Math.max(0,level-2)*14,0,0,1]} : {}
-        result.push({...entry,text:runs(el),bold:true,color:blue,fontSize:[0,22,17,14,13,12,11][level],
+        result.push({...entry,text:runs(el),bold:true,color:heading,fontSize:[0,22,17,14,13,12,11][level],
           margin:[0,result.length ? 9 : 0,0,7],headlineLevel:level})
       }
     }
@@ -114,10 +114,10 @@ export function createPDF(html,title) {
   root.innerHTML = html
   return pdf.createPdf({
     info:{title,author:'Leet'}, pageSize:'A4',pageMargins:[50,48,50,52],
-    defaultStyle:{font:'Latin',fontSize:11,lineHeight:1.35,color:'#22344c'},
+    defaultStyle:{font:'Latin',fontSize:11,lineHeight:1.35,color:'#393b3e'},
     content:blocks(root),
     footer:(page,total) => total > 1 ? {text:page+' / '+total,alignment:'center',font:'Latin',
-      fontSize:9,color:'#536477',margin:[0,14,0,0]} : null,
+      fontSize:9,color:'#606060',margin:[0,14,0,0]} : null,
     pageBreakBefore:(node,following) => !!node.headlineLevel && !following.getFollowingNodesOnPage().length && following.getNodesOnNextPage().length > 0
   }).getBlob()
 }

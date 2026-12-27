@@ -21,11 +21,7 @@ Leet は、Markdown を読みながら同じ画面で書き直せる Chrome 向�
 | --- | --- |
 | ![新規作成、ファイル・フォルダの選択、サンプルを開くボタンがある起動画面](docs/screenshots/home.jpg) | ![プレビューをオフにして、同じMarkdown入門の見出しやコードの記法を表示した画面](docs/screenshots/source.jpg) |
 
-## カラーテーマ
-
-起動画面と編集画面の右上にあるパレットを押すと、標準のセージグリーンを含む9色から選べます。「カスタム」では指定した色をもとに、明るさと彩度を調整して配色を作ります。月・太陽のボタンでライトとダークを切り替えます。選んだ色と明暗はこのブラウザに保存されます。
-
-![カラーテーマの選択画面](docs/screenshots/menu.jpg)
+起動画面と編集画面の右上にある月・太陽のボタンで、ライトモードとダークモードを切り替えられます。選んだモードはこのブラウザに保存されます。
 
 ## Chrome への追加
 
@@ -65,8 +61,6 @@ Leet は、Markdown を読みながら同じ画面で書き直せる Chrome 向�
 | 段落内で改行 | Shift Enter | Shift Enter |
 | 行をインデント | Tab | Tab |
 | インデントを解除 | Shift Tab | Shift Tab |
-| カラーテーマを開閉 | Control Shift K | Ctrl Shift K |
-| テーマを選択 | 矢印キー → Enter | 矢印キー → Enter |
 | ライト・ダーク切替 | Control Shift L | Ctrl Shift L |
 | 開く | ⌘ O | Ctrl O |
 | プレビューのオン・オフ | ⌘ Enter | Ctrl Enter |
