@@ -71,9 +71,17 @@ function browserError(error:unknown) {
 function browserLibrary(documents:ReturnType<typeof browserDocuments>,onOpen:(entry:SavedDocument)=>void) {
   const section = document.querySelector<HTMLElement>('#library')!
   const list = document.querySelector<HTMLElement>('#savedDocuments')!
+  let displayed:SavedInfo[]|undefined
+  let request = 0
   async function refresh() {
+    const id = ++request
     try {
       const items = await documents.list()
+      if (id!==request) return
+      // Keep the button under the pointer while the window regains focus.
+      if (displayed?.length===items.length && displayed.every((item,i)=>
+        item.name===items[i].name && item.revision===items[i].revision && item.time===items[i].time)) return
+      displayed = items
       list.replaceChildren()
       section.hidden = !items.length
       for (const item of items) {
@@ -100,6 +108,8 @@ function browserLibrary(documents:ReturnType<typeof browserDocuments>,onOpen:(en
         list.append(row)
       }
     } catch (error) {
+      if (id!==request) return
+      displayed = undefined
       section.hidden = false
       list.textContent = browserError(error)
     }
