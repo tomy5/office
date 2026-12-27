@@ -200,8 +200,8 @@ export function createEditor(parent:HTMLElement, initial:string, onChange:()=>vo
     EditorView.domEventObservers(repeatHandlers()),
     EditorState.tabSize.of(4),
     history(), keymap.of([...typingKeys,...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage}), syntaxHighlighting(colors),
-    EditorView.lineWrapping, placeholder('Markdown を入力してください'),
-    EditorView.contentAttributes.of({'aria-label':'Markdown エディター',spellcheck:'false'}),
+    EditorView.lineWrapping, placeholder('文章を入力してください。'),
+    EditorView.contentAttributes.of({'aria-label':'本文',spellcheck:'false'}),
     characterCount, live, EditorView.editorAttributes.from(live, value => ({class:value.preview ? 'live-preview' : ''})),
     EditorView.focusChangeEffect.of((state,focused) => focus.of(focused)),
     EditorView.updateListener.of(update => {
