@@ -36,6 +36,8 @@ async function buildSite(dir:string) {
   cpSync('public',dir,{recursive:true,filter:file => !file.endsWith('.DS_Store')})
   copyFileSync('pwa/manifest.webmanifest',join(dir,'manifest.webmanifest'))
   icons(join(dir,'assets/icons'))
+  cpSync('../../site/handbook',join(dir,'docs'),{recursive:true,filter:file => !file.endsWith('.DS_Store')})
+  copyFileSync('../../site/images/editor.jpg',join(dir,'docs/editor.jpg'))
   const vendor = join(dir,'vendor')
   copyFileSync('node_modules/markdown-it/dist/browser/markdown-it.umd.min.js',join(vendor,'markdown-it.umd.min.js'))
   copyFileSync('node_modules/markdown-it/LICENSE',join(vendor,'LICENSE'))

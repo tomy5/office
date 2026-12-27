@@ -238,7 +238,12 @@ body.home{display:block}
 #dropZone strong{font-size:17px;color:var(--ink)}
 #dropZone span,#empty,#clearRecent,.recent time{font-size:13px;color:var(--muted)}
 .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 10px}
-#startSample{margin:0 auto 22px;padding:8px 14px;color:var(--accent);font-weight:600}
+.startHelp{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px;margin:0 auto 22px}
+#startSample,.handbook{padding:8px 10px;color:var(--accent);font-weight:600}
+.handbook{display:inline-block;border-radius:8px;text-decoration:none}
+.handbook:hover{background:var(--tint);text-decoration:underline}
+#settings .handbook{padding-left:0;font-size:14px}
+@media(max-width:420px){.startHelp{font-size:13px;gap:0}}
 #startSample svg{width:17px;height:17px}
 .actions button,.recent{background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 10px #38267509}
 .actions button{padding:16px 4px;font-weight:600}

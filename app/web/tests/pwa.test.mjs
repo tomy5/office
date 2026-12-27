@@ -78,3 +78,19 @@ test('Web版とPWAが同じページと配布ファイルを使う',() => {
     assert.ok(!cached.has(scope+'manifest.json') && !cached.has(scope+'src/background.js'))
   })
 })
+
+test('ハンドブックの目次・画像・書体はオフラインでも参照できる',()=>{
+  const read = path => readFileSync(new URL('../dist/'+path,import.meta.url),'utf8')
+  const page = 'docs/index.html'
+  const html = read(page)
+  assert.equal(read('index.html').match(/href="docs\/index.html" target="_blank"/g)?.length,2)
+  const worker = read('sw.js')
+  assert.ok(worker.includes(page))
+  for (const [,href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    if (href.startsWith('#')) assert.ok(html.includes('id="'+href.slice(1)+'"'),href)
+    else if (href!=='../') assert.ok(worker.includes(new URL(href,scope+page).href.slice(scope.length)),href)
+  }
+  for (const [,url] of read('docs/handbook.css').matchAll(/url\(([^)]+)\)/g)) {
+    assert.ok(worker.includes(new URL(url,scope+page).href.slice(scope.length)),url)
+  }
+})
