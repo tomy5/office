@@ -2,7 +2,7 @@
 
 Vleet は、Markdown を読みながら同じ画面で書き直せる Chrome 向けのエディターです。手元のファイルやフォルダをそのまま開けます。
 
-[Web版を開く](https://tomy5.github.io/vleet-web/) — インストール不要で使えます。ブラウザに保存した文書は拡張機能版と共有されません。両方で編集する場合は、Markdown ファイルに保存して開いてください。
+[Web版を開く](https://tomy5.github.io/vleet/) — インストール不要で使えます。ブラウザに保存した文書は拡張機能版と共有されません。両方で編集する場合は、Markdown ファイルに保存して開いてください。
 
 ## 編集画面
 
@@ -166,7 +166,7 @@ zip と unzip コマンドのある環境で `dev/` から `npm run package` を
 
 ## Web版の更新
 
-GitHub Pages は [tomy5/vleet-web](https://github.com/tomy5/vleet-web) の `develop` 直下を配信します。この開発リポジトリへの push では更新されません。
+GitHub Pages は [tomy5/vleet](https://github.com/tomy5/vleet) の `develop` 直下を配信します。この開発リポジトリへの push では更新されません。
 
 ビルドとテストを済ませ、配信するコミットから次のコマンドで Web 版を取り出します。
 
