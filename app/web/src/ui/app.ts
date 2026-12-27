@@ -567,7 +567,7 @@ for (const [format,extension] of [['Word','docx'],['PDF','pdf']] as const) {
       const html = $<HTMLInputElement>('#includeToc').checked ? editor.exportHtml : editor.html
       const [converter,fonts] = await Promise.all([loadConverter(format),exportFonts()])
       const file = await converter(html,name,fonts)
-      download(name+'.'+extension,file)
+      if (file) download(name+'.'+extension,file)
     } catch {
       alert(format+' ファイルを作成できませんでした。編集内容は残っています。')
     } finally {

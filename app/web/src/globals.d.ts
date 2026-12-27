@@ -4,7 +4,8 @@ declare module '*.md' {
 }
 declare const WORD_MONO: string
 declare const PDF_MONO: string
-interface ExportFamily { name:string, normal:string, bold:string }
+declare const PDF_MONO_CHARS: string
+interface ExportFamily { coverage:Record<"normal"|"bold",string>, name:string, normal:string, bold:string }
 interface ExportFonts { heading:ExportFamily, body:ExportFamily }
 declare const VleetSamples: typeof import('./samples.ts')
 declare const markdownit: typeof import('markdown-it').default

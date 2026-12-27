@@ -75,6 +75,17 @@ async function run() {
   const changed = await (await fetch(download.href)).text()
   check(changed.includes('ZenKakuGothicNew-Bold') && changed.includes('ZenKakuGothicNew-Regular') &&
     !changed.includes('ZenOldMincho'),'PDF の再保存で書体変更を反映')
+  const family = win.VleetFontData['zen-kaku-gothic-new']
+  const fonts = {heading:family,body:family}
+  const probe = '<p>① ② ※ → ← ⇒ ■ □ △ ○ ★ ℃ ㎡ ㈱ ～ 髙 﨑 α β Д ☑ ✓ 𠮷</p><pre>├── A\n│   └── B</pre>'
+  const original = win.confirm
+  let warning = ''
+  win.confirm = text => { warning = text; return false }
+  const canceled = await win.VleetPDF.createPDF(probe+'<p>😀😀</p>','確認',fonts)
+  check(!canceled && warning.match(/😀/gu)?.length===1 && warning.match(/U\+/g)?.length===1,'未対応文字だけを列挙してキャンセル')
+  win.confirm = () => true
+  check((await win.VleetPDF.createPDF(probe+'<p>😀</p>','確認',fonts)).size>0,'警告後もPDFの作成を選べる')
+  win.confirm = original
   // Record the actual HTML passed to both converters without starting a download.
   for (const [button,key,method] of [['#word','VleetWord','createWord'],['#pdf','VleetPDF','createPDF']]) {
     const converter = win[key]
