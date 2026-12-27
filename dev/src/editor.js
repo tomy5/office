@@ -27,7 +27,7 @@ const colors = HighlightStyle.define([
   {tag:tags.emphasis, color:'var(--rose)', fontStyle:'italic'},
   {tag:tags.strikethrough, textDecoration:'line-through'},
   {tag:[tags.url, tags.link], color:'var(--blue)'},
-  {tag:tags.quote, color:'var(--green)'},
+  {tag:tags.quote, color:'var(--quote-text)'},
   {tag:[tags.processingInstruction,tags.meta], color:'var(--rose)'}
 ])
 

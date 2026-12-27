@@ -8,6 +8,7 @@
 @font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:700;font-display:swap;src:url("../vendor/zen-kaku-gothic-new-japanese-700-normal.woff2") format("woff2")}
 
 :root{
+ --quote-line:#757575;--quote-bg:#f5f5f5;--quote-text:#333;
  --ui:Inter,"Zen Kaku Gothic New","Noto Sans JP",sans-serif;
  --body:Inter,"Noto Sans JP",sans-serif;
  --code:"JetBrains Mono","Noto Sans JP",monospace;
@@ -26,6 +27,7 @@ body{
  display:grid;grid-template:68px minmax(0,1fr) 32px / auto minmax(0,1fr) auto;height:100dvh
 }
 body.dark{
+ --quote-line:#bdbdbd;--quote-bg:rgba(0,0,0,.13);--quote-text:#f2f2f2;
  color-scheme:dark;
  --bg:#424d5e;--paper:#46505f;--soft:#505762;--bar:#526b8c;--line:#687789;
  --ink:#f0f2f5;--text:#e6ebf2;--muted:#dce4ee;--accent:#b9ddff;--tint:#546980;
@@ -79,8 +81,10 @@ ul,ol{padding-left:1.55em}
 li{margin:7px 0;padding-left:4px}
 li::marker{color:var(--green)}
 a{color:var(--blue)}
-blockquote{margin:24px 0;background:var(--mint);border-left:4px solid var(--green);border-radius:0 8px 8px 0;padding:14px 20px;font-size:.95em}
+blockquote{margin:24px 0;background:var(--quote-bg);color:var(--quote-text);border-left:4px solid var(--quote-line);border-radius:0 8px 8px 0;padding:14px 20px;font-size:.95em}
 blockquote p{margin:0}
+article blockquote :is(strong,em){color:inherit}
+article blockquote li::marker{color:inherit}
 code{font:14px/1.8 var(--code);font-variant-ligatures:none}
 code{background:var(--pink);color:var(--rose);padding:2px 5px;border-radius:4px}
 th{background:var(--sky);color:var(--blue)}
@@ -278,6 +282,7 @@ body.home{display:block}
  body:not(.home)>:not(#printDocument){display:none!important}
  body:not(.home)>#printDocument{
   display:block;font:11pt/1.75 var(--body);overflow-wrap:anywhere;
+  --quote-line:#757575;--quote-bg:#f5f5f5;--quote-text:#333;
   --bg:white;--line:#ccd5df;--accent:#234771;--blue:#2b527f;--green:#286056;
   --orange:#834717;--rose:#803854;--mint:#edf6f2;--sky:#edf3fc;--pink:#f6eff3
  }

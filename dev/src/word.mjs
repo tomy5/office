@@ -6,14 +6,22 @@ const stylesheet = `
   h1 {font-size:22pt}
   h2 {font-size:17pt}
   h3 {font-size:14pt}
-  blockquote {margin-left:18pt;color:#365a56}
   code,pre {font-family:Consolas;font-size:10pt;background-color:#f0f3f8}
   th,td {border:1px solid #c8d2e1;padding:5pt}
   th {background-color:#eaf0f9;font-weight:bold}
+  table.quote {width:100%}
+  td.quote-body {
+    border:none;border-left:3pt solid #757575;
+    background-color:#f5f5f5;color:#333333;padding:8pt 12pt
+  }
 `
 
 export function createWord(html,title) {
-  const children = htmlToContent(html,{stylesheet})
+  // A single Word cell keeps the left border continuous across paragraphs.
+  // markdown-it escapes raw HTML, so these tags only come from Markdown quotes.
+  const content = html.replaceAll('<blockquote>','<table class="quote"><tr><td class="quote-body">')
+    .replaceAll('</blockquote>','</td></tr></table>')
+  const children = htmlToContent(content,{stylesheet})
   const doc = new Document({
     creator:'Leet', title,
     styles:{default:{document:{
