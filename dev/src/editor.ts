@@ -1,5 +1,6 @@
 import type {Text as CMText,SelectionRange,TransactionSpec} from '@codemirror/state'
-import type {Heading,MarkdownBlock} from './model.ts'
+import {parse,updateMarkdown,characters,updateCharacters} from './markdown.ts'
+import type {MarkdownBlock} from './model.ts'
 import {exportHtml} from './export.ts'
 import {lineBreak,indentLines} from './typing.ts'
 import {repeatHandlers} from './repeat.ts'
@@ -47,11 +48,11 @@ function previewPosition(view:EditorView, block:HTMLElement, from:number, to:num
 }
 
 class Block extends WidgetType {
-  constructor(readonly html:string, readonly from:number, readonly to:number) {
+  constructor(readonly html:string, readonly length:number) {
     super()
   }
   eq(other:Block) {
-    return this.html === other.html && this.from === other.from && this.to === other.to
+    return this.html === other.html && this.length === other.length
   }
   toDOM(view:EditorView) {
     const block = document.createElement('article')
@@ -59,15 +60,17 @@ class Block extends WidgetType {
     block.onmousedown = event => {
       if (event.button || (event.target instanceof Element && event.target.closest('a'))) return
       event.preventDefault()
+      // Decorations can move when an earlier paragraph changes.
+      const from = view.posAtDOM(block), to = from + this.length
       const doc = view.state.doc
-      const first = doc.lineAt(this.from).number
-      const last = doc.lineAt(this.to).number
+      const first = doc.lineAt(from).number
+      const last = doc.lineAt(to).number
       const rect = block.getBoundingClientRect()
       const ratio = (event.clientY - rect.top) / rect.height
       const line = doc.line(Math.min(last, first + Math.floor(ratio * (last-first+1))))
       const point = (e:MouseEvent) => document.caretPositionFromPoint?.(e.clientX,e.clientY)
       const start = point(event)
-      const anchor = previewPosition(view,block,this.from,this.to,start) ?? line.to
+      const anchor = previewPosition(view,block,from,to,start) ?? line.to
       const controller = new AbortController()
       const options = {signal:controller.signal}
       let head = anchor
@@ -75,10 +78,10 @@ class Block extends WidgetType {
         controller.abort()
         CSS.highlights?.delete('vleet-selection')
       }
-      function move(this:Block,e:MouseEvent) {
+      function move(e:MouseEvent) {
         const end = point(e)
         if (!start || !end || !block.contains(end.offsetNode)) return
-        const position = previewPosition(view,block,this.from,this.to,end)
+        const position = previewPosition(view,block,from,to,end)
         if (position == null) return
         head = position
         if (!CSS.highlights) return
@@ -88,10 +91,10 @@ class Block extends WidgetType {
         range.setEnd(b.offsetNode,b.offset)
         CSS.highlights.set('vleet-selection',new Highlight(range))
       }
-      window.addEventListener('mousemove',move.bind(this),options)
+      window.addEventListener('mousemove',move,options)
       window.addEventListener('blur',cleanup,options)
       window.addEventListener('mouseup',e => {
-        move.call(this,e)
+        move(e)
         cleanup()
         if (doc !== view.state.doc) return
         view.dispatch({selection:{anchor:event.shiftKey ? view.state.selection.main.anchor : anchor,head}})
@@ -100,41 +103,6 @@ class Block extends WidgetType {
     }
     return block
   }
-}
-
-// Keep the Markdown document as the only editable value. Widgets only change its presentation.
-function parse(doc:CMText) {
-  const env = {}
-  const tokens = md.parse(doc.toString(), env)
-  const blocks:MarkdownBlock[] = [], outline:Heading[] = []
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i]
-    if (!token.map) continue
-    const from = doc.line(token.map[0]+1).from
-    if (token.type === 'heading_open') {
-      const name = tokens[i+1].children!.map(t => t.content).join('') || '無題'
-      outline.push({name, level:Number(token.tag[1]), from})
-    }
-    if (token.level || token.nesting < 0) continue
-    let end = i+1
-    if (token.nesting) {
-      while (end < tokens.length && tokens[end].level) end++
-      end++
-    }
-    const to = doc.line(token.map[1]).to
-    // Keep ordinary text in CodeMirror so moving the caret cannot reflow it.
-    if (token.type === 'paragraph_open' &&
-        tokens[i+1].children!.every(t => t.type === 'text' || t.type === 'softbreak') &&
-        tokens[i+1].children!.map(t => t.type === 'softbreak' ? '\n' : t.content).join('') === doc.sliceString(from,to)) {
-      blocks.push({from,to,type:token.type,stylable:true})
-      continue
-    }
-    const html = md.renderer.render(tokens.slice(i,end),md.options,env)
-    const heading = token.type === 'heading_open' && token.markup.startsWith('#')
-    const stylable = heading || token.type === 'paragraph_open'
-    blocks.push({from,to,html,type:token.type,fence:token.type === 'fence',stylable,heading:heading && token.tag})
-  }
-  return {blocks,outline}
 }
 
 function codeMarks(block:MarkdownBlock, doc:CMText) {
@@ -167,7 +135,7 @@ function present(doc:CMText, parsed:ReturnType<typeof parse>, preview:boolean, f
     const {from,to,html} = block
     if (html == null) continue
     if (preview && !(focused && selection.from <= to && selection.to >= from)) {
-      ranges.push(Decoration.replace({block:true,widget:new Block(html,from,to)}).range(from,to))
+      ranges.push(Decoration.replace({block:true,widget:new Block(html,to-from)}).range(from,to))
     } else if (preview && block.heading) {
       ranges.push(Decoration.line({class:'editing-' + block.heading}).range(from))
     } else if (block.fence || block.type === 'code_block') {
@@ -183,8 +151,13 @@ function present(doc:CMText, parsed:ReturnType<typeof parse>, preview:boolean, f
   return {...parsed,preview,focused,decorations:Decoration.set(ranges,true)}
 }
 
+const characterCount = StateField.define<number>({
+  create:state => characters(state.doc),
+  update:(count,tr) => tr.docChanged ? updateCharacters(count,tr) : count
+})
+
 const live = StateField.define<ReturnType<typeof present>>({
-  create(state) { return present(state.doc,parse(state.doc),true,false,state.selection.main) },
+  create(state) { return present(state.doc,parse(md,state.doc),true,false,state.selection.main) },
   update(value,tr) {
     let {preview,focused} = value
     for (const effect of tr.effects) {
@@ -192,7 +165,11 @@ const live = StateField.define<ReturnType<typeof present>>({
       if (effect.is(toggle)) preview = effect.value
     }
     if (!tr.docChanged && !tr.selection && preview === value.preview && focused === value.focused) return value
-    return present(tr.newDoc,tr.docChanged ? parse(tr.newDoc) : value,preview,focused,tr.newSelection.main)
+    const parsed = tr.docChanged ? updateMarkdown(md,value,tr) : value
+    if (tr.docChanged && parsed.plainEdit && preview === value.preview && focused === value.focused) {
+      return {...parsed,preview,focused,decorations:value.decorations.map(tr.changes)}
+    }
+    return present(tr.newDoc,parsed,preview,focused,tr.newSelection.main)
   },
   provide:field => EditorView.decorations.from(field,value => value.decorations)
 })
@@ -225,7 +202,7 @@ export function createEditor(parent:HTMLElement, initial:string, onChange:()=>vo
     history(), keymap.of([...typingKeys,...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage}), syntaxHighlighting(colors),
     EditorView.lineWrapping, placeholder('Markdown を入力してください'),
     EditorView.contentAttributes.of({'aria-label':'Markdown エディター',spellcheck:'false'}),
-    live, EditorView.editorAttributes.from(live, value => ({class:value.preview ? 'live-preview' : ''})),
+    characterCount, live, EditorView.editorAttributes.from(live, value => ({class:value.preview ? 'live-preview' : ''})),
     EditorView.focusChangeEffect.of((state,focused) => focus.of(focused)),
     EditorView.updateListener.of(update => {
       if (update.docChanged) onChange()
@@ -245,6 +222,8 @@ export function createEditor(parent:HTMLElement, initial:string, onChange:()=>vo
       view.dispatch({effects:[focus.of(false),toggle.of(enabled),saved.scroll]})
       reportStyle(view.state)
     },
+    get doc() { return view.state.doc },
+    get characters() { return view.state.field(characterCount) },
     get value() { return view.state.doc.toString() },
     get exportHtml() { return exportHtml(md,view.state.doc.toString()) },
     get html() { return md.render(view.state.doc.toString()) },

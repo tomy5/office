@@ -60,9 +60,10 @@ function updateStyle(current2, enabled, titleAllowed, context) {
   });
 }
 const editor = createEditor($("#reader"), "", () => {
-  stats();
+  const changed = updateCounts();
+  if (changed) updateLabel();
   outline();
-  if (!saving) message.textContent = editor.value === current.original ? "" : "未保存";
+  if (changed && !saving) message.textContent = current.dirty ? "未保存" : "";
 }, updateStyle);
 const tabs = [];
 const tabList = $("#tabs");
@@ -89,22 +90,36 @@ editor.scroll.onscroll = () => {
   const top = editor.top();
   highlight(Math.max(0, editor.headings.findLastIndex((h) => h.from <= top)));
 };
+let displayed = [];
 function outline() {
-  nav.replaceChildren();
-  editor.headings.forEach(({ from, name, level }, index) => {
-    const button = document.createElement("button");
+  const headings = editor.headings;
+  if (!headings.length) {
+    if (displayed.length || !nav.hasChildNodes()) nav.textContent = "見出しがありません";
+    displayed = headings;
+    active = void 0;
+    return;
+  }
+  if (!displayed.length) nav.replaceChildren();
+  for (let i = 0; i < headings.length; i++) {
+    const { name, level } = headings[i];
+    if (displayed[i]?.name === name && displayed[i].level === level) continue;
+    let button = nav.children[i];
+    if (!button) {
+      button = document.createElement("button");
+      button.onclick = () => {
+        editor.jump(editor.headings[i].from);
+        highlight(i);
+        if (compact.matches) sidebar(false);
+      };
+      nav.append(button);
+    }
     button.textContent = button.title = name;
     button.dataset.level = String(level);
     button.style.paddingLeft = 9 + 10 * (level - 1) + "px";
-    button.onclick = () => {
-      editor.jump(from);
-      highlight(index);
-      if (compact.matches) sidebar(false);
-    };
-    nav.append(button);
-  });
-  if (!editor.headings.length) nav.textContent = "見出しがありません";
-  highlight(0);
+  }
+  while (nav.childElementCount > headings.length) nav.lastElementChild.remove();
+  displayed = headings;
+  if (!active?.isConnected) highlight(0);
 }
 $("#reader").onclick = (event) => {
   if (narrow.matches) showStyles(false);
@@ -170,9 +185,16 @@ function stats() {
   $("#browserBadge").hidden = !current.browserRevision;
   $("#saveBrowser").textContent = current.browserRevision ? "ブラウザに別名で保存" : "ブラウザに保存";
   $("#save").title = (current.browserRevision ? "ブラウザに保存" : "保存") + " (⌘/Ctrl S)";
-  const text = editor.value;
-  $("#stats").textContent = Array.from(text).length + " 文字　 · 　 " + text.split("\n").length + " 行";
-  current.dirty = current.original !== text;
+  updateCounts();
+  updateLabel();
+}
+function updateCounts() {
+  $("#stats").textContent = editor.characters + " 文字　 · 　 " + editor.doc.lines + " 行";
+  const wasDirty = current.dirty;
+  current.dirty = !current.original.eq(editor.doc);
+  return wasDirty !== current.dirty;
+}
+function updateLabel() {
   if (current.dirty || current.handle || current.browserRevision) current.placeholder = false;
   const label = current.filename + (current.dirty ? " *" : "");
   if (current.button.textContent !== current.filename) current.button.textContent = current.filename;
@@ -209,7 +231,7 @@ function activate(tab) {
       tab.snapshot = void 0;
     } else {
       editor.value = tab.raw.replace(/^\uFEFF/, "");
-      tab.original = editor.value;
+      tab.original = editor.doc;
     }
   }
   tab.button.setAttribute("aria-selected", "true");
@@ -221,6 +243,7 @@ function activate(tab) {
   stats();
   tab.row.scrollIntoView({ block: "nearest", inline: "nearest" });
   outline();
+  highlight(0);
   if (compact.matches) sidebar(false);
   return true;
 }
@@ -253,7 +276,7 @@ function openDocument(filename, raw, source, revision, placeholder = false) {
   const tab = {
     filename,
     raw,
-    original: "",
+    original: editor.doc,
     source,
     browserRevision: revision,
     handle: source && "createWritable" in source ? source : null,
@@ -364,7 +387,8 @@ $("#browserForm").onsubmit = (event) => {
 };
 async function saveBrowser(name, revision) {
   if (saving) return;
-  const text = editor.value;
+  const saved = editor.doc;
+  const text = saved.toString();
   const contents = serializeMarkdown(text, current.raw);
   saving = true;
   message.textContent = "保存中…";
@@ -373,15 +397,15 @@ async function saveBrowser(name, revision) {
     current.browserRevision = await documents.save(name, contents, revision);
     current.filename = name;
     current.handle = null;
-    current.original = text;
+    current.original = saved;
     current.raw = contents;
     current.source = void 0;
     tree.clear();
     if (browserDialog.open) browserDialog.close();
     stats();
-    message.textContent = editor.value === current.original ? "ブラウザに保存しました" : "未保存";
+    message.textContent = !current.dirty ? "ブラウザに保存しました" : "未保存";
   } catch (error) {
-    message.textContent = editor.value === current.original ? "" : "未保存";
+    message.textContent = current.dirty ? "未保存" : "";
     if (browserDialog.open) $("#browserWarning").textContent = browserError(error);
     else alert(browserError(error) + " 編集内容は残っています。別名で保存してください。");
   } finally {
@@ -392,7 +416,8 @@ async function saveBrowser(name, revision) {
 async function save(asCopy) {
   if (saving || browserDialog.open || !tabs.length) return;
   if (!asCopy && current.browserRevision) return saveBrowser(current.filename, current.browserRevision);
-  const text = editor.value;
+  const saved = editor.doc;
+  const text = saved.toString();
   const contents = serializeMarkdown(text, current.raw);
   const suggestedName = current.filename;
   saving = true;
@@ -416,16 +441,16 @@ async function save(asCopy) {
     current.handle = target;
     current.filename = target.name;
     current.raw = contents;
-    current.original = text;
+    current.original = saved;
     recent(current.handle);
     if (!same) {
       current.source = void 0;
       tree.clear();
     }
     stats();
-    message.textContent = editor.value === current.original ? "保存しました" : "未保存";
+    message.textContent = !current.dirty ? "保存しました" : "未保存";
   } catch (error) {
-    message.textContent = editor.value === current.original ? "" : "未保存";
+    message.textContent = current.dirty ? "未保存" : "";
     if (!(error instanceof DOMException && error.name === "AbortError")) {
       alert("保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。");
     }
