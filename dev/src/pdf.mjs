@@ -6,7 +6,7 @@ function family(name) {
   const normal = name+'400.ttf', bold = name+'700.ttf'
   return {normal,bold,italics:normal,bolditalics:bold}
 }
-pdf.addFonts({Japanese:family('japanese'),Latin:family('latin')})
+pdf.addFonts({Japanese:family('japanese'),Latin:family('latin'),Mono:{normal:'mono.ttf'}})
 
 const heading = '#27292c'
 const line = '#d5d5d5'
@@ -23,9 +23,9 @@ const tableLayout = {
 }
 
 // Fontsource separates the Latin and Japanese glyphs into different files.
-function textRuns(value,style={}) {
+function textRuns(value,style={},latin='Latin') {
   return value.split(/([\u0000-\u00ff\u2000-\u206f]+)/).filter(Boolean)
-    .map(text => ({text,font:/^[\u0000-\u00ff\u2000-\u206f]/.test(text) ? 'Latin' : 'Japanese',...style}))
+    .map(text => ({text,font:/^[\u0000-\u00ff\u2000-\u206f]/.test(text) ? latin : 'Japanese',...style}))
 }
 
 function runs(node,style={}) {
@@ -52,7 +52,7 @@ function runs(node,style={}) {
 const underline = {
   vLineWidth:() => 0, hLineWidth:i => i === 1 ? 0.65 : 0,
   hLineColor:() => line,
-  paddingLeft:() => 0, paddingRight:() => 0, paddingTop:() => 0, paddingBottom:() => 4
+  paddingLeft:() => 0, paddingRight:() => 0, paddingTop:() => 0, paddingBottom:() => 0
 }
 
 function contents(nav) {
@@ -113,9 +113,20 @@ function blocks(root) {
         result.push({table:{widths:['*'],body:[[cell]]},layout:quoteLayout,margin})
         break
       }
-      case 'PRE':
-        result.push({text:runs(el),wordBreak:'break-all',preserveLeadingSpaces:true,margin:[8,4,8,10]})
+      case 'PRE': {
+        const code = el.textContent.replace(/\n$/,'').replaceAll('\t','    ')
+        const cell = {
+          text:textRuns(code,{},'Mono'),fontSize:9.5,lineHeight:1.15,bold:false,italics:false,
+          wordBreak:'break-all',preserveLeadingSpaces:true,fillColor:'#f5f5f5',color:'#303030'
+        }
+        result.push({
+          table:{widths:['*'],body:[[cell]]},
+          layout:{hLineWidth:() => 0,vLineWidth:() => 0,
+            paddingLeft:() => 12,paddingRight:() => 12,paddingTop:() => 9,paddingBottom:() => 9},
+          margin:[0,2,0,12]
+        })
         break
+      }
       case 'TABLE': {
         const body = Array.from(el.rows,row => Array.from(row.cells,cell => ({
           text:runs(cell),wordBreak:'break-all',bold:cell.tagName === 'TH',fillColor:cell.tagName === 'TH' ? '#efefef' : null,
@@ -132,6 +143,7 @@ function blocks(root) {
       default: {
         const level = Number(el.tagName[1])
         const label = {text:runs(el),bold:true,color:heading,fontSize:[0,22,17,14,13,12,11][level]}
+        if (level === 2) label.lineHeight = 1
         if (el.id) label.id = el.id
         const block = level === 2
           ? {table:{widths:['*'],body:[[label]],dontBreakRows:true},layout:underline}

@@ -133,7 +133,7 @@ npm run build
 
 `dev/src/` を変更したら、`dev/` で `npm run build` を実行します。CodeMirror と highlight.js を含む `extension/vendor/editor.min.js` を再生成し、Fontsource の WOFF2 ファイルと各ライセンスも同じフォルダにコピーします。依存ライブラリ更新時は `extension/vendor/EDITOR-LICENSES.txt` も同期します。
 
-PDF 書き出しには `pdfmake` を使用します。`dev/scripts/build-pdf.js` が Zen Kaku Gothic New の日本語と英数字のフォントを TrueType に変換し、初回の PDF 書き出し時に読み込む `extension/vendor/pdf.min.js` にまとめます。
+PDF 書き出しには `pdfmake` を使用します。`dev/scripts/build-pdf.js` が Zen Kaku Gothic New の日本語・英数字とコードブロック用の JetBrains Mono を TrueType に変換し、初回の PDF 書き出し時に読み込む `extension/vendor/pdf.min.js` にまとめます。
 
 Word 書き出しには `docx` を使用します。`dev/src/word.mjs` はビルド時に `extension/vendor/word.min.js` になり、初回の Word 書き出し時に読み込まれます。依存更新時は `extension/vendor/WORD-LICENSES.txt` も同期します。
 
