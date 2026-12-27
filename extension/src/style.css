@@ -157,7 +157,7 @@ header .open:hover{background:var(--tint)}
 #reader article{white-space:normal;cursor:text;display:flow-root}
 article>:last-child{margin-bottom:0}
 article>:first-child{margin-top:0}
-article pre{white-space:pre}
+article pre{white-space:pre;tab-size:4}
 article a{cursor:pointer}
 article :is(h2,h3){padding-top:9px}
 #reader .hljs-keyword,#reader .hljs-built_in,.hljs-selector-tag{color:var(--accent);font-weight:600}

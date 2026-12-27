@@ -1,3 +1,4 @@
+import {lineBreak,indentLines} from './typing.mjs'
 import {repeatHandlers} from './repeat.mjs'
 import {formatContext, formatTransaction} from './format.mjs'
 import {canSetTitle, styleLines, styleTransaction} from './heading-style.mjs'
@@ -197,6 +198,19 @@ const live = StateField.define({
   provide:field => EditorView.decorations.from(field,value => value.decorations)
 })
 
+function typingCommand(edit,shift) {
+  return view => {
+    if (view.composing || view.state.readOnly) return false
+    view.dispatch(edit(view.state,shift))
+    return true
+  }
+}
+const enter = (state,soft) => lineBreak(state,state.field(live).blocks,soft)
+const typingKeys = [
+  {key:'Enter',run:typingCommand(enter,false),shift:typingCommand(enter,true)},
+  {key:'Tab',run:typingCommand(indentLines,false),shift:typingCommand(indentLines,true)}
+]
+
 window.createEditor = (parent, initial, onChange, onStyle) => {
   function lines(state) { return styleLines(state,state.field(live).blocks) }
   function reportStyle(state) {
@@ -208,7 +222,8 @@ window.createEditor = (parent, initial, onChange, onStyle) => {
   }
   const extensions = [
     EditorView.domEventObservers(repeatHandlers()),
-    history(), keymap.of([...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage}), syntaxHighlighting(colors),
+    EditorState.tabSize.of(4),
+    history(), keymap.of([...typingKeys,...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage}), syntaxHighlighting(colors),
     EditorView.lineWrapping, placeholder('Markdown を入力してください'),
     EditorView.contentAttributes.of({'aria-label':'Markdown エディター',spellcheck:'false'}),
     live, EditorView.editorAttributes.from(live, value => ({class:value.preview ? 'live-preview' : ''})),

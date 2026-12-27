@@ -55,10 +55,18 @@ Leet は、Markdown を読みながら同じ画面で書き直せる Chrome 向�
 
 | 操作 | Mac | Windows |
 | --- | --- | --- |
+| 新しい段落（本文に空行を挿入） | Enter | Enter |
+| 段落内で改行 | Shift Enter | Shift Enter |
+| 行をインデント | Tab | Tab |
+| インデントを解除 | Shift Tab | Shift Tab |
 | 開く | ⌘ O | Ctrl O |
 | プレビューのオン・オフ | ⌘ Enter | Ctrl Enter |
 | 保存 | ⌘ S | Ctrl S |
 | 名前を付けて保存 | ⌘ Shift S | Ctrl Shift S |
+
+Tab は現在の行または選択した各行の先頭にタブ文字を挿入します。Shift＋Tab は先頭のタブ1つ、または半角スペースを最大4つ取り除きます。エディターからフォーカスを移すには Esc の直後に Tab を押します。
+
+リストでは Enter で次の項目、Shift＋Enter で同じ項目の続きを書けます。コードブロックではどちらも1行改行して字下げを引き継ぎます。Markdown の仕様により、段落の先頭にタブを入れるとコードブロックとして表示される場合があります。
 
 ## ブラウザに保存
 
