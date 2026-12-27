@@ -178,14 +178,20 @@ $('#reader').onclick = event => {
   event.preventDefault()
   const href = link.getAttribute('href') ?? ''
   if (href.startsWith('#')) {
-    const ids = new Set()
-    for (const {name,from} of editor.headings) {
-      const slug = '#' + name.toLowerCase().replace(/\s+/g,'-')
-      let id = slug
-      for (let i=1; ids.has(id); i++) id = slug + '-' + i
-      ids.add(id)
-      if (href === id || href === encodeURI(id)) return editor.jump(from)
+    // Prefer GitHub-style anchors, then accept links made with older Vleet slugs.
+    for (const legacy of [false,true]) {
+      const ids = new Set<string>()
+      for (const {name,from} of editor.headings) {
+        const lower = name.toLowerCase()
+        const slug = '#' + (legacy ? lower.replace(/\s+/g,'-')
+          : lower.replace(/[^\p{L}\p{M}\p{N}_\s-]/gu,'').replace(/\s/g,'-'))
+        let id = slug
+        for (let i=1; ids.has(id); i++) id = slug + '-' + i
+        ids.add(id)
+        if (href === id || href === encodeURI(id)) return editor.jump(from)
+      }
     }
+    alert('リンク先の見出しが見つかりません。')
   } else if (/^(https?:\/\/|mailto:)/i.test(href)) window.open(href,'_blank','noopener,noreferrer')
   else alert('相対パスやローカルファイルへのリンクは開けません。')
 }

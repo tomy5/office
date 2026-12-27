@@ -112,3 +112,17 @@ for (const mode of ['同じファイル','別タブ','復元失敗','既存','�
     } else assert.equal(target.data,'編集')
   })
 }
+
+test('見出しリンクは句読点を除き、重複と旧リンクを解決し、不明なら通知する',()=>{
+  const reader = {}, app = readSite('src/app.js')
+  const headings = ['1. 概要','1. 概要','API_v2 - 仕様！'].map((name,from)=>({name,from}))
+  const ctx = {$:()=>reader,editor:{headings,jump:from=>from},narrow:{},compact:{},Element:class {},alert:text=>ctx.notice=text}
+  vm.runInNewContext(app.slice(app.indexOf('$("#reader").onclick'),app.indexOf('function togglePreview')),ctx)
+  const click = href => reader.onclick({target:Object.assign(new ctx.Element(),{closest:()=>({getAttribute:()=>href})}),preventDefault(){}})
+  assert.equal(click('#1-概要'),0)
+  assert.equal(click(encodeURI('#1-概要-1')),1)
+  assert.equal(click('#1.-概要'),0)
+  assert.equal(click('#api_v2---仕様'),2)
+  click('#存在しない')
+  assert.match(ctx.notice,/見出し/)
+})
