@@ -6,6 +6,6 @@
     <stop offset="1" stop-color="#303038"/>
   </linearGradient>
   <rect width="128" height="128" rx="29" fill="url(#graphite)"/>
-  <path fill="#D0D0DB" d="M86 22H107L78 89H113L106 106H50Z"/>
-  <path fill="white" d="M15 22H36L64 89H78L71 106H50Z"/>
+  <path fill="#D0D0DB" d="M56 22H112V34L98 74H82L94 38H56ZM54 48H64V54H54ZM68 48H78V54H68ZM54 58H64V64H54ZM68 58H78V64H68ZM54 68H64V74H54ZM68 68H78V74H68Z"/>
+  <path fill="white" d="M16 34L32 22H46V89H106L99 106H26V46L16 52Z"/>
 </svg>
