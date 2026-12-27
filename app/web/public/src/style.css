@@ -409,3 +409,8 @@ body:not(.home) main{display:flex;flex-direction:column;min-height:0}
 #matches{font-variant-numeric:tabular-nums}
 #reader .searchHit{background:#ffe09a;color:#24232a;box-shadow:0 0 0 1px #ba882f;border-radius:2px}
 @media print{#search{display:none}}
+#recovery{margin:0 0 22px;text-align:left}
+#recovery p{font-size:13px;color:var(--muted);margin:6px 0 12px}
+#draftList{display:grid;gap:6px}
+#draftList .recent{flex-wrap:wrap;font-size:13px}
+#draftStatus{position:fixed;bottom:38px;left:10px;right:10px;z-index:15;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--ink)}

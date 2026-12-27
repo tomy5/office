@@ -88,6 +88,7 @@ const editor = createEditor($('#reader'), '', () => {
   updateHistoryButtons()
   searchPanel.changed()
   const changed = updateCounts()
+  updateDraft()
   if (changed) updateLabel()
   outline()
   if (changed && !saving) message.textContent = current.dirty ? '未保存' : ''
@@ -96,6 +97,7 @@ const editor = createEditor($('#reader'), '', () => {
 for (const button of [undoButton,redoButton]) button.onmousedown = event => event.preventDefault()
 undoButton.onclick = () => editor.undo()
 redoButton.onclick = () => editor.redo()
+const drafts = setupDrafts()
 const searchPanel = setupSearch()
 const exportFonts = setupFonts()
 interface FileTab {
@@ -106,6 +108,8 @@ interface FileTab {
   browserRevision?:string
   source?:TreeFile
   snapshot?:ReturnType<typeof editor.snapshot>
+  draft:ReturnType<typeof drafts.track>
+  recovered:boolean
   dirty:boolean
   placeholder:boolean
   row:HTMLDivElement
@@ -218,8 +222,16 @@ const refreshLibrary = browserLibrary(documents,entry => {
   else openDocument(entry.name,entry.contents,undefined,entry.revision)
 })
 refreshLibrary()
+drafts.refresh()
+window.addEventListener('visibilitychange',()=>{
+  if (document.hidden && tabs.length) current.draft.flush()
+})
+window.addEventListener('pagehide',()=>{ if (tabs.length) current.draft.flush() })
 window.addEventListener('focus',() => {
-  if (document.body.classList.contains('home')) refreshLibrary()
+  if (document.body.classList.contains('home')) {
+    refreshLibrary()
+    drafts.refresh()
+  }
 })
 
 function showFolder(folder:FileSystemDirectoryHandle|LocalFolder) {
@@ -245,10 +257,17 @@ function stats() {
   updateCounts()
   updateLabel()
 }
+function updateDraft() {
+  if (!current.dirty) return current.draft.clear()
+  current.draft.schedule(()=>({
+    name:current.filename,
+    contents:serializeMarkdown(editor.value,current.raw,editor.endings)
+  }))
+}
 function updateCounts() {
   $('#stats').textContent = editor.characters + ' 文字　 · 　 ' + editor.doc.lines + ' 行'
   const wasDirty = current.dirty
-  current.dirty = !current.original.eq(editor.doc)
+  current.dirty = current.recovered || !current.original.eq(editor.doc)
   return wasDirty !== current.dirty
 }
 function updateLabel() {
@@ -271,6 +290,7 @@ function showHome() {
   $('#resume').textContent = tabs.length ? '編集に戻る（'+tabs.length+' タブ）' : ''
   recent()
   refreshLibrary()
+  drafts.refresh()
   $('#startNew').focus()
 }
 $('#resume').onclick = () => activate(current)
@@ -281,6 +301,7 @@ function activate(tab:FileTab) {
   document.body.classList.remove('home')
   if (current !== tab) {
     if (tabs.includes(current)) {
+      current.draft.flush()
       current.snapshot = editor.snapshot()
       current.button.setAttribute('aria-selected','false')
       current.button.tabIndex = -1
@@ -320,6 +341,7 @@ function closeTab(tab:FileTab) {
   if (saving || browserDialog.open || !tabs.includes(tab)) return
   if (tab.dirty && !confirm('「'+tab.filename+'」の未保存の編集内容を破棄して閉じますか？')) return
   if (tab===current) searchPanel.close()
+  tab.draft.clear()
   const index = removeTab(tab)
   if (tab !== current) return
   if (tabs.length) activate(tabs[index] ?? tabs[index-1])
@@ -330,7 +352,7 @@ function closeTab(tab:FileTab) {
   }
 }
 
-function openDocument(filename:string,raw:string,source?:TreeFile,revision?:string,placeholder=false) {
+function openDocument(filename:string,raw:string,source?:TreeFile,revision?:string,placeholder=false,restored?:Draft) {
   if (saving || browserDialog.open) return false
   const existing = source && tabs.find(tab => tab.source === source)
   if (existing) return activate(existing)
@@ -341,6 +363,7 @@ function openDocument(filename:string,raw:string,source?:TreeFile,revision?:stri
   const tab:FileTab = {
     filename, raw, original:editor.doc, source, browserRevision:revision,
     handle:source && 'createWritable' in source ? source : null,
+    draft:drafts.track(restored), recovered:!!restored,
     dirty:false, placeholder, row, button, close
   }
   row.className = 'fileTab'
@@ -385,6 +408,7 @@ function reopenDocument(tab:FileTab,raw:string,revision?:string) {
     return true
   }
   if (tab.dirty && !confirm('「'+tab.filename+'」が外部で更新されました。\nOK で未保存の編集を破棄して最新の内容を読み込みます。\nキャンセルで編集内容を残します。')) return true
+  tab.draft.clear()
   editor.value = raw.replace(/^\uFEFF/,'')
   tab.original = editor.doc
   tab.raw = raw
@@ -480,12 +504,14 @@ async function saveBrowser(name:string,revision?:string) {
     current.browserRevision = await documents.save(name,contents,revision)
     current.filename = name
     current.handle = null
+    current.recovered = false
     current.original = saved
     current.raw = contents
     current.source = undefined
     tree.clear()
     if (browserDialog.open) browserDialog.close()
     stats()
+    updateDraft()
     message.textContent = !current.dirty ? 'ブラウザに保存しました' : '未保存'
   } catch (error) {
     message.textContent = current.dirty ? '未保存' : ''
@@ -536,6 +562,7 @@ async function save(asCopy:boolean) {
     current.handle = target
     current.filename = target.name
     current.raw = contents
+    current.recovered = false
     current.original = saved
     recent(current.handle)
     if (!same) {
@@ -543,6 +570,7 @@ async function save(asCopy:boolean) {
       tree.clear()
     }
     stats()
+    updateDraft()
     message.textContent = !current.dirty ? '保存しました' : '未保存'
   } catch (error) {
     message.textContent = current.dirty ? '未保存' : ''
@@ -640,6 +668,7 @@ window.addEventListener('drop', async event => {
   }
 }, true)
 window.onbeforeunload = event => {
+  if (tabs.length) current.draft.flush()
   if (saving || tabs.some(tab => tab.dirty)) {
     event.preventDefault()
     event.returnValue = true

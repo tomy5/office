@@ -93,7 +93,7 @@ for (const mode of ['同じファイル','別タブ','復元失敗','既存','�
     const target = mode==='同じファイル' ? a : ['別タブ','復元失敗'].includes(mode) ? b : handle('c.md',mode==='新規'?'':'既存')
     const current = {filename:a.name,handle:a,raw:a.data,dirty:true}
     const ctx = {...files,DOMException,current,tabs:[current,{handle:b,raw:b.data}],saving:false,
-      message:{},browserDialog:{},editor:{doc:'編集'},types:[],stats(){},tree:{clear(){}},recent(){},
+      message:{},browserDialog:{},updateDraft(){},editor:{doc:'編集'},types:[],stats(){},tree:{clear(){}},recent(){},
       alert:text=>ctx.warning=text,window:{showSaveFilePicker:async()=>{
         if (mode==='キャンセル') throw new DOMException('','AbortError')
         target.data=''
