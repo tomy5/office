@@ -36,6 +36,19 @@ body.dark{
  --keyword:#e6bfee;--string:#b5dfbd;--number:#facda5;
  --action:#addbc0;--on-action:#213e31
 }
+/* Keep the writing surface neutral while retaining the sage header and icons. */
+body:not(.home) :is(aside,main,footer){
+ --paper:#fafafa;--soft:#f4f4f4;--tint:#eaeaea;--line:#dedede;
+ --ink:#292929;--text:#393939;--muted:#616161;--accent:#363636;
+ --heading:#282828;--prose:#393939;--shade:#ededed;--link:var(--ink);
+ --keyword:var(--ink);--string:var(--muted);--number:var(--ink);
+ --icon:#356e55;--green:var(--muted);--mint:var(--tint)
+}
+body.dark:not(.home) :is(aside,main,footer){
+ --bg:#393939;--paper:#282828;--soft:#303030;--tint:#383838;--line:#505050;
+ --ink:#fafafa;--text:#e4e4e4;--muted:#bdbdbd;--accent:#fafafa;
+ --heading:#fafafa;--prose:#e8e8e8;--shade:#3a3a3a;--icon:#b0e2c5
+}
 header,footer,button,.brand,#filename,.modes,aside h2,footer span{display:flex;align-items:center;gap:8px}
 header,footer{grid-column:1/-1;padding:0 24px}
 header{border-bottom:1px solid var(--line);gap:10px;background:var(--bar)}
@@ -47,15 +60,16 @@ button:hover{background:var(--tint);color:var(--accent)}
 .brand img{width:30px;height:auto}
 #filename{border-left:1px solid var(--line);padding-left:22px;margin-left:6px;height:24px;min-width:0}
 #filename span,nav button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#filename svg,#tree button svg{color:var(--blue)}
-aside h2 svg,#toggle,#theme{color:var(--accent)}
+#filename svg{color:var(--blue)}
+#toggle,#theme{color:var(--accent)}
 #new,footer span:last-child{color:var(--green)}
-#folderOpen svg,#tree summary svg,header .open svg{color:var(--orange);fill:color-mix(in srgb,var(--orange) 20%,transparent)}
+header .open svg{color:var(--orange);fill:color-mix(in srgb,var(--orange) 20%,transparent)}
 .modes{margin-left:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;color:var(--muted)}
 .modes button{font-size:13px;padding:7px 13px;white-space:nowrap;border-radius:7px}
 .modes svg{width:17px;height:17px}
 [aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px #24204b25;color:var(--accent)}
 .open{white-space:nowrap;font-weight:600;font-size:13px}
+aside,main{color:var(--text)}
 aside{width:var(--side);background:linear-gradient(165deg,var(--tint),var(--soft) 60%);border-right:1px solid var(--line);padding:28px 16px 22px;display:flex;flex-direction:column;min-height:0}
 aside h2{margin:0 12px 18px;font-size:14px;color:var(--ink)}
 nav{overflow:auto;flex:1;min-height:60px}
@@ -155,8 +169,8 @@ article a{cursor:pointer}
 article :is(h2,h3){padding-top:9px}
 #reader .hljs-keyword,#reader .hljs-built_in,.hljs-selector-tag{color:var(--keyword);font-weight:600}
 #reader .hljs-string,.hljs-regexp,.hljs-attr{color:var(--string)}
-#reader .hljs-title,.hljs-name,.hljs-function,.hljs-type{color:var(--link)}
-#reader .hljs-number,.hljs-literal,.hljs-variable,.hljs-params{color:var(--number)}
+#reader .hljs-title,.hljs-name,.hljs-function,.hljs-type{color:var(--link);font-weight:600}
+#reader .hljs-number,.hljs-literal,.hljs-variable,.hljs-params{color:var(--number);font-weight:500}
 #reader .hljs-comment{color:var(--muted);font-style:italic}
 aside{padding:20px 14px}
 #folderOpen{border:1px solid var(--line);background:var(--bg);font-size:13px}
@@ -168,7 +182,8 @@ aside{padding:20px 14px}
 #tree details[open]>summary:before{transform:rotate(90deg)}
 #tree summary:hover{background:var(--tint);color:var(--accent)}
 #tree details>div{padding-left:12px;border-left:1px solid var(--line);margin-left:9px}
-#tree svg{width:16px;height:16px;color:var(--accent)}
+#tree svg{width:16px;height:16px}
+aside svg,footer svg,#blocks svg{color:var(--icon)}
 #tree span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 aside h2{margin-bottom:8px}
@@ -261,7 +276,7 @@ body.home{display:block}
 #characters s{text-decoration-thickness:2px}
 #blocks{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;display:grid;gap:2px}
 #blocks button{justify-content:flex-start;font-size:13px;padding:7px 8px;gap:10px}
-#blocks :is(svg,span){width:27px;text-align:center;color:var(--accent);font-weight:700}
+#blocks :is(svg,span){width:27px;text-align:center;color:var(--icon);font-weight:700}
 #blocks button[aria-pressed=true],#characters button[aria-pressed=true],#characters button:hover{background:var(--tint);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 #styles button:disabled{opacity:.45;cursor:not-allowed}
 
