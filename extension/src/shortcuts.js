@@ -12,7 +12,7 @@ function setupShortcuts() {
     heading.textContent = title;
     commands.append(heading);
   }
-  function bind(keys, label, action, global = false) {
+  function bind(keys, label, action, global = false, aliases = "") {
     const target = typeof action === "string" ? $(action) : null;
     const run = typeof action === "function" ? action : () => target.click();
     const shortcuts = keys.split(" ");
@@ -21,10 +21,14 @@ function setupShortcuts() {
     const hint = aria.map((key) => key.split("+").map(
       (part) => mac ? symbols[part] ?? part : part === "Control" ? "Ctrl" : part
     ).join(mac ? "" : "+")).join(" / ");
-    if (target) {
-      target.dataset.keys = hint;
-      target.setAttribute("aria-keyshortcuts", aria.join(" "));
-      setHint(target, target.id === "save" ? label : target.title || label);
+    const controls = aliases ? Array.from(document.querySelectorAll(aliases)) : [];
+    if (target) controls.push(target);
+    for (const control of controls) {
+      control.dataset.keys = hint;
+      control.setAttribute("aria-keyshortcuts", aria.join(" "));
+      const name = control.dataset.hint || control.title || label;
+      if (!control.textContent?.trim() && !control.hasAttribute("aria-label")) control.setAttribute("aria-label", name);
+      setHint(control, name);
     }
     const row = document.createElement("button");
     const badge = document.createElement("kbd");
@@ -52,12 +56,8 @@ function setupShortcuts() {
     }
     editor.focus();
   }
-  function font(id) {
-    showStyles(true);
-    $(id).focus();
-  }
   group("タブ");
-  bind("Mod+Alt+T Mod+Alt+N", "タブを追加", "#new", true);
+  bind("Mod+Alt+T Mod+Alt+N", "タブを追加", "#new", true, "#startNew");
   bind("Mod+Alt+ArrowUp", "前のタブ", () => switchTab(-1));
   bind("Mod+Alt+ArrowDown", "次のタブ", () => switchTab(1));
   bind("Mod+Alt+Shift+ArrowUp", "タブを左へ移動", () => switchTab(-1, true));
@@ -65,7 +65,7 @@ function setupShortcuts() {
   bind("Mod+Alt+Backspace", "現在のタブを閉じる", () => {
     closeTab(current);
     if (tabs.length) editor.focus();
-  });
+  }, false, "#tabs");
   group("表示");
   bind("Mod+Alt+1", "左パネル（ファイル・目次）", "#toggle");
   bind("Mod+Alt+2", "右パネル（スタイル）", "#styleToggle");
@@ -74,11 +74,11 @@ function setupShortcuts() {
   bind("Mod+Alt+Shift+M", "起動画面と編集画面の切替", () => {
     if (!home()) showHome();
     else if (tabs.length) activate(current);
-  }, true);
+  }, true, ".brand,#resume");
   bind("Mod+K", "ショートカット", "#helpKeys", true);
   group("ファイル");
-  bind("Mod+O", "ファイルを開く", ".open", true);
-  bind("Mod+Alt+O", "フォルダを開く", "#folderOpen", true);
+  bind("Mod+O", "ファイルを開く", ".open", true, "#startFile,#dropZone");
+  bind("Mod+Alt+O", "フォルダを開く", "#folderOpen", true, "#startFolder");
   bind("Mod+Alt+Shift+N", "サンプルを開く", "#startSample", true);
   bind("Mod+S", "保存", "#save");
   bind("Mod+Shift+S", "名前を付けて保存", "#saveAs");
@@ -96,21 +96,16 @@ function setupShortcuts() {
   bind("Mod+Alt+Q", "引用", "[data-format=quote]");
   bind("Mod+Alt+Shift+C", "コードブロック", "[data-format=fence]");
   styleButtons.forEach((button, index) => bind("Mod+Alt+Shift+" + index, button.textContent, '[data-level="' + index + '"]'));
-  group("表示フォント");
-  bind("Mod+Alt+Shift+H", "見出しのフォント", () => font("#headingFont"));
-  bind("Mod+Alt+Shift+B", "本文のフォント", () => font("#bodyFont"));
   $("#helpKeys").onclick = () => {
     for (const { row, enabled } of rows) row.disabled = !enabled();
     dialog.showModal();
     dialog.scrollTop = 0;
   };
   $("#dismissKeys").onclick = () => dialog.close();
-  for (const [start, action] of [["#startNew", "#new"], ["#startFile", ".open"], ["#startFolder", "#folderOpen"]]) {
-    $(start).title = $(action).title;
-  }
+  setupShortcutHints();
   window.addEventListener("keydown", (event) => {
     if (event.isComposing || event.keyCode === 229 || event.defaultPrevented || event.getModifierState("AltGraph")) return;
-    if (dialog.open || browserDialog.open) {
+    if (document.querySelector("dialog[open]")) {
       if ((event.ctrlKey || event.metaKey) && ["s", "o"].includes(event.key.toLowerCase())) event.preventDefault();
       return;
     }
@@ -130,5 +125,44 @@ function setupShortcuts() {
     event.stopPropagation();
     if (!event.repeat) command.run();
   }, true);
+}
+function setupShortcutHints() {
+  const tip = $("#shortcutHint");
+  const label = $("#shortcutHint span");
+  const keys = $("#shortcutHint kbd");
+  let anchor = null;
+  let timer = 0;
+  function hide() {
+    clearTimeout(timer);
+    anchor = null;
+    if (tip.matches(":popover-open")) tip.hidePopover();
+  }
+  function show(button) {
+    const close = button.matches(".current .closeTab");
+    const source = close ? tabList : button;
+    if (!source.dataset.keys || !button.getClientRects().length) return;
+    label.textContent = close ? "現在のタブを閉じる" : button.dataset.hint;
+    keys.textContent = source.dataset.keys;
+    const box = button.getBoundingClientRect();
+    tip.showPopover();
+    const x = box.left + (box.width - tip.offsetWidth) / 2;
+    const below = box.bottom + 7;
+    tip.style.left = Math.max(6, Math.min(x, innerWidth - tip.offsetWidth - 6)) + "px";
+    tip.style.top = (below + tip.offsetHeight + 6 <= innerHeight ? below : Math.max(6, box.top - tip.offsetHeight - 7)) + "px";
+  }
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "touch" || !(event.target instanceof Element)) return;
+    const next = event.target.closest("button[data-keys],.current .closeTab");
+    if (next === anchor) return;
+    hide();
+    if (next) {
+      anchor = next;
+      timer = window.setTimeout(() => show(next), 250);
+    }
+  });
+  document.addEventListener("pointerout", (event) => {
+    if (anchor && !(event.relatedTarget instanceof Node && anchor.contains(event.relatedTarget))) hide();
+  });
+  for (const event of ["pointerdown", "keydown", "scroll", "resize", "blur"]) window.addEventListener(event, hide, true);
 }
 setupShortcuts();

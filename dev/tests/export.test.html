@@ -42,14 +42,18 @@ async function run() {
   }
   let download
   win.HTMLAnchorElement.prototype.click = function() { download = this }
-  find('#more').click()
   const toc = find('#includeToc')
   check(toc.checked,'目次の初期状態はオン')
   const setFonts = (heading,body) => {
+    find('#openSettings').click()
     find('#headingFont').value = heading
     find('#bodyFont').value = body
+    find('#bodyFont').dispatchEvent(new win.Event('change',{bubbles:true}))
+    if (find('#applySettings').disabled) find('#cancelSettings').click()
+    else find('#applySettings').click()
   }
   setFonts('明朝体','ゴシック体')
+  find('#more').click()
   check(!Object.keys(win.VleetFontData).length,'書き出すまでは埋め込み用書体を読み込まない')
   win.alert = message => check(false,message)
   await find('#pdf').onclick()
@@ -89,5 +93,12 @@ async function run() {
   }
   check(doc.title === title && find('#message').textContent === '未保存','元の名前・未保存状態を維持')
 }
-frame.onload = () => run().catch(error => results.textContent += error.stack)
+frame.onload = async () => {
+  const saved = ['vleet.headingFont','vleet.bodyFont'].map(key => [key,localStorage.getItem(key)])
+  try { await run() }
+  catch (error) { results.textContent += error.stack }
+  finally {
+    for (const [key,value] of saved) value===null ? localStorage.removeItem(key) : localStorage.setItem(key,value)
+  }
+}
 </script>

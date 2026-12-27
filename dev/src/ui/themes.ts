@@ -29,6 +29,8 @@ function setupFonts() {
     ['ゴシック体',{pkg:'zen-kaku-gothic-new',css:'var(--ui)'}],
     ['明朝体',{pkg:'zen-old-mincho',css:'"Zen Old Mincho Latin","Zen Old Mincho","Noto Sans JP",serif'}]
   ])
+  const dialog = $<HTMLDialogElement>('#settings')
+  const apply = $<HTMLButtonElement>('#applySettings')
   function bind(id:string, property:string) {
     const select = $<HTMLSelectElement>('#'+id)
     for (const name of choices.keys()) select.add(new Option(name,name))
@@ -38,19 +40,38 @@ function setupFonts() {
       // 旧設定の書体名も明朝体とゴシック体の区分で引き継ぐ。
       if (stored?.endsWith('明朝') || stored === '明朝体') select.value = '明朝体'
     } catch {}
-    function apply() {
-      $('#reader').style.setProperty(property,choices.get(select.value)!.css)
-      editor.measure()
+    let saved = select.value
+    function render() {
+      $('#reader').style.setProperty(property,choices.get(saved)!.css)
     }
-    select.onchange = () => {
-      apply()
-      try { localStorage.setItem(key,select.value) } catch {}
+    render()
+    return {
+      pkg:() => choices.get(saved)!.pkg,
+      changed:() => saved !== select.value,
+      reset() { select.value = saved },
+      commit() {
+        saved = select.value
+        render()
+        try { localStorage.setItem(key,saved) } catch {}
+      }
     }
-    apply()
-    return () => choices.get(select.value)!.pkg
   }
   const heading = bind('headingFont','--heading-font')
   const body = bind('bodyFont','--body')
+  $('#openSettings').onclick = () => {
+    heading.reset()
+    body.reset()
+    apply.disabled = true
+    dialog.showModal()
+  }
+  dialog.onchange = () => { apply.disabled = !heading.changed() && !body.changed() }
+  $('#cancelSettings').onclick = () => dialog.close()
+  apply.onclick = () => {
+    heading.commit()
+    body.commit()
+    dialog.close()
+    editor.measure()
+  }
   document.fonts.addEventListener('loadingdone',() => editor.measure())
 
   window.VleetFontData = {}
@@ -70,7 +91,7 @@ function setupFonts() {
     return pending
   }
   return async ():Promise<ExportFonts> => {
-    const [h,b] = await Promise.all([load(heading()),load(body())])
+    const [h,b] = await Promise.all([load(heading.pkg()),load(body.pkg())])
     return {heading:h,body:b}
   }
 }

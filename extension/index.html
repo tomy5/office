@@ -48,7 +48,7 @@
 <button id="theme" aria-keyshortcuts="Control+Shift+L" title="ダークモード"><svg><use href="#moon"/></svg></button>
 <button class="open" title="ファイルを開く"><svg><use href="#folder"/></svg><span>開く</span></button>
 <div class="saveGroup">
-<button id="save" title="保存 (⌘/Ctrl S)"><svg><use href="#saveIcon"/></svg><span>保存</span></button>
+<button id="save" title="保存"><svg><use href="#saveIcon"/></svg><span>保存</span></button>
 <button id="more" title="保存方法" popovertarget="options"><svg><use href="#down"/></svg></button>
 <div id="options" popover>
 <button id="saveAs">名前を付けて保存</button>
@@ -93,7 +93,7 @@
 <button id="startFile"><svg><use href="#file"/></svg>ファイルを開く</button>
 <button id="startFolder"><svg><use href="#folder"/></svg>フォルダを開く</button>
 </div>
-<button id="resume" hidden></button>
+<button id="resume" title="編集に戻る" hidden></button>
 <button id="startSample"><svg><use href="#book"/></svg>サンプルを開く</button>
 <section id="library" hidden>
 <div class="recentTitle"><h2><svg><use href="#saveIcon"/></svg>ブラウザに保存した文書</h2></div>
@@ -121,16 +121,24 @@
 <button data-format="quote"><span aria-hidden="true">❝</span>引用</button>
 <button data-format="fence"><svg><use href="#code"/></svg>コードブロック</button>
 </div>
-<section id="fonts">
-<h2>表示フォント</h2>
+</aside>
+<dialog id="settings" aria-labelledby="settingsTitle">
+<h2 id="settingsTitle">設定</h2>
+<h3>フォント</h3>
+<p>すべてのタブと、PDF・Wordの書き出しに適用されます。</p>
 <label>見出し<select id="headingFont"></select></label>
 <label>本文<select id="bodyFont"></select></label>
-</section>
-</aside>
+<div><button id="cancelSettings">キャンセル</button><button id="applySettings">適用</button></div>
+</dialog>
 <dialog id="keys" aria-labelledby="keysTitle">
 <div><h2 id="keysTitle">ショートカット</h2><button id="dismissKeys" aria-label="閉じる">×</button></div>
 <div id="commands"></div>
 </dialog>
 <article id="printDocument"></article>
-<footer><span id="stats"></span><span role="status" id="message"></span><button id="helpKeys" aria-label="ショートカット"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.2M9 9h.2M13 9h.2M17 9h.2M5 12h.2M9 12h.2M13 12h.2M17 12h.2M8 15h8"/></svg></button><span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
+<footer><span id="stats"></span><span role="status" id="message"></span><button id="helpKeys" aria-label="ショートカット"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.2M9 9h.2M13 9h.2M17 9h.2M5 12h.2M9 12h.2M13 12h.2M17 12h.2M8 15h8"/></svg></button>
+<button id="openSettings" title="設定" aria-label="設定" aria-haspopup="dialog" aria-controls="settings">
+<svg><circle cx="12" cy="12" r="3.4"/><path d="M10 2h4l.6 2.6 2.2 1.2 2.5-.7 2 3.5-1.9 1.8v3.2l1.9 1.8-2 3.5-2.5-.7-2.2 1.2L14 22h-4l-.6-2.6-2.2-1.2-2.5.7-2-3.5 1.9-1.8v-3.2L2.7 8.6l2-3.5 2.5.7 2.2-1.2Z"/></svg>
+</button>
+<span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
+<div id="shortcutHint" role="tooltip" popover="manual"><span></span><kbd></kbd></div>
 </body></html>

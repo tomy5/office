@@ -346,14 +346,21 @@ body.home{display:block}
  .home .welcome{padding-top:76px}
 }
 
-#fonts{border-top:1px solid var(--line);padding:14px 8px 0;margin-top:14px}
-#fonts h2{margin:0}
-#fonts label{display:block;margin-top:10px;font-size:12px;color:var(--muted)}
-#fonts select{display:block;width:100%;margin-top:4px;background:var(--bg);color:var(--ink);font:13px var(--ui);border:1px solid var(--line);padding:6px 3px;border-radius:6px}
-#helpKeys{margin-left:auto;padding:4px 8px}
+#settings{width:min(390px,92vw);padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+#settings h2{font-size:18px;margin:0 0 20px}
+#settings h3{font-size:14px;margin:0}
+#settings p{font-size:13px;color:var(--muted);margin:6px 0 16px}
+#settings label{display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+#settings select{width:58%;padding:8px;background:var(--paper);color:inherit;font:inherit;border:1px solid var(--line);border-radius:7px}
+#settings div{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+#applySettings{background:var(--action);color:var(--on-action);padding-inline:22px}
+#applySettings:disabled{opacity:.5;cursor:default}
+#helpKeys{margin-left:auto}
+footer button{padding:4px}
+#openSettings svg{width:17px;height:17px}
 #helpKeys svg{width:19px;height:19px}
 #keys{width:min(440px,94vw);max-height:80dvh;padding:0 16px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px}
-#keys::backdrop{background:#14141b55}
+:is(#keys,#settings)::backdrop{background:#14141b55}
 #keys>div:first-child{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between}
 #keys h2{font-size:17px}
 #dismissKeys{font-size:20px}
@@ -362,13 +369,15 @@ body.home{display:block}
 #commands kbd{font:500 12px var(--ui);background:var(--soft);padding:2px 6px;border-radius:5px;white-space:nowrap}
 #commands h3{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding:12px 9px 0;margin:8px 0 4px}
 
-@media(max-height:825px){
+@media(max-height:665px){
  #styles{padding-block:10px}
  #styles h2{margin-bottom:6px}
  #styleList button,#blocks button{padding-block:3px}
  #styleList,#blocks{gap:0}
  #characters{margin-bottom:6px}
- #blocks,#fonts{padding-top:6px;margin-top:6px}
- #fonts label{margin-top:4px}
- #fonts select{padding-block:4px;margin-top:2px}
+ #blocks{padding-top:6px;margin-top:6px}
 }
+
+#shortcutHint{position:fixed;inset:auto;margin:0;pointer-events:none;max-width:calc(100vw - 12px);padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--ink);color:var(--bg);box-shadow:0 3px 10px #0002;font:500 12px/1.5 var(--ui)}
+#shortcutHint:popover-open{display:flex;align-items:center;gap:10px}
+#shortcutHint kbd{font:600 12px var(--ui);white-space:nowrap;border-radius:4px;padding:2px 5px;background:color-mix(in srgb,currentColor 14%,transparent)}

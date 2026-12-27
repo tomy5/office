@@ -9,7 +9,8 @@ for (const icon of document.querySelectorAll("svg:not([viewBox])")) {
   icon.setAttribute("aria-hidden", "true");
 }
 function setHint(button, label) {
-  button.title = label + (button.dataset.keys ? " (" + button.dataset.keys + ")" : "");
+  button.dataset.hint = label;
+  button.removeAttribute("title");
 }
 setupThemes();
 const compact = matchMedia("(max-width: 900px)");

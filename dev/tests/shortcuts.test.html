@@ -41,6 +41,14 @@ async function run() {
   check(second.ariaSelected==='false','タブ切り替え')
   press('Backspace')
   check(count()===1 && second.ariaSelected==='true','閉じて隣のタブを選択')
+  const tip = find('#shortcutHint')
+  const icon = find('#save svg')
+  icon.dispatchEvent(new win.PointerEvent('pointerover',{bubbles:true,pointerType:'mouse'}))
+  await new Promise(resolve => win.setTimeout(resolve,350))
+  check(tip.matches(':popover-open') && tip.textContent.includes('保存') &&
+    tip.querySelector('kbd').textContent===(mac ? '⌘S' : 'Ctrl+S'),'保存の吹き出しに操作とキーを表示')
+  icon.dispatchEvent(new win.PointerEvent('pointerout',{bubbles:true}))
+  check(!tip.matches(':popover-open'),'カーソルを離すと非表示')
   press('KeyK',{altKey:false})
   press('KeyT')
   check(find('#keys').open && count()===1,'一覧の表示中は背後にタブを追加しない')
@@ -51,16 +59,30 @@ async function run() {
   const font = selector => win.getComputedStyle(find(selector)).fontFamily
   const change = (id,value) => {
     find(id).value = value
-    find(id).dispatchEvent(new win.Event('change'))
+    find(id).dispatchEvent(new win.Event('change',{bubbles:true}))
   }
   const zen = 'Zen Kaku Gothic New'
   const mincho = 'Zen Old Mincho'
+  check(!find('#styles select') && !find('#settings').open,'編集パネルに書体選択を出さない')
+  find('#openSettings').click()
+  check(find('#settings').open && find('#applySettings').disabled,'未変更の設定は適用できない')
+  const total = count()
+  press('KeyT')
+  check(count()===total,'設定中はタブを追加しない')
   check(find('#headingFont').length===2 && find('#bodyFont').length===2,'各2書体')
   check(find('#headingFont').value==='ゴシック体' && find('#bodyFont').value==='ゴシック体','初期設定は両方Zen Kaku')
   change('#headingFont','明朝体')
+  check(font('#reader h1').includes(zen) && !find('#applySettings').disabled,'適用まで書体は変わらない')
+  find('#cancelSettings').click()
+  find('#openSettings').click()
+  check(find('#headingFont').value==='ゴシック体' && find('#applySettings').disabled,'キャンセルを反映')
+  change('#headingFont','明朝体')
+  find('#applySettings').click()
   check(font('#reader h1').includes(mincho) && font('#reader p').includes(zen),'見出しだけ変更')
+  find('#openSettings').click()
   change('#bodyFont','明朝体')
   change('#headingFont','ゴシック体')
+  find('#applySettings').click()
   check(font('#reader h1').includes(zen) && font('#reader p').includes(mincho) && !win.document.title.includes('*'),'本文を変更しても未保存にならない')
   for (const name of [zen,mincho]) {
     for (const weight of [400,700]) {
