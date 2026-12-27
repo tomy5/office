@@ -1,7 +1,7 @@
 // Bundle as text so the samples also work offline when opening index.html directly.
-import intro from './Markdown入門.md'
-import minutes from './議事録.md'
-import notes from './開発メモ.md'
+import intro from '../../../site/samples/Markdown入門.md'
+import minutes from '../../../site/samples/議事録.md'
+import notes from '../../../site/samples/開発メモ.md'
 
 const entries = [intro,minutes,notes].map((text,index) => {
   const name = ['Markdown入門.md','議事録.md','開発メモ.md'][index]

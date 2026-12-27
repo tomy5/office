@@ -57,7 +57,7 @@ test('オフライン用の保存と更新をVleetの配布ファイルに限定
 })
 
 test('Web版とPWAが同じページと配布ファイルを使う',() => {
-  const read = path => readFileSync(new URL('../../dist/site/'+path,import.meta.url),'utf8')
+  const read = path => readFileSync(new URL('../dist/'+path,import.meta.url),'utf8')
   const html = read('index.html')
   assert.match(html,/<link rel="manifest" href="manifest.webmanifest">/)
   assert.deepEqual(JSON.parse(read('manifest.webmanifest')),manifest)
@@ -74,7 +74,7 @@ test('Web版とPWAが同じページと配布ファイルを使う',() => {
     for (const file of ['index.html','src/pwa.js','vendor/pdf.min.js','vendor/word.min.js',...resources,...manifest.icons.map(icon => icon.src)]) {
       assert.ok(cached.has(scope+file),file)
     }
-    for (const url of cached) assert.ok(readFileSync(new URL('../../dist/site/'+url.slice(scope.length),import.meta.url)).length)
+    for (const url of cached) assert.ok(readFileSync(new URL('../dist/'+url.slice(scope.length),import.meta.url)).length)
     assert.ok(!cached.has(scope+'manifest.json') && !cached.has(scope+'src/background.js'))
   })
 })

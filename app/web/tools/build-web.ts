@@ -8,7 +8,7 @@ import {buildExports} from './build-exports.ts'
 
 function icons(dir:string) {
   mkdirSync(dir,{recursive:true})
-  const source = readFileSync('icon.svg','utf8')
+  const source = readFileSync('../../site/images/icon.svg','utf8')
   function render(svg:string,size:number) {
     return new Resvg(svg,{fitTo:{mode:'width',value:size}}).render().asPng()
   }
@@ -43,19 +43,18 @@ async function buildSite(dir:string) {
   await Promise.all([
     build({entryPoints:['src/ui/*.ts'],outdir:join(dir,'src'),charset:'utf8'}),
     build({entryPoints:['pwa/client.ts'],bundle:true,outfile:join(dir,'src/pwa.js'),charset:'utf8'}),
-    build({entryPoints:['samples/index.ts'],bundle:true,loader:{'.md':'text'},globalName:'VleetSamples',outfile:join(vendor,'samples.js')}),
+    build({entryPoints:['src/samples.ts'],bundle:true,loader:{'.md':'text'},globalName:'VleetSamples',outfile:join(vendor,'samples.js')}),
     build({entryPoints:['src/editor.ts'],bundle:true,minify:true,outfile:join(vendor,'editor.min.js')}),
     buildExports(vendor)
   ])
   await serviceWorker(dir)
 }
 
-mkdirSync('../dist',{recursive:true})
-const staging = mkdtempSync('../dist/site-')
+const staging = mkdtempSync('dist-stage-')
 try {
   await buildSite(staging)
-  rmSync('../dist/site',{recursive:true,force:true})
-  renameSync(staging,'../dist/site')
+  rmSync('dist',{recursive:true,force:true})
+  renameSync(staging,'dist')
 } finally {
   rmSync(staging,{recursive:true,force:true})
 }

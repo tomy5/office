@@ -109,24 +109,6 @@ function setupShortcuts() {
   $('#dismissKeys').onclick = () => dialog.close()
   setupShortcutHints()
   document.addEventListener('contextmenu',event => event.preventDefault())
-  // Let the editor handle its own bindings before cancelling browser defaults.
-  const browserKeys = new Set([
-    'R','Shift+R','P','Shift+P','D','Shift+D','F','G','Shift+G',
-    'H','J','Shift+J','L','K','U','O','S','Shift+S','Shift+B','Shift+O'
-  ])
-  window.addEventListener('keydown',event => {
-    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.getModifierState('AltGraph')) return
-    const backOrForward = mac
-      ? event.metaKey && ['BracketLeft','BracketRight'].includes(event.code)
-      : event.altKey && ['ArrowLeft','ArrowRight'].includes(event.key)
-    if (backOrForward || ['BrowserBack','BrowserForward','F5','F3'].includes(event.key)) {
-      event.preventDefault()
-      return
-    }
-    if (event.altKey || !(mac ? event.metaKey : event.ctrlKey)) return
-    const key = /^Key[A-Z]$/.test(event.code) ? event.code.slice(-1) : event.key.toUpperCase()
-    if (browserKeys.has((event.shiftKey ? 'Shift+' : '') + key)) event.preventDefault()
-  })
   window.addEventListener('keydown',event => {
     if (event.isComposing || event.keyCode === 229 || event.defaultPrevented || event.getModifierState('AltGraph')) return
     if (document.querySelector('dialog[open]')) return
@@ -148,6 +130,24 @@ function setupShortcuts() {
     event.stopPropagation()
     if (!event.repeat) command.run()
   },true)
+  // Let the editor handle its own bindings before cancelling browser defaults.
+  const browserKeys = new Set([
+    'R','Shift+R','P','Shift+P','D','Shift+D','F','G','Shift+G',
+    'H','J','Shift+J','L','K','U','O','S','Shift+S','Shift+B','Shift+O'
+  ])
+  window.addEventListener('keydown',event => {
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.getModifierState('AltGraph')) return
+    const backOrForward = mac
+      ? event.metaKey && ['BracketLeft','BracketRight'].includes(event.code)
+      : event.altKey && ['ArrowLeft','ArrowRight'].includes(event.key)
+    if (backOrForward || ['BrowserBack','BrowserForward','F5','F3'].includes(event.key)) {
+      event.preventDefault()
+      return
+    }
+    if (event.altKey || !(mac ? event.metaKey : event.ctrlKey)) return
+    const key = /^Key[A-Z]$/.test(event.code) ? event.code.slice(-1) : event.key.toUpperCase()
+    if (browserKeys.has((event.shiftKey ? 'Shift+' : '') + key)) event.preventDefault()
+  })
 }
 function setupShortcutHints() {
   const tip = $('#shortcutHint')

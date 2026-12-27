@@ -2,7 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
-const readSite = path => fs.readFileSync(require('node:path').resolve(__dirname,'../../dist/site',path),'utf8')
+const readSite = path => fs.readFileSync(require('node:path').resolve(__dirname,'../dist',path),'utf8')
 const files = {TextDecoder}
 vm.runInNewContext(readSite('src/files.js'), files)
 
@@ -58,12 +58,12 @@ test('配布用サンプルは原文と一致し、開き直すたびに独立�
   const items = [...folder.values()]
   assert.equal(first.name,'Markdown入門.md')
   assert.ok(items.includes(first))
-  assert.deepEqual(items.map(item => item.name).sort(),fs.readdirSync('samples').filter(name => name.endsWith('.md')).sort())
+  assert.deepEqual(items.map(item => item.name).sort(),fs.readdirSync('../../site/samples').filter(name => name.endsWith('.md')).sort())
   for (const item of items) {
     const file = await item.getFile()
     assert.notEqual(file,await item.getFile())
     assert.equal(file.name,item.name)
-    assert.equal(await file.text(),fs.readFileSync('samples/'+item.name,'utf8'))
+    assert.equal(await file.text(),fs.readFileSync('../../site/samples/'+item.name,'utf8'))
     assert.equal(item.createWritable,undefined)
   }
 })
