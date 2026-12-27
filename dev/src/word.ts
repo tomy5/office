@@ -56,7 +56,7 @@ function decode(data:string) {
 }
 export function createWord(html:string,title:string,fonts?:ExportFonts) {
   const heading = fonts?.heading.name ?? 'Zen Kaku Gothic New'
-  const body = fonts?.body.name ?? 'Noto Sans JP'
+  const body = fonts?.body.name ?? 'Zen Kaku Gothic New'
   const stylesheet = baseStyles+'h1,h2,h3,h4,h5,h6 {font-family:"'+heading+'"}'
   const embedded = fonts ? [...new Set([fonts.heading,fonts.body])].map(face => ({
     name:face.name,data:decode(face.normal),bold:decode(face.bold)

@@ -137,11 +137,11 @@ HTML は文字として表示し、画像は説明文のみ表示します。外
 
 ## フォント
 
-右パネルの「表示フォント」で、ライブプレビューの見出しと本文にそれぞれ **Zen Kaku Gothic New、Noto Sans JP、BIZ UDPゴシック、BIZ UDP明朝** から選べます。初期設定は見出しが Zen Kaku Gothic New、本文が Noto Sans JP です。選択はブラウザに保存され、全タブに反映されます。Markdown ファイルの内容は変わりません。
+右パネルの「表示フォント」で、ライブプレビューの見出しと本文にそれぞれ **ゴシック体** または **明朝体** から選べます。初期設定はどちらもゴシック体です。選択はブラウザに保存され、全タブに反映されます。Markdown ファイルの内容は変わりません。
 
 PDF・Word で保存すると、タイトル、見出し、目次の表題には見出しの書体を、本文や目次の各項目には本文の書体を使います。コードブロックの英数字は等幅のままです。Word には選んだ書体の標準と太字を埋め込むため、短い文書でも数 MB になります。埋め込み書体に対応していない閲覧環境では、代替フォントで表示される場合があります。
 
-ロゴは Outfit Bold、標準の英数字は Inter、コードと Markdown 原文の英数字は JetBrains Mono です。書体はすべて同梱しており、インストールや外部配信サービスへの接続は不要です。絵文字や同梱書体にない文字の表示は環境によって変わります。
+ゴシック体には Zen Kaku Gothic New、明朝体には Zen Old Mincho を使います。ロゴは Outfit Bold、画面の標準の英数字は Inter、コードと Markdown 原文の英数字は JetBrains Mono です。書体はすべて同梱しており、インストールや外部配信サービスへの接続は不要です。絵文字や同梱書体にない文字の表示は環境によって変わります。
 
 ## フォルダ構成
 
@@ -169,7 +169,7 @@ npm test
 
 ビルド時にCodeMirror と highlight.js を含む `extension/vendor/editor.min.js` を再生成し、Fontsource の WOFF2 ファイルと各ライセンスも同じフォルダにコピーします。依存ライブラリ更新時は `extension/vendor/EDITOR-LICENSES.txt` も同期します。
 
-PDF 書き出しには `pdfmake` を使用します。`dev/scripts/build-exports.ts` が Zen Kaku Gothic New の日本語・英数字とコードブロック用の JetBrains Mono を TrueType に変換し、初回の PDF 書き出し時に読み込む `extension/vendor/pdf.min.js` にまとめます。
+PDF 書き出しには `pdfmake` を使用します。`dev/scripts/build-exports.ts` が各書体の日本語と英数字を結合して TrueType に変換し、`extension/vendor/font-*.js` にまとめます。PDF・Word の保存時に、選択中の書体を読み込みます。
 
 Word 書き出しには `docx` を使用します。`dev/src/word.ts` はビルド時に `extension/vendor/word.min.js` になり、初回の Word 書き出し時に読み込まれます。コードブロックがある文書には英数字用の JetBrains Mono を埋め込みます。依存更新時は `extension/vendor/WORD-LICENSES.txt` も同期します。
 

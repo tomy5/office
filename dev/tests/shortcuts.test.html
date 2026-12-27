@@ -53,12 +53,16 @@ async function run() {
     find(id).value = value
     find(id).dispatchEvent(new win.Event('change'))
   }
-  check(find('#headingFont').length===4 && find('#bodyFont').length===4,'各4書体')
-  change('#headingFont','BIZ UDP明朝')
-  check(font('#reader h1').includes('UDPMincho') && font('#reader p').includes('Noto Sans JP'),'見出しだけ変更')
-  change('#bodyFont','BIZ UDPゴシック')
-  check(font('#reader p').includes('UDPGothic') && !win.document.title.includes('*'),'本文を変更しても未保存にならない')
-  for (const name of ['BIZ UDPGothic','BIZ UDPMincho']) {
+  const zen = 'Zen Kaku Gothic New'
+  const mincho = 'Zen Old Mincho'
+  check(find('#headingFont').length===2 && find('#bodyFont').length===2,'各2書体')
+  check(find('#headingFont').value==='ゴシック体' && find('#bodyFont').value==='ゴシック体','初期設定は両方Zen Kaku')
+  change('#headingFont','明朝体')
+  check(font('#reader h1').includes(mincho) && font('#reader p').includes(zen),'見出しだけ変更')
+  change('#bodyFont','明朝体')
+  change('#headingFont','ゴシック体')
+  check(font('#reader h1').includes(zen) && font('#reader p').includes(mincho) && !win.document.title.includes('*'),'本文を変更しても未保存にならない')
+  for (const name of [zen,mincho]) {
     for (const weight of [400,700]) {
       const faces = await win.document.fonts.load(weight+' 16px "'+name+'"','日本語')
       check(faces.length && faces[0].status==='loaded',name+' '+weight)
@@ -70,7 +74,7 @@ async function run() {
   check(find('#styles').hidden && find('#toggle').ariaExpanded==='false','左右を閉じる')
   await load()
   find('#startNew').click()
-  check(find('#sidebar').hidden && find('#styles').hidden && find('#bodyFont').value==='BIZ UDPゴシック' && find('#headingFont').value==='BIZ UDP明朝','再読み込みで復元')
+  check(find('#sidebar').hidden && find('#styles').hidden && find('#bodyFont').value==='明朝体' && find('#headingFont').value==='ゴシック体','再読み込みで復元')
   find('#toggle').click()
   find('#styleToggle').click()
   check(!find('#sidebar').hidden && !find('#styles').hidden,'ボタンで左右を開く')

@@ -69,8 +69,8 @@ test('タイトルなしのWordでも目次のリンクと更新できるペー�
 
 test('Wordは見出し・本文の和文と欧文を指定し、同じ書体を重複して埋め込まない',async () => {
   const face = name => ({name,normal:btoa('A'.repeat(64)),bold:btoa('B'.repeat(64))})
-  const heading = face('BIZ UDPMincho')
-  const body = face('Noto Sans JP')
+  const heading = face('Zen Old Mincho')
+  const body = face('Zen Kaku Gothic New')
   const html = exportHtml(new MarkdownIt(),'# 題名 Title\n\n## 章 Chapter\n\n本文 Text')
   for (const selected of [heading,body]) {
     const blob = await createWord(html,'確認',{heading:selected,body})
@@ -82,7 +82,7 @@ test('Wordは見出し・本文の和文と欧文を指定し、同じ書体を�
     assert.equal(table.match(/<w:embedRegular /g)?.length,count)
     assert.equal(table.match(/<w:embedBold /g)?.length,count)
     assert.equal(Object.keys(files).filter(name => name.endsWith('.odttf')).length,2*count)
-    assert.match(styles,/<w:docDefaults>.*?<w:rFonts w:ascii="Noto Sans JP"[^>]*w:eastAsia="Noto Sans JP"/)
+    assert.match(styles,/<w:docDefaults>.*?<w:rFonts w:ascii="Zen Kaku Gothic New"[^>]*w:eastAsia="Zen Kaku Gothic New"/)
     for (const text of ['題名 Title','目次','章 Chapter']) {
       const run = xml.split('<w:r>').findLast(part => part.includes('>'+text+'</w:t>'))
       assert.ok(run.includes('w:ascii="'+selected.name+'"') && run.includes('w:eastAsia="'+selected.name+'"'))

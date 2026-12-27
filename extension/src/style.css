@@ -8,19 +8,15 @@
 @font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:500;font-display:swap;src:url("../vendor/zen-kaku-gothic-new-japanese-500-normal.woff2") format("woff2")}
 @font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:700;font-display:swap;src:url("../vendor/zen-kaku-gothic-new-japanese-700-normal.woff2") format("woff2")}
 
-@font-face{font-family:"BIZ UDPGothic";font-weight:400;font-display:swap;src:url("../vendor/biz-udpgothic-japanese-400-normal.woff2") format("woff2")}
-@font-face{font-family:"BIZ UDPGothic";font-weight:700;font-display:swap;src:url("../vendor/biz-udpgothic-japanese-700-normal.woff2") format("woff2")}
-@font-face{font-family:"BIZ UDPGothic Latin";font-weight:400;font-display:swap;src:url("../vendor/biz-udpgothic-latin-400-normal.woff2") format("woff2")}
-@font-face{font-family:"BIZ UDPGothic Latin";font-weight:700;font-display:swap;src:url("../vendor/biz-udpgothic-latin-700-normal.woff2") format("woff2")}
-@font-face{font-family:"BIZ UDPMincho";font-weight:400;font-display:swap;src:url("../vendor/biz-udpmincho-japanese-400-normal.woff2") format("woff2")}
-@font-face{font-family:"BIZ UDPMincho";font-weight:700;font-display:swap;src:url("../vendor/biz-udpmincho-japanese-700-normal.woff2") format("woff2")}
-@font-face{font-family:"BIZ UDPMincho Latin";font-weight:400;font-display:swap;src:url("../vendor/biz-udpmincho-latin-400-normal.woff2") format("woff2")}
-@font-face{font-family:"BIZ UDPMincho Latin";font-weight:700;font-display:swap;src:url("../vendor/biz-udpmincho-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Zen Old Mincho";font-weight:400;font-display:swap;src:url("../vendor/zen-old-mincho-japanese-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Zen Old Mincho";font-weight:700;font-display:swap;src:url("../vendor/zen-old-mincho-japanese-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Zen Old Mincho Latin";font-weight:400;font-display:swap;src:url("../vendor/zen-old-mincho-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Zen Old Mincho Latin";font-weight:700;font-display:swap;src:url("../vendor/zen-old-mincho-latin-700-normal.woff2") format("woff2")}
 :root{
  --heading-font:var(--ui);
  --quote-line:#757575;--quote-bg:#f5f5f5;--quote-text:#333;
  --ui:Inter,"Zen Kaku Gothic New","Noto Sans JP",sans-serif;
- --body:Inter,"Noto Sans JP",sans-serif;
+ --body:var(--ui);
  --code:"JetBrains Mono","Noto Sans JP",monospace;
 }
 *{box-sizing:border-box}

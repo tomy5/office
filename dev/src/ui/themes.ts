@@ -26,19 +26,17 @@ function setupThemes() {
 
 function setupFonts() {
   const choices = new Map([
-    ['Zen Kaku Gothic New',{pkg:'zen-kaku-gothic-new',css:'var(--ui)'}],
-    ['Noto Sans JP',{pkg:'noto-sans-jp',css:'Inter,"Noto Sans JP",sans-serif'}],
-    ['BIZ UDPゴシック',{pkg:'biz-udpgothic',css:'"BIZ UDPGothic Latin","BIZ UDPGothic","Noto Sans JP",sans-serif'}],
-    ['BIZ UDP明朝',{pkg:'biz-udpmincho',css:'"BIZ UDPMincho Latin","BIZ UDPMincho","Noto Sans JP",serif'}]
+    ['ゴシック体',{pkg:'zen-kaku-gothic-new',css:'var(--ui)'}],
+    ['明朝体',{pkg:'zen-old-mincho',css:'"Zen Old Mincho Latin","Zen Old Mincho","Noto Sans JP",serif'}]
   ])
-  function bind(id:string, property:string, initial:string) {
+  function bind(id:string, property:string) {
     const select = $<HTMLSelectElement>('#'+id)
     for (const name of choices.keys()) select.add(new Option(name,name))
     const key = 'vleet.'+id
-    select.value = initial
     try {
       const stored = localStorage.getItem(key)
-      if (stored && choices.has(stored)) select.value = stored
+      // 旧設定の書体名も明朝体とゴシック体の区分で引き継ぐ。
+      if (stored?.endsWith('明朝') || stored === '明朝体') select.value = '明朝体'
     } catch {}
     function apply() {
       $('#reader').style.setProperty(property,choices.get(select.value)!.css)
@@ -51,8 +49,8 @@ function setupFonts() {
     apply()
     return () => choices.get(select.value)!.pkg
   }
-  const heading = bind('headingFont','--heading-font','Zen Kaku Gothic New')
-  const body = bind('bodyFont','--body','Noto Sans JP')
+  const heading = bind('headingFont','--heading-font')
+  const body = bind('bodyFont','--body')
   document.fonts.addEventListener('loadingdone',() => editor.measure())
 
   window.VleetFontData = {}
