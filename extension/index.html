@@ -13,6 +13,7 @@
 <script defer src="src/recent.js"></script>
 <script defer src="src/documents.js"></script>
 <script defer src="vendor/samples.js"></script>
+<script defer src="src/themes.js"></script>
 <script defer src="src/app.js"></script>
 <body class="home">
 <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -42,7 +43,8 @@
 <button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>
 </div>
 <button id="styleToggle" title="スタイル" aria-label="スタイル" aria-controls="styles" aria-expanded="false">Aa</button>
-<button id="theme" title="ダークモード"><svg><use href="#moon"/></svg></button>
+<button id="palette" aria-label="カラーテーマ" aria-keyshortcuts="Control+Shift+K" popovertarget="paletteMenu"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 2.7-1.4 1.7-3-1-1.7 0-3 1.6-3H18c4.8 0 4.3-12-6-12Z"/><circle cx="7" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/></svg></button>
+<button id="theme" aria-keyshortcuts="Control+Shift+L" title="ダークモード"><svg><use href="#moon"/></svg></button>
 <button id="new" title="新規作成"><svg><use href="#plus"/></svg></button>
 <button class="open" title="ファイルを開く"><svg><use href="#folder"/></svg><span>開く</span></button>
 <div class="saveGroup">
@@ -57,6 +59,12 @@
 </div>
 <input id="picker" type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
 </header>
+<section id="paletteMenu" popover aria-label="カラーテーマ">
+<h2>カラーテーマ <kbd>Ctrl Shift K</kbd></h2>
+<div id="paletteChoices"></div>
+<label for="customColor">カスタム<input type="color" id="customColor" value="#356e55"></label>
+<div class="modeHint">ライト・ダーク切替 <kbd>Ctrl Shift L</kbd></div>
+</section>
 <dialog id="browserDialog" aria-labelledby="browserHeading">
 <form id="browserForm">
 <h2 id="browserHeading">ブラウザに保存</h2>

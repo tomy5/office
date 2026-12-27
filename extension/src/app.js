@@ -5,6 +5,7 @@ for (const icon of document.querySelectorAll('svg:not([viewBox])')) {
   icon.setAttribute('aria-hidden', 'true')
 }
 
+setupThemes()
 const compact = matchMedia('(max-width: 900px)')
 const nav = $('nav')
 const message = $('#message')
@@ -178,12 +179,6 @@ function stats() {
   $('#filename span').textContent = filename + (original !== text ? ' *' : '')
   document.title = $('#filename span').textContent + ' — Leet'
 }
-$('#theme').onclick = () => {
-  const dark = document.body.classList.toggle('dark')
-  $('#theme use').setAttribute('href', dark ? '#sun' : '#moon')
-  $('#theme').title = dark ? 'ライトモード' : 'ダークモード'
-}
-
 function replaceDocument(name, contents, nextHandle, revision) {
   if (saving || (editor.value !== original && !confirm('未保存の編集内容を破棄しますか？'))) return
   enterWorkspace()
