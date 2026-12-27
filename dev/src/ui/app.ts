@@ -83,7 +83,7 @@ const editor = createEditor($('#reader'), '', () => {
   outline()
   if (changed && !saving) message.textContent = current.dirty ? '未保存' : ''
 },updateStyle)
-setupFonts()
+const exportFonts = setupFonts()
 interface FileTab {
   filename:string
   raw:string
@@ -512,17 +512,20 @@ function exportName() {
 
 // Load converters on demand, including when the editor is opened via file://.
 type ExportFormat = 'Word' | 'PDF'
-async function loadConverter(format:ExportFormat) {
-  const get = () => format === 'Word' ? window.VleetWord?.createWord : window.VleetPDF?.createPDF
-  const cached = get()
-  if (cached) return cached
-  await new Promise<void>((resolve,reject) => {
+function loadScript(file:string) {
+  return new Promise<void>((resolve,reject) => {
     const script = document.createElement('script')
-    script.src = 'vendor/'+format.toLowerCase()+'.min.js'
+    script.src = 'vendor/'+file+'.js'
     script.onload = () => resolve()
     script.onerror = reject
     document.head.append(script)
   })
+}
+async function loadConverter(format:ExportFormat) {
+  const get = () => format === 'Word' ? window.VleetWord?.createWord : window.VleetPDF?.createPDF
+  const cached = get()
+  if (cached) return cached
+  await loadScript(format.toLowerCase()+'.min')
   const convert = get()
   if (!convert) throw new Error('Missing converter: '+format)
   return convert
@@ -536,8 +539,8 @@ for (const [format,extension] of [['Word','docx'],['PDF','pdf']] as const) {
     button.disabled = true
     try {
       const html = $<HTMLInputElement>('#includeToc').checked ? editor.exportHtml : editor.html
-      const converter = await loadConverter(format)
-      const file = await converter(html,name)
+      const [converter,fonts] = await Promise.all([loadConverter(format),exportFonts()])
+      const file = await converter(html,name,fonts)
       download(name+'.'+extension,file)
     } catch {
       alert(format+' ファイルを作成できませんでした。編集内容は残っています。')

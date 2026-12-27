@@ -66,3 +66,26 @@ test('タイトルなしのWordでも目次のリンクと更新できるペー�
   assert.match(xml,/目次.*検索 &amp; 比較 &lt;例&gt;.*PAGEREF VleetSection1.*本文の先頭.*末尾/)
   assert.equal(xml.match(/w:fldCharType="separate"\/><w:t xml:space="preserve">\d+<\/w:t>/g)?.length,2)
 })
+
+test('Wordは見出し・本文の和文と欧文を指定し、同じ書体を重複して埋め込まない',async () => {
+  const face = name => ({name,normal:btoa('A'.repeat(64)),bold:btoa('B'.repeat(64))})
+  const heading = face('BIZ UDPMincho')
+  const body = face('Noto Sans JP')
+  const html = exportHtml(new MarkdownIt(),'# 題名 Title\n\n## 章 Chapter\n\n本文 Text')
+  for (const selected of [heading,body]) {
+    const blob = await createWord(html,'確認',{heading:selected,body})
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+    const xml = strFromU8(files['word/document.xml'])
+    const styles = strFromU8(files['word/styles.xml'])
+    const table = strFromU8(files['word/fontTable.xml'])
+    const count = selected === body ? 1 : 2
+    assert.equal(table.match(/<w:embedRegular /g)?.length,count)
+    assert.equal(table.match(/<w:embedBold /g)?.length,count)
+    assert.equal(Object.keys(files).filter(name => name.endsWith('.odttf')).length,2*count)
+    assert.match(styles,/<w:docDefaults>.*?<w:rFonts w:ascii="Noto Sans JP"[^>]*w:eastAsia="Noto Sans JP"/)
+    for (const text of ['題名 Title','目次','章 Chapter']) {
+      const run = xml.split('<w:r>').findLast(part => part.includes('>'+text+'</w:t>'))
+      assert.ok(run.includes('w:ascii="'+selected.name+'"') && run.includes('w:eastAsia="'+selected.name+'"'))
+    }
+  }
+})

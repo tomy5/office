@@ -6,13 +6,17 @@ type BlockContent = ContentText | ContentTable | ContentOrderedList | ContentUno
 type RunStyle = Style & {link?:string}
 type Margins = [number,number,number,number]
 
-pdf.addVirtualFileSystem(PDF_FONTS)
+pdf.addVirtualFileSystem({'mono.ttf':PDF_MONO})
 pdf.setUrlAccessPolicy(() => false)
-function family(name:string) {
-  const normal = name+'400.ttf', bold = name+'700.ttf'
-  return {normal,bold,italics:normal,bolditalics:bold}
+pdf.addFonts({Mono:{normal:'mono.ttf'}})
+const registered = new Set<string>()
+function register({name,normal,bold}:ExportFamily) {
+  if (registered.has(name)) return
+  const regularFile = name+'400.ttf', boldFile = name+'700.ttf'
+  pdf.addVirtualFileSystem({[regularFile]:normal,[boldFile]:bold})
+  pdf.addFonts({[name]:{normal:regularFile,bold:boldFile,italics:regularFile,bolditalics:boldFile}})
+  registered.add(name)
 }
-pdf.addFonts({Japanese:family('japanese'),Latin:family('latin'),Mono:{normal:'mono.ttf'}})
 
 const heading = '#27292c'
 const line = '#d5d5d5'
@@ -28,10 +32,10 @@ const tableLayout = {
   paddingTop:() => 4, paddingBottom:() => 4, paddingLeft:() => 6, paddingRight:() => 6
 }
 
-// Fontsource separates the Latin and Japanese glyphs into different files.
-function textRuns(value:string,style:RunStyle={},latin='Latin') {
+// Keep Latin code monospaced and inherit the document font for Japanese.
+function codeRuns(value:string) {
   return value.split(/([\u0000-\u00ff\u2000-\u206f]+)/).filter(Boolean)
-    .map(text => ({text,font:/^[\u0000-\u00ff\u2000-\u206f]/.test(text) ? latin : 'Japanese',...style}))
+    .map(text => /^[\u0000-\u00ff\u2000-\u206f]/.test(text) ? {text,font:'Mono'} : {text})
 }
 
 function isElement(node:Node):node is Element {
@@ -42,7 +46,7 @@ function runs(node:Node,style:RunStyle={}):ContentText[] {
   if (node.nodeType === 3) {
     const text = node.textContent ?? ''
     const value = node.previousSibling?.nodeName === 'BR' ? text.replace(/^\n/,'') : text
-    return textRuns(value,style)
+    return [{text:value,...style}]
   }
   if (!isElement(node)) return []
   switch (node.tagName) {
@@ -76,9 +80,9 @@ const leader:CustomTableLayout = {
   hLineColor:() => '#b2b2b7'
 }
 
-function contents(nav:Element):ContentTable {
+function contents(nav:Element,headingFont:string):ContentTable {
   const rows:[ContentText | ContentColumns][] = [[
-    {text:'目次',font:'Japanese',fontSize:14,bold:true,color:heading,margin:[0,0,0,4]}
+    {text:'目次',font:headingFont,fontSize:14,bold:true,color:heading,margin:[0,0,0,4]}
   ]]
   for (const target of nav.parentElement!.querySelectorAll(':scope > [id]')) {
     const depth = Math.max(0,Number(target.tagName[1])-2)
@@ -87,7 +91,7 @@ function contents(nav:Element):ContentTable {
     rows.push([{
       margin:[depth*16,chapter ? 5 : 1,0,0],
       columns:[
-        {width:'auto',text:textRuns(target.textContent ?? ''),linkToDestination:target.id,
+        {width:'auto',text:target.textContent ?? '',linkToDestination:target.id,
           fontSize,bold:chapter,color:chapter ? heading : '#585b60',wordBreak:'break-all'},
         {width:'*',table:{widths:['*'],body:[['']]},fontSize:1,layout:leader,margin:[8,fontSize,0,0]},
         {width:32,pageReference:target.id,fontSize,alignment:'right',bold:chapter,color:'#48484e'}
@@ -101,7 +105,7 @@ function contents(nav:Element):ContentTable {
   }
 }
 
-function blocks(root:Element):BlockContent[] {
+function blocks(root:Element,headingFont:string):BlockContent[] {
   const result:BlockContent[] = []
   let inline:ContentText[] = []
   function flush() {
@@ -117,15 +121,15 @@ function blocks(root:Element):BlockContent[] {
     flush()
     const margin:Margins = [0,0,0,9]
     switch (el.tagName) {
-      case 'NAV': result.push(contents(el)); break
+      case 'NAV': result.push(contents(el,headingFont)); break
       case 'P': result.push({text:runs(el),preserveLeadingSpaces:true,margin}); break
       case 'UL': case 'OL': {
-        const items = Array.from(el.children, (li):ContentStack => ({stack:blocks(li),margin:[0,0,0,3]}))
+        const items = Array.from(el.children, (li):ContentStack => ({stack:blocks(li,headingFont),margin:[0,0,0,3]}))
         result.push(el.tagName === 'UL' ? {ul:items,margin} : {ol:items,start:(el as HTMLOListElement).start,margin})
         break
       }
       case 'BLOCKQUOTE': {
-        const stack = blocks(el)
+        const stack = blocks(el,headingFont)
         const last = stack.at(-1)
         if (last && Array.isArray(last.margin) && last.margin.length === 4) last.margin[3] = 0
         const cell = {stack,color:'#333333',fillColor:'#f5f5f5'}
@@ -135,7 +139,7 @@ function blocks(root:Element):BlockContent[] {
       case 'PRE': {
         const code = el.textContent!.replace(/\n$/,'').replaceAll('\t','    ')
         const cell:TableCell = {
-          text:textRuns(code,{},'Mono'),fontSize:9.5,lineHeight:1.15,bold:false,italics:false,
+          text:codeRuns(code),fontSize:9.5,lineHeight:1.15,bold:false,italics:false,
           wordBreak:'break-all',preserveLeadingSpaces:true,fillColor:'#f5f5f5',color:'#303030'
         }
         result.push({
@@ -162,7 +166,7 @@ function blocks(root:Element):BlockContent[] {
         break
       default: {
         const level = Number(el.tagName[1])
-        const label:ContentText & {id?:string} = {text:runs(el),bold:true,color:heading,fontSize:[0,22,17,14,13,12,11][level]}
+        const label:ContentText & {id?:string} = {text:runs(el),font:headingFont,bold:true,color:heading,fontSize:[0,22,17,14,13,12,11][level]}
         if (level === 2) label.lineHeight = 1
         if (el.id) label.id = el.id
         const block:ContentTable|ContentText = level === 2
@@ -176,14 +180,16 @@ function blocks(root:Element):BlockContent[] {
   return result
 }
 
-export function createPDF(html:string,title:string) {
+export function createPDF(html:string,title:string,fonts:ExportFonts) {
+  register(fonts.heading)
+  register(fonts.body)
   const root = document.createElement('article')
   root.innerHTML = html
   return pdf.createPdf({
     info:{title,author:'Vleet'}, pageSize:'A4',pageMargins:[50,48,50,52],
-    defaultStyle:{font:'Latin',fontSize:11,lineHeight:1.35,color:'#393b3e'},
-    content:blocks(root),
-    footer:(page,total) => total > 1 ? {text:page+' / '+total,alignment:'center',font:'Latin',
+    defaultStyle:{font:fonts.body.name,fontSize:11,lineHeight:1.35,color:'#393b3e'},
+    content:blocks(root,fonts.heading.name),
+    footer:(page,total) => total > 1 ? {text:page+' / '+total,alignment:'center',font:fonts.body.name,
       fontSize:9,color:'#606060',margin:[0,14,0,0]} : null,
     pageBreakBefore:(node,following) => {
       if (!node.headlineLevel) return false

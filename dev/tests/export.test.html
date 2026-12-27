@@ -45,9 +45,19 @@ async function run() {
   find('#more').click()
   const toc = find('#includeToc')
   check(toc.checked,'目次の初期状態はオン')
+  const setFonts = (heading,body) => {
+    find('#headingFont').value = heading
+    find('#bodyFont').value = body
+  }
+  setFonts('BIZ UDP明朝','Noto Sans JP')
+  check(!Object.keys(win.VleetFontData).length,'書き出すまでは埋め込み用書体を読み込まない')
+  win.alert = message => check(false,message)
   await find('#pdf').onclick()
   const pdf = await (await fetch(download.href)).blob()
   const contents = await pdf.text()
+  check(contents.includes('BIZUDPMincho-Bold') && contents.includes('NotoSansJP-Regular') &&
+    contents.includes('NotoSansJP-Bold') && !contents.includes('ZenKaku'),'PDF で見出しと本文・太字の書体を分離')
+  check(Object.keys(win.VleetFontData).length === 2,'選択した2書体だけを読み込む')
   check(!printed && download.download === '開発メモ.pdf' && pdf.type === 'application/pdf' &&
     contents.startsWith('%PDF-') && contents.trimEnd().endsWith('%%EOF') &&
     contents.match(/\/Type \/Page\b/g)?.length > 1,'複数ページの PDF を印刷画面なしで生成')
@@ -56,16 +66,22 @@ async function run() {
   const blob = await (await fetch(download.href)).blob()
   const bytes = new Uint8Array(await blob.arrayBuffer())
   check(download.download === '開発メモ.docx' && bytes[0] === 80 && bytes[1] === 75,'Word ファイル生成')
+  setFonts('Zen Kaku Gothic New','BIZ UDPゴシック')
+  await find('#pdf').onclick()
+  const changed = await (await fetch(download.href)).text()
+  check(changed.includes('ZenKakuGothicNew-Bold') && changed.includes('BIZUDPGothic-Regular') &&
+    !changed.includes('BIZUDPMincho'),'PDF の再保存で書体変更を反映')
   // Record the actual HTML passed to both converters without starting a download.
   for (const [button,key,method] of [['#word','VleetWord','createWord'],['#pdf','VleetPDF','createPDF']]) {
     const converter = win[key]
-    let source
-    win[key] = {[method]:async html => {source = html; return new Blob()}}
+    let source,fonts
+    win[key] = {[method]:async (html,title,chosen) => {source = html; fonts = chosen; return new Blob()}}
     for (const include of [false,true]) {
       find('#more').click()
       toc.click()
       check(find('#options').matches(':popover-open') && toc.checked === include,'目次の切り替え後もメニューを維持')
       await find(button).onclick()
+      check(fonts.heading.name === 'Zen Kaku Gothic New' && fonts.body.name === 'BIZ UDPGothic',key+' の書体指定')
       check(source.includes('<nav>') === include && source.includes('VleetSection') === include &&
         source.includes('報告書</h2>') && source.includes('末尾'),key+' 目次'+(include ? 'あり' : 'なし')+'で本文を維持')
     }

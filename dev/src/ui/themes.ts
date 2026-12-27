@@ -26,10 +26,10 @@ function setupThemes() {
 
 function setupFonts() {
   const choices = new Map([
-    ['Zen Kaku Gothic New','var(--ui)'],
-    ['Noto Sans JP','Inter,"Noto Sans JP",sans-serif'],
-    ['BIZ UDPゴシック','"BIZ UDPGothic Latin","BIZ UDPGothic","Noto Sans JP",sans-serif'],
-    ['BIZ UDP明朝','"BIZ UDPMincho Latin","BIZ UDPMincho","Noto Sans JP",serif']
+    ['Zen Kaku Gothic New',{pkg:'zen-kaku-gothic-new',css:'var(--ui)'}],
+    ['Noto Sans JP',{pkg:'noto-sans-jp',css:'Inter,"Noto Sans JP",sans-serif'}],
+    ['BIZ UDPゴシック',{pkg:'biz-udpgothic',css:'"BIZ UDPGothic Latin","BIZ UDPGothic","Noto Sans JP",sans-serif'}],
+    ['BIZ UDP明朝',{pkg:'biz-udpmincho',css:'"BIZ UDPMincho Latin","BIZ UDPMincho","Noto Sans JP",serif'}]
   ])
   function bind(id:string, property:string, initial:string) {
     const select = $<HTMLSelectElement>('#'+id)
@@ -41,7 +41,7 @@ function setupFonts() {
       if (stored && choices.has(stored)) select.value = stored
     } catch {}
     function apply() {
-      $('#reader').style.setProperty(property,choices.get(select.value)!)
+      $('#reader').style.setProperty(property,choices.get(select.value)!.css)
       editor.measure()
     }
     select.onchange = () => {
@@ -49,8 +49,30 @@ function setupFonts() {
       try { localStorage.setItem(key,select.value) } catch {}
     }
     apply()
+    return () => choices.get(select.value)!.pkg
   }
-  bind('headingFont','--heading-font','Zen Kaku Gothic New')
-  bind('bodyFont','--body','Noto Sans JP')
+  const heading = bind('headingFont','--heading-font','Zen Kaku Gothic New')
+  const body = bind('bodyFont','--body','Noto Sans JP')
   document.fonts.addEventListener('loadingdone',() => editor.measure())
+
+  window.VleetFontData = {}
+  const loading = new Map<string,Promise<ExportFamily>>()
+  function load(pkg:string) {
+    const cached = loading.get(pkg)
+    if (cached) return cached
+    const pending = loadScript('font-'+pkg).then(() => {
+      const data = window.VleetFontData[pkg]
+      if (!data) throw new Error('Missing font: '+pkg)
+      return data
+    }).catch(error => {
+      loading.delete(pkg)
+      throw error
+    })
+    loading.set(pkg,pending)
+    return pending
+  }
+  return async ():Promise<ExportFonts> => {
+    const [h,b] = await Promise.all([load(heading()),load(body())])
+    return {heading:h,body:b}
+  }
 }

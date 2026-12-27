@@ -3,11 +3,14 @@ declare module '*.md' {
   export default text
 }
 declare const WORD_MONO: string
-declare const PDF_FONTS: Record<string,string>
+declare const PDF_MONO: string
+interface ExportFamily { name:string, normal:string, bold:string }
+interface ExportFonts { heading:ExportFamily, body:ExportFamily }
 declare const VleetSamples: typeof import('../samples/index.ts')
 declare const markdownit: typeof import('markdown-it').default
 declare const createEditor: typeof import('./editor.ts').createEditor
 interface Window {
+  VleetFontData: Record<string,ExportFamily>
   createEditor: typeof createEditor
   VleetWord?: typeof import('./word.ts')
   VleetPDF?: typeof import('./pdf.ts')

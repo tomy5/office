@@ -19,6 +19,7 @@
     "@fontsource-variable/noto-sans-jp": "6.0.0",
     "@fontsource/biz-udpgothic": "6.0.0",
     "@fontsource/biz-udpmincho": "6.0.0",
+    "@fontsource/noto-sans-jp": "6.0.0",
     "@fontsource/outfit": "5.3.1",
     "@fontsource/zen-kaku-gothic-new": "6.0.0",
     "@lezer/highlight": "1.2.5",
@@ -37,6 +38,7 @@
     "@types/pdfmake": "0.3.6",
     "@types/wicg-file-system-access": "2023.10.7",
     "fflate": "0.8.4",
+    "ot-builder": "1.8.1",
     "tsx": "4.23.16",
     "typescript": "5.9.3"
   }

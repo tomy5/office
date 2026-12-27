@@ -2,7 +2,7 @@ import {Document, Packer, Paragraph, InternalHyperlink, PageReference, TextRun, 
 import {estimatePageNumbersWith} from 'docx/layout'
 import {htmlToContent, htmlToRuns} from 'docx/html'
 
-const stylesheet = `
+const baseStyles = `
   h1,h2,h3,h4,h5,h6 {color:#27292c;font-weight:bold}
   h1 {font-size:22pt}
   a {color:#41648b}
@@ -25,11 +25,11 @@ const stylesheet = `
 `
 
 // Only exportHtml generates nav entries. Their labels are escaped plain text.
-function contents(nav:string) {
+function contents(nav:string,heading:string) {
   const entries = [...nav.matchAll(/<p data-depth="(\d+)"><a href="#(VleetSection\d+)">([\s\S]*?)<\/a><\/p>/g)]
   const title = new Paragraph({
     keepNext:true,spacing:{before:80,after:80},
-    children:[new TextRun({text:'目次',size:28,bold:true,color:'27292C'})]
+    children:[new TextRun({text:'目次',font:heading,size:28,bold:true,color:'27292C'})]
   })
   const rows = entries.map(([,level,anchor,label],index) => {
     const depth = Number(level)
@@ -50,7 +50,19 @@ function contents(nav:string) {
   return [title,...rows]
 }
 
-export function createWord(html:string,title:string) {
+// The browser version of docx accepts Uint8Array for embedded TrueType faces.
+function decode(data:string) {
+  return Uint8Array.from(atob(data),c => c.charCodeAt(0)) as Buffer
+}
+export function createWord(html:string,title:string,fonts?:ExportFonts) {
+  const heading = fonts?.heading.name ?? 'Zen Kaku Gothic New'
+  const body = fonts?.body.name ?? 'Noto Sans JP'
+  const stylesheet = baseStyles+'h1,h2,h3,h4,h5,h6 {font-family:"'+heading+'"}'
+  const embedded = fonts ? [...new Set([fonts.heading,fonts.body])].map(face => ({
+    name:face.name,data:decode(face.normal),bold:decode(face.bold)
+  })) : []
+  const headingStyle = {run:{font:heading}}
+
   // A single Word cell keeps the left border continuous across paragraphs.
   // markdown-it escapes raw HTML, so these tags only come from Markdown quotes.
   const content = html.replaceAll('<blockquote>','<table class="quote"><tr><td class="quote-body">')
@@ -67,7 +79,7 @@ export function createWord(html:string,title:string) {
   const nav = content.match(/<nav>[\s\S]*?<\/nav>/)?.[0]
   if (nav) {
     const first = htmlToContent(content.slice(0,content.indexOf(nav)),{stylesheet}).length
-    const rows = contents(nav)
+    const rows = contents(nav,heading)
     children.splice(first,rows.length,...rows)
   }
   const doc = new Document({
@@ -75,14 +87,16 @@ export function createWord(html:string,title:string) {
     // Cache values for viewers that don't recalculate fields. Word can repaginate on open.
     pageNumbers:nav ? estimatePageNumbersWith({guess:true}) : undefined,
     features:{updateFields:!!nav},
-    // docx types require Node Buffer, but the browser packer accepts Uint8Array.
     fonts:html.includes('<pre>') && typeof WORD_MONO !== 'undefined'
-      ? [{name:'JetBrains Mono',data:Uint8Array.from(atob(WORD_MONO),c => c.charCodeAt(0)) as Buffer}]
-      : [],
-    styles:{default:{document:{
-      run:{font:{ascii:'Calibri',hAnsi:'Calibri',eastAsia:'游ゴシック'},size:22,color:'393B3E'},
-      paragraph:{spacing:{line:340,after:120}}
-    }}},
+      ? [...embedded,{name:'JetBrains Mono',data:decode(WORD_MONO)}] : embedded,
+    styles:{default:{
+      heading1:headingStyle,heading2:headingStyle,heading3:headingStyle,
+      heading4:headingStyle,heading5:headingStyle,heading6:headingStyle,
+      document:{
+        run:{font:body,size:22,color:'393B3E'},
+        paragraph:{spacing:{line:340,after:120}}
+      }
+    }},
     sections:[{children:children.length ? children : [new Paragraph('')]}]
   })
   return Packer.toBlob(doc)

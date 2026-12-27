@@ -87,7 +87,7 @@ const editor = createEditor($("#reader"), "", () => {
   outline();
   if (changed && !saving) message.textContent = current.dirty ? "未保存" : "";
 }, updateStyle);
-setupFonts();
+const exportFonts = setupFonts();
 const tabs = [];
 const tabList = $("#tabs");
 let current;
@@ -498,17 +498,20 @@ $("#saveAs").onclick = () => {
 function exportName() {
   return current.filename.replace(/\.(md|mdown|markdown|txt)$/i, "") || "Untitled";
 }
-async function loadConverter(format) {
-  const get = () => format === "Word" ? window.VleetWord?.createWord : window.VleetPDF?.createPDF;
-  const cached = get();
-  if (cached) return cached;
-  await new Promise((resolve, reject) => {
+function loadScript(file) {
+  return new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = "vendor/" + format.toLowerCase() + ".min.js";
+    script.src = "vendor/" + file + ".js";
     script.onload = () => resolve();
     script.onerror = reject;
     document.head.append(script);
   });
+}
+async function loadConverter(format) {
+  const get = () => format === "Word" ? window.VleetWord?.createWord : window.VleetPDF?.createPDF;
+  const cached = get();
+  if (cached) return cached;
+  await loadScript(format.toLowerCase() + ".min");
   const convert = get();
   if (!convert) throw new Error("Missing converter: " + format);
   return convert;
@@ -521,8 +524,8 @@ for (const [format, extension] of [["Word", "docx"], ["PDF", "pdf"]]) {
     button.disabled = true;
     try {
       const html = $("#includeToc").checked ? editor.exportHtml : editor.html;
-      const converter = await loadConverter(format);
-      const file = await converter(html, name);
+      const [converter, fonts] = await Promise.all([loadConverter(format), exportFonts()]);
+      const file = await converter(html, name, fonts);
       download(name + "." + extension, file);
     } catch {
       alert(format + " ファイルを作成できませんでした。編集内容は残っています。");
