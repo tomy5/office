@@ -14,7 +14,7 @@ export function exportHtml(md:MarkdownIt,source:string) {
     const id = 'LeetSection'+(entries.length+1)
     token.attrSet('id',id)
     const depth = Math.max(0,Number(token.tag[1])-2)
-    entries.push('<p style="margin-left:'+depth*14+'pt"><a href="#'+id+'">'+md.utils.escapeHtml(text)+'</a></p>')
+    entries.push('<p data-depth="'+depth+'"><a href="#'+id+'">'+md.utils.escapeHtml(text)+'</a></p>')
   }
   const render = (part:typeof tokens) => md.renderer.render(part,md.options,env)
   if (!entries.length) return render(tokens)

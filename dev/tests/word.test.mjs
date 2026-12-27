@@ -28,8 +28,12 @@ test('書き出しの目次はタイトルを除外し、同名の章にも別�
   const blob = await createWord(html,'文書')
   const xml = strFromU8(unzipSync(new Uint8Array(await blob.arrayBuffer()))['word/document.xml'])
   assert.match(xml,/題名.*目次.*章/)
+  assert.equal(xml.match(/w:leader="dot"/g)?.length,3)
+  assert.match(xml,/<w:ind w:left="320"\/>/)
+  assert.equal(xml.match(/w:val="right" w:pos="9026"/g)?.length,3)
   for (const index of [1,2,3]) {
     assert.ok(xml.includes('w:anchor="LeetSection'+index+'"'))
+    assert.ok(xml.includes('PAGEREF LeetSection'+index+' \\h'))
     assert.ok(xml.includes('w:name="LeetSection'+index+'"'))
   }
 })
@@ -50,4 +54,15 @@ test('Wordの見出し2だけに下線を付け、コードの背景と字下げ
   assert.match(xml,/if \(a &lt; b\) \{.*    処理\(\)/)
   assert.equal(xml.match(/<w:br\b/g).length,2)
   assert.doesNotMatch(xml,/hljs-keyword/)
+})
+
+test('タイトルなしのWordでも目次のリンクと更新できるページ番号を付け、本文を残す',async () => {
+  const label = '検索 & 比較 <例> '.repeat(8).trim()
+  const html = exportHtml(new MarkdownIt({html:false}),'## '+label+'\n\n本文の先頭\n\n### 補足\n\n末尾')
+  const blob = await createWord(html,'確認')
+  const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+  const xml = strFromU8(files['word/document.xml'])
+  assert.match(strFromU8(files['word/settings.xml']),/w:updateFields/)
+  assert.match(xml,/目次.*検索 &amp; 比較 &lt;例&gt;.*PAGEREF LeetSection1.*本文の先頭.*末尾/)
+  assert.equal(xml.match(/w:fldCharType="separate"\/><w:t xml:space="preserve">\d+<\/w:t>/g)?.length,2)
 })

@@ -1,14 +1,11 @@
-import {Document, Packer, Paragraph} from 'docx'
-import {htmlToContent} from 'docx/html'
+import {Document, Packer, Paragraph, InternalHyperlink, PageReference, TextRun, Tab, TabStopType, TabStopPosition, LeaderType} from 'docx'
+import {estimatePageNumbersWith} from 'docx/layout'
+import {htmlToContent, htmlToRuns} from 'docx/html'
 
 const stylesheet = `
   h1,h2,h3,h4,h5,h6 {color:#27292c;font-weight:bold}
   h1 {font-size:22pt}
-  nav p {font-size:10.5pt;margin:0 0 4pt}
-  nav .toc-title {font-size:14pt;font-weight:bold;color:#27292c;margin:8pt 0}
   a {color:#41648b}
-  nav a {text-decoration:none;color:#393b3e}
-  nav {margin-bottom:14pt}
   h2 {font-size:17pt;line-height:1;border-bottom:0.625pt solid #d5d5d5;padding-bottom:0;margin:9pt 0 7pt}
   h3 {font-size:14pt}
   code {font-family:Consolas;font-size:10pt;background-color:#f3f3f3}
@@ -27,6 +24,32 @@ const stylesheet = `
   }
 `
 
+// Only exportHtml generates nav entries. Their labels are escaped plain text.
+function contents(nav:string) {
+  const entries = [...nav.matchAll(/<p data-depth="(\d+)"><a href="#(LeetSection\d+)">([\s\S]*?)<\/a><\/p>/g)]
+  const title = new Paragraph({
+    keepNext:true,spacing:{before:80,after:80},
+    children:[new TextRun({text:'目次',size:28,bold:true,color:'27292C'})]
+  })
+  const rows = entries.map(([,level,anchor,label],index) => {
+    const depth = Number(level)
+    const chapter = depth === 0
+    const style = chapter ? 'font-size:11pt;font-weight:bold;color:#27292c' : 'font-size:10pt;color:#585b60'
+    return new Paragraph({
+      keepLines:true,
+      indent:{left:depth*320},
+      spacing:{before:chapter ? 100 : 20,after:index === entries.length-1 ? 440 : 0,line:250},
+      tabStops:[{type:TabStopType.RIGHT,position:TabStopPosition.MAX,leader:LeaderType.DOT}],
+      children:[
+        new InternalHyperlink({anchor,children:htmlToRuns('<span style="'+style+'">'+label+'</span>')}),
+        new TextRun({children:['\u2002',new Tab(),'\u2002'],color:'B2B2B7',size:20}),
+        new PageReference(anchor,{hyperlink:true})
+      ]
+    })
+  })
+  return [title,...rows]
+}
+
 export function createWord(html:string,title:string) {
   // A single Word cell keeps the left border continuous across paragraphs.
   // markdown-it escapes raw HTML, so these tags only come from Markdown quotes.
@@ -39,9 +62,19 @@ export function createWord(html:string,title:string) {
       const row = text.split('\n').length <= 12 && text.length <= 900 ? '<tr class="short-code">' : '<tr>'
       return '<table class="code-block">'+row+'<td class="code-body"><pre>'+text+'</pre></td></tr></table>'
     })
-  const children = htmlToContent(content,{stylesheet})
+  // Convert all links and headings together so docx/html creates the target bookmarks.
+  const children = [...htmlToContent(content,{stylesheet})]
+  const nav = content.match(/<nav>[\s\S]*?<\/nav>/)?.[0]
+  if (nav) {
+    const first = htmlToContent(content.slice(0,content.indexOf(nav)),{stylesheet}).length
+    const rows = contents(nav)
+    children.splice(first,rows.length,...rows)
+  }
   const doc = new Document({
     creator:'Leet', title,
+    // Cache values for viewers that don't recalculate fields. Word can repaginate on open.
+    pageNumbers:nav ? estimatePageNumbersWith({guess:true}) : undefined,
+    features:{updateFields:!!nav},
     // docx types require Node Buffer, but the browser packer accepts Uint8Array.
     fonts:html.includes('<pre>') && typeof WORD_MONO !== 'undefined'
       ? [{name:'JetBrains Mono',data:Uint8Array.from(atob(WORD_MONO),c => c.charCodeAt(0)) as Buffer}]
