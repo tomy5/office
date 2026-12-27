@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>MarkZ</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/markdown-it.umd.min.js"></script>
+<script defer src="app.js"></script>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+<defs>
+<path id="panel" d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16"/>
+<path id="file" d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/>
+<g id="eye"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></g>
+<path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>
+<path id="moon" d="M20.9 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 10.9 11Z"/>
+<g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g>
+<path id="folder" d="M3 19V5h7l2 2h8v3M3 19l3-9h16l-3 9Z"/>
+<path id="list" d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/>
+<path id="upload" d="M12 16V3M7 8l5-5 5 5M3 14v6h18v-6"/>
+<path id="lock" d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>
+</defs>
+</svg>
+<header>
+<button id="toggle" title="目次の表示切替" aria-controls="sidebar"><svg><use href="#panel"/></svg></button>
+<strong class="brand"><svg viewBox="0 0 36 32"><path fill="#6950df" d="M1 28 6 4h6l6 12 11-12h6l-5 24h-7l3-13-10 11-6-11-3 13Z"/></svg>MarkZ</strong>
+<span id="filename"><svg><use href="#file"/></svg><span>Welcome.md</span></span>
+<div class="modes">
+<button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>
+<button id="source" aria-pressed="false" aria-label="ソース"><svg><use href="#code"/></svg><span>ソース</span></button>
+</div>
+<button id="theme" title="ダークモード"><svg><use href="#moon"/></svg></button>
+<button class="open" aria-label="ファイルを開く"><svg><use href="#folder"/></svg><span>ファイルを開く</span></button>
+<input type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
+</header>
+<aside id="sidebar">
+<h2><svg><use href="#list"/></svg>目次</h2>
+<nav></nav>
+<button class="drop"><svg><use href="#upload"/></svg>ファイルをドロップ<span>またはクリックして開く</span></button>
+</aside>
+<main>
+<div id="reader"><div class="page">
+<img src="landscape.svg" alt="">
+<article></article>
+</div></div>
+<textarea hidden aria-label="Markdown ソース" spellcheck="false" placeholder="Markdownを貼り付けてください"># MarkZ へようこそ
+
+MarkZ は、ブラウザで手軽に使える Markdown ビューアーです。
+ファイルを開くだけで、読みやすく整えた文書を表示します。
+
+## 使い方
+
+- **ファイルを開く** — 右上のボタンから `.md` ファイルを選択します。
+- **ドラッグ＆ドロップ** — 画面のどこにでもファイルをドロップできます。
+- **テキストを貼り付ける** — 「ソース」に切り替えて Markdown を入力します。
+
+> ファイルの内容はブラウザ内で処理され、外部に送信されません。
+
+## Markdown の書き方
+
+### テキスト装飾
+
+**太字**、*斜体*、~~取り消し線~~、`インラインコード` を組み合わせて、文章にメリハリをつけられます。
+
+### リスト
+
+1. コーヒーを淹れる
+2. 好きな本を選ぶ
+3. 窓辺でゆっくり読む
+
+### コードブロック
+
+```javascript
+function greet(name) {
+  return "こんにちは、" + name + "さん！";
+}
+```
+
+### テーブル
+
+| 書き方 | 表示 |
+| --- | --- |
+| `**強調**` | **強調** |
+| `~~削除~~` | ~~削除~~ |
+| `*斜体*` | *斜体* |
+
+### 引用
+
+> 行の先頭に `>` を置くと、引用文として表示されます。
+
+## ショートカット
+
+| 操作 | Mac | Windows |
+| --- | --- | --- |
+| ファイルを開く | ⌘ O | Ctrl O |
+| プレビューとソースの切り替え | ⌘ Enter | Ctrl Enter |
+
+ソースで編集した内容は、元のファイルには書き込まれません。</textarea>
+</main>
+<footer><span id="stats"></span><span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
+</body></html>
