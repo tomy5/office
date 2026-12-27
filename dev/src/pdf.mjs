@@ -23,11 +23,15 @@ const tableLayout = {
 }
 
 // Fontsource separates the Latin and Japanese glyphs into different files.
+function textRuns(value,style={}) {
+  return value.split(/([\u0000-\u00ff\u2000-\u206f]+)/).filter(Boolean)
+    .map(text => ({text,font:/^[\u0000-\u00ff\u2000-\u206f]/.test(text) ? 'Latin' : 'Japanese',...style}))
+}
+
 function runs(node,style={}) {
   if (node.nodeType === 3) {
     const value = node.previousSibling?.nodeName === 'BR' ? node.data.replace(/^\n/,'') : node.data
-    return value.split(/([\u0000-\u00ff\u2000-\u206f]+)/).filter(Boolean)
-      .map(text => ({text,font:/^[\u0000-\u00ff\u2000-\u206f]/.test(text) ? 'Latin' : 'Japanese',...style}))
+    return textRuns(value,style)
   }
   switch (node.tagName) {
     case 'BR': return [{text:'\n'}]
@@ -37,12 +41,45 @@ function runs(node,style={}) {
     case 'CODE': style = {...style,background:'#f3f3f3',fontSize:10}; break
     case 'A': {
       const href = node.getAttribute('href')
-      style = {...style,color:'#41648b',decoration:'underline'}
+      style = {...style,color:'#393b3e',decoration:'underline'}
       if (/^(https?:\/\/|mailto:)/i.test(href)) style.link = href
       break
     }
   }
   return Array.from(node.childNodes).flatMap(child => runs(child,style))
+}
+
+const underline = {
+  vLineWidth:() => 0, hLineWidth:i => i === 1 ? 0.65 : 0,
+  hLineColor:() => line,
+  paddingLeft:() => 0, paddingRight:() => 0, paddingTop:() => 0, paddingBottom:() => 4
+}
+
+function contents(nav) {
+  const rows = [[
+    {text:'目次',font:'Japanese',fontSize:14,bold:true,color:heading},
+    {text:'ページ',font:'Japanese',fontSize:9,color:'#606060',alignment:'right',margin:[0,7,0,0]}
+  ]]
+  for (const target of nav.parentElement.querySelectorAll(':scope > [id]')) {
+    const id = target.id
+    const depth = Math.max(0,Number(target.tagName[1])-2)
+    const style = {bold:depth === 0,fontSize:depth ? 10 : 11,color:depth ? '#585b60' : heading}
+    rows.push([
+      {...style,text:textRuns(target.textContent),linkToDestination:id,margin:[depth*16,0,8,0],wordBreak:'break-all'},
+      {...style,pageReference:id,alignment:'right'}
+    ])
+  }
+  return {
+    table:{widths:['*',42],headerRows:1,keepWithHeaderRows:1,dontBreakRows:true,body:rows},
+    layout:{
+      ...underline,
+      hLineWidth:i => i === 1 ? 0.8 : i > 1 && (i === rows.length || rows[i][0].bold) ? 0.45 : 0,
+      hLineColor:i => i === 1 ? '#b8babc' : '#e1e2e3',
+      paddingTop:i => rows[i][0].bold ? 4 : 0,
+      paddingBottom:() => 4
+    },
+    margin:[0,2,0,16]
+  }
 }
 
 function blocks(root) {
@@ -61,12 +98,7 @@ function blocks(root) {
     flush()
     const margin = [0,0,0,9]
     switch (el.tagName) {
-      case 'NAV':
-        result.push({toc:{
-          title:{text:'目次',font:'Japanese',fontSize:14,bold:true,color:heading,margin:[0,5,0,6]},
-          textStyle:{fontSize:10,color:'#393b3e'},numberStyle:{font:'Latin',fontSize:10,color:'#606060'}
-        },margin:[0,0,0,16]})
-        break
+      case 'NAV': result.push(contents(el)); break
       case 'P': result.push({text:runs(el),preserveLeadingSpaces:true,margin}); break
       case 'UL': case 'OL': {
         const items = Array.from(el.children, li => ({stack:blocks(li),margin:[0,0,0,3]}))
@@ -99,9 +131,12 @@ function blocks(root) {
         break
       default: {
         const level = Number(el.tagName[1])
-        const entry = el.id ? {id:el.id,tocItem:true,tocMargin:[Math.max(0,level-2)*14,0,0,1]} : {}
-        result.push({...entry,text:runs(el),bold:true,color:heading,fontSize:[0,22,17,14,13,12,11][level],
-          margin:[0,result.length ? 9 : 0,0,7],headlineLevel:level})
+        const label = {text:runs(el),bold:true,color:heading,fontSize:[0,22,17,14,13,12,11][level]}
+        if (el.id) label.id = el.id
+        const block = level === 2
+          ? {table:{widths:['*'],body:[[label]],dontBreakRows:true},layout:underline}
+          : label
+        result.push({...block,margin:[0,result.length ? 9 : 0,0,7],headlineLevel:level})
       }
     }
   }
@@ -118,6 +153,11 @@ export function createPDF(html,title) {
     content:blocks(root),
     footer:(page,total) => total > 1 ? {text:page+' / '+total,alignment:'center',font:'Latin',
       fontSize:9,color:'#606060',margin:[0,14,0,0]} : null,
-    pageBreakBefore:(node,following) => !!node.headlineLevel && !following.getFollowingNodesOnPage().length && following.getNodesOnNextPage().length > 0
+    pageBreakBefore:(node,following) => {
+      if (!node.headlineLevel) return false
+      // An underlined heading includes its own text cell in the following nodes.
+      return following.getFollowingNodesOnPage().length <= (node.table ? 1 : 0) &&
+        following.getNodesOnNextPage().length > 0
+    }
   }).getBlob()
 }
