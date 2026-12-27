@@ -29,7 +29,7 @@ async function check(text,shiftKey) {
   const next = reader.querySelector('.cm-line:last-child')
   const after = previous.getBoundingClientRect().height
   const gap = shiftKey ? 0 : next.getBoundingClientRect().height
-  const pass = editor.value === text+(shiftKey ? '\n' : '\n\n') && height === after && font === getComputedStyle(previous).font &&
+  const pass = editor.value === text+(shiftKey ? '  \n' : '\n\n') && height === after && font === getComputedStyle(previous).font &&
     getComputedStyle(next).font === font && next.getBoundingClientRect().top === previous.getBoundingClientRect().bottom + gap
   output.append((pass ? 'PASS ' : 'FAIL ')+text.slice(0,6)+(shiftKey ? ' Shift+Enter ' : ' Enter ')+style.fontSize+' '+height+' → '+after+'px',document.createElement('br'))
 }
@@ -49,13 +49,20 @@ async function run() {
     await check(text,true)
   }
   checkKey('- 項目','Enter',false,'- 項目\n- ')
-  checkKey('- 項目','Enter',true,'- 項目\n  ')
+  checkKey('- 項目','Enter',true,'- 項目  \n  ')
   checkKey('> 引用','Enter',false,'> 引用\n> ')
   checkKey('本文','Tab',false,'\t本文')
   checkKey('\t本文','Tab',true,'本文')
+  checkKey('\t本文','Enter',true,'\t本文  \n\t')
+  checkKey('\t本文','Enter',false,'\t本文\n\n\t')
+  editor.value = '\t**本文**  \n\t続き\n\n\t次の段落'
+  await frame()
+  const ok = !reader.querySelector('pre') && reader.querySelector('p strong') &&
+    reader.querySelector('p br') && (editor.html.match(/<p>/g) || []).length === 2
+  output.append((ok ? 'PASS ' : 'FAIL ')+'字下げした本文の再表示',document.createElement('br'))
   editor.preview = false
   checkKey('本文','Enter',false,'本文\n\n')
-  checkKey('本文','Enter',true,'本文\n')
+  checkKey('本文','Enter',true,'本文  \n')
 }
 run().catch(error => output.append(String(error)))
 </script>

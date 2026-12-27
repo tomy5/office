@@ -64,7 +64,7 @@ export function formatContext(state, blocks) {
   for (let n = first.number; n <= last.number; n++) {
     const line = doc.line(n)
     if (first.number !== last.number && !line.text.trim()) continue
-    const indent = line.text.match(/^ */)[0].length
+    const indent = line.text.match(/^[ \t]*/)[0].length
     lines.push({pos:line.from+indent,text:line.text.slice(indent),line})
   }
   const active = new Set()
@@ -85,7 +85,7 @@ function inlineTransaction(state, key, ctx) {
   for (const {line} of ctx.lines) {
     let start = Math.max(from,line.from), end = Math.min(to,line.to)
     if (!empty) {
-      const prefix = line.text.match(/^ *(?:(?:#{1,6}|[-+*]|\d+[.)]|>)[ \t]+)*/)[0]
+      const prefix = line.text.match(/^[ \t]*(?:(?:#{1,6}|[-+*]|\d+[.)]|>)[ \t]+)*/)[0]
       start = Math.max(start,line.from+prefix.length)
       if (start >= end) continue
       const text = state.doc.sliceString(start,end)

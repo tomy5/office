@@ -13,12 +13,12 @@ function enter(state,block,soft=false) {
 test('本文を段落と段落内の改行に分ける',() => {
   const state = create('前半後半',2)
   assert.equal(enter(state,{stylable:true}),'前半\n\n後半')
-  assert.equal(enter(state,{stylable:true},true),'前半\n後半')
+  assert.equal(enter(state,{stylable:true},true),'前半  \n後半')
   assert.equal(enter(create(''),{}),'\n')
 })
 test('Shift+Enterでは番号と引用内の箇条書きを増やさない',() => {
-  assert.equal(enter(create('10. 項目'),{type:'ordered_list_open'},true),'10. 項目\n    ')
-  assert.equal(enter(create('> - 項目'),{type:'blockquote_open'},true),'> - 項目\n>   ')
+  assert.equal(enter(create('10. 項目'),{type:'ordered_list_open'},true),'10. 項目  \n    ')
+  assert.equal(enter(create('> - 項目'),{type:'blockquote_open'},true),'> - 項目  \n>   ')
 })
 test('コード内ではタブを残し改行は1つ',() => {
   for (const soft of [false,true]) {
@@ -40,4 +40,12 @@ test('現在行だけ字下げし、全角スペースは残す',() => {
   assert.equal(next.doc.toString(),'あ\n\t　い')
   assert.equal(next.selection.main.head,next.doc.length)
   assert.equal(state.update(indentLines(state,true)).state.doc.toString(),'あ\n　い')
+})
+
+test('本文のタブはどちらの改行でも継承し、既存の行末スペースを利用する',() => {
+  const p = {stylable:true}
+  assert.equal(enter(create('\t本文'),p),'\t本文\n\n\t')
+  for (const tail of ['',' ','  ']) {
+    assert.equal(enter(create('\t本文'+tail),p,true),'\t本文  \n\t')
+  }
 })

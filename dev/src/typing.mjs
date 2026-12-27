@@ -1,20 +1,25 @@
 import {EditorSelection} from '@codemirror/state'
 
 // The Markdown keymap handles Enter in lists and quotes before this command.
-export function lineBreak(state,blocks,soft) {
+export function lineBreak(state,blocks,withinParagraph) {
   const {from} = state.selection.main
   const line = state.doc.lineAt(from)
   const before = line.text.slice(0,from-line.from)
   const block = blocks.find(b => b.from <= from && from <= b.to)
-  let insert = '\n'
+  const listOrQuote = ['bullet_list_open','ordered_list_open','blockquote_open'].includes(block?.type)
+  // Markdown hard breaks also work in readers that collapse single newlines.
+  const hardBreak = withinParagraph && before.trim() && !block?.heading && (block?.stylable || listOrQuote)
+  const spaces = hardBreak ? 2 - before.match(/ {0,2}$/)[0].length : 0
+  let insert = ' '.repeat(spaces)+'\n'
   if (block?.fence || block?.type === 'code_block') {
     insert += before.match(/^[ \t]*/)[0]
-  } else if (soft && ['bullet_list_open','ordered_list_open','blockquote_open'].includes(block?.type)) {
+  } else if (withinParagraph && listOrQuote) {
     // Continue inside the current item, without adding another bullet or number.
     const [,prefix,marker] = before.match(/^((?:[ \t]*>[ \t]?)*[ \t]*)((?:[-+*]|\d+[.)])[ \t]+)?/)
     insert += prefix + (marker || '').replace(/[^\t]/g,' ')
-  } else if (!soft && block?.stylable && before.trim()) {
-    insert += '\n'
+  } else if (block?.stylable && before.trim()) {
+    if (!withinParagraph) insert += '\n'
+    insert += before.match(/^\t*/)[0]
   }
   return {...state.replaceSelection(insert),scrollIntoView:true,userEvent:'input.type'}
 }

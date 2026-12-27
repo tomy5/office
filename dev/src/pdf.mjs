@@ -30,6 +30,9 @@ function runs(node,style={}) {
       .map(text => ({text,font:/^[\u0000-\u00ff\u2000-\u206f]/.test(text) ? 'Latin' : 'Japanese',...style}))
   }
   switch (node.tagName) {
+    case 'SPAN':
+      if (node.classList.contains('paragraph-tab')) style = {...style,preserveLeadingSpaces:true}
+      break
     case 'BR': return [{text:'\n'}]
     case 'STRONG': style = {...style,bold:true}; break
     case 'EM': style = {...style,color:'#454545',italics:true}; break
