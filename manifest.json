@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MarkZ",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Markdown をライブプレビューしながら編集・保存できます。フォルダツリーと構文ハイライトに対応。",
   "icons": {
     "16": "icons/16.png",

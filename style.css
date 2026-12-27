@@ -49,6 +49,8 @@ nav button:before{
 }
 nav [aria-current=true],#tree button[aria-current]{background:var(--bg);color:var(--hue,var(--accent));font-weight:600;box-shadow:inset 3px 0 var(--hue,var(--accent))}
 main{grid-column:2;min-width:0}
+body:not(.dark) main{background:linear-gradient(135deg,#f3f0ff,#f8f6ff 48%,#edf6ff)}
+body:not(.dark) pre{background:#ebeafa}
 article{font:16px/1.9 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;line-height:1.9;overflow-wrap:anywhere}
 article :is(h1,h2,h3,h4,h5,h6){color:var(--hue);line-height:1.45;margin:1.5em 0 .65em;scroll-margin-top:30px}
 article h1{font-size:34px;letter-spacing:-.03em}
