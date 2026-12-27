@@ -4,10 +4,12 @@ Leet は、Markdown を読みながら同じ画面で書き直せる Chrome 向�
 
 ## 編集画面
 
-![Leet の編集画面。左に見出しの目次、右に本文とコード例が並び、最後の段落だけ Markdown 記法が見えている](assets/screenshots/editor.jpg)
+![Leet の編集画面。左に目次、中央に文書、右にスタイルが並び、最後の行に見出し2を適用している](assets/screenshots/editor.jpg)
 
-**直したい段落をクリック**すると、その部分の Markdown 記法が表示されます。上の例では、最後の行の `**メモの件数**` を編集中です。別の段落に移ると、**メモの件数** と太字で表示されます。
+**見出しにしたい行をクリックして、右の「スタイル」から「見出し2」を選びます。** 上の例では「次に試すこと」の行に `## ` が付き、左の目次にも追加されます。別の段落に移ると、見出しが整形されます。
 
+- 「本文」で見出しを解除できます。複数行を選ぶと、対象の各行に同じスタイルを適用します。コードブロック、表、引用、リストは変更しません。
+- 上部の **Aa** でスタイルパネルを開閉できます。幅の狭い画面では最初は閉じています。
 - 左の**目次**で見出しを選ぶと、その位置まで移動します。
 - 右上の**プレビュー**をオフにすると、全文を Markdown 記法で編集できます。
 - **保存**の横にある矢印から、別の名前で保存できます。
@@ -88,7 +90,7 @@ npm run build
 node --check src/app.js
 ```
 
-`src/editor.js` を変更したら `npm run build` で CodeMirror と highlight.js を含む vendor/editor.min.js を再生成します。依存ライブラリ更新時は vendor/EDITOR-LICENSES.txt も同期します。
+`src/editor.js` または `src/heading-style.mjs` を変更したら `npm run build` で CodeMirror と highlight.js を含む vendor/editor.min.js を再生成します。依存ライブラリ更新時は vendor/EDITOR-LICENSES.txt も同期します。
 
 `tests/tree.test.html` を開くと、サンプルの階層でツリーの展開と文書の切り替えを確認できます。
 

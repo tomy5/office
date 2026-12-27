@@ -38,6 +38,7 @@
 <div class="modes">
 <button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>
 </div>
+<button id="styleToggle" title="スタイル" aria-label="スタイル" aria-controls="styles" aria-expanded="false">Aa</button>
 <button id="theme" title="ダークモード"><svg><use href="#moon"/></svg></button>
 <button id="new" title="新規作成"><svg><use href="#plus"/></svg></button>
 <button class="open" title="ファイルを開く"><svg><use href="#folder"/></svg><span>開く</span></button>
@@ -77,5 +78,9 @@
 </div>
 </section>
 </main>
+<aside id="styles" aria-label="スタイル" hidden>
+<h2>スタイル</h2>
+<div id="styleList"></div>
+</aside>
 <footer><span id="stats"></span><span role="status" id="message"></span><span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
 </body></html>

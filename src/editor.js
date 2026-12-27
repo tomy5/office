@@ -1,3 +1,4 @@
+import {styleLines, styleTransaction} from './heading-style.mjs'
 import {EditorState, StateField, StateEffect} from '@codemirror/state'
 import {EditorView, Decoration, WidgetType, keymap, placeholder} from '@codemirror/view'
 import {defaultKeymap, history, historyKeymap} from '@codemirror/commands'
@@ -76,7 +77,9 @@ function parse(doc) {
     }
     const to = doc.line(token.map[1]).to
     const html = md.renderer.render(tokens.slice(i,end),md.options,env)
-    blocks.push({from,to,html,fence:token.type === 'fence'})
+    const heading = token.type === 'heading_open' && token.markup.startsWith('#')
+    const stylable = heading || token.type === 'paragraph_open'
+    blocks.push({from,to,html,fence:token.type === 'fence',stylable,heading:heading && token.tag})
   }
   return {blocks,outline}
 }
@@ -110,6 +113,8 @@ function present(doc, parsed, preview, focused, selection) {
     const {from,to,html} = block
     if (preview && !(focused && selection.from <= to && selection.to >= from)) {
       ranges.push(Decoration.replace({block:true,widget:new Block(html,from,to)}).range(from,to))
+    } else if (preview && block.heading) {
+      ranges.push(Decoration.line({class:'editing-' + block.heading}).range(from))
     } else if (block.fence) {
       ranges.push(...codeMarks(block,doc))
     }
@@ -131,13 +136,21 @@ const live = StateField.define({
   provide:field => EditorView.decorations.from(field,value => value.decorations)
 })
 
-window.createEditor = (parent, initial, onChange) => {
+window.createEditor = (parent, initial, onChange, onStyle) => {
+  function lines(state) { return styleLines(state,state.field(live).blocks) }
+  function reportStyle(state) {
+    const levels = new Set(lines(state).map(line => line.level))
+    onStyle(levels.size === 1 ? [...levels][0] : null, levels.size > 0)
+  }
   const extensions = [
     history(), keymap.of([...historyKeymap,...defaultKeymap]), markdown(), syntaxHighlighting(colors),
     EditorView.lineWrapping, placeholder('Markdown を入力してください'),
     EditorView.contentAttributes.of({'aria-label':'Markdown エディター',spellcheck:'false'}),
     live, EditorView.focusChangeEffect.of((state,focused) => focus.of(focused)),
-    EditorView.updateListener.of(update => { if (update.docChanged) onChange() })
+    EditorView.updateListener.of(update => {
+      if (update.docChanged) onChange()
+      if (update.docChanged || update.selectionSet) reportStyle(update.state)
+    })
   ]
   const state = doc => EditorState.create({doc,extensions})
   const view = new EditorView({parent,state:state(initial)})
@@ -150,12 +163,19 @@ window.createEditor = (parent, initial, onChange) => {
       const enabled = this.preview
       view.contentDOM.blur()
       view.setState(state(text))
+      reportStyle(view.state)
       this.preview = enabled
       view.scrollDOM.scrollTop = 0
       if (!text) view.focus()
     },
+    applyStyle(level) {
+      const targets = lines(view.state)
+      if (!targets.length) return
+      view.dispatch(styleTransaction(view.state,targets,level))
+      view.focus()
+    },
     focus() { view.focus() },
-    jump(pos) { view.dispatch({effects:EditorView.scrollIntoView(pos,{y:'start',yMargin:24})}) },
+    jump(pos) { view.dispatch({selection:{anchor:pos},effects:EditorView.scrollIntoView(pos,{y:'start',yMargin:24})}) },
     get scroll() { return view.scrollDOM },
     top() { return view.lineBlockAtHeight(view.scrollDOM.scrollTop + 28 - view.documentPadding.top).from }
   }

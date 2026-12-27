@@ -8,11 +8,41 @@ for (const icon of document.querySelectorAll('svg:not([viewBox])')) {
 const compact = matchMedia('(max-width: 900px)')
 const nav = $('nav')
 const message = $('#message')
+const stylePanel = $('#styles')
+const styleToggle = $('#styleToggle')
+const narrow = matchMedia('(max-width: 1080px)')
+function showStyles(show) {
+  stylePanel.hidden = !show
+  styleToggle.setAttribute('aria-expanded',show)
+  if (show && compact.matches) sidebar(false)
+}
+showStyles(!narrow.matches)
+narrow.onchange = () => showStyles(!narrow.matches)
+styleToggle.onclick = () => showStyles(stylePanel.hidden)
+const styleButtons = Array.from({length:7},(_,level) => {
+  const button = document.createElement('button')
+  button.dataset.level = level
+  button.textContent = level ? '見出し' + level : '本文'
+  button.setAttribute('aria-label',button.textContent)
+  button.onmousedown = event => event.preventDefault()
+  button.onclick = () => {
+    editor.applyStyle(level)
+    if (narrow.matches) showStyles(false)
+  }
+  $('#styleList').append(button)
+  return button
+})
+function updateStyle(current, enabled) {
+  styleButtons.forEach((button,level) => {
+    button.disabled = !enabled
+    button.setAttribute('aria-pressed',level === current)
+  })
+}
 const editor = createEditor($('#reader'), '', () => {
   stats()
   outline()
   if (!saving) message.textContent = editor.value === original ? '' : '未保存'
-})
+},updateStyle)
 let original = editor.value
 let raw = original
 let filename = 'Untitled.md'
@@ -21,12 +51,13 @@ let saving = false
 let active
 
 function sidebar(show) {
-  $('aside').hidden = !show
+  if (show && compact.matches) showStyles(false)
+  $('#sidebar').hidden = !show
   $('#toggle').setAttribute('aria-expanded', show)
 }
 sidebar(!compact.matches)
 compact.onchange = () => sidebar(!compact.matches)
-$('#toggle').onclick = () => sidebar($('aside').hidden)
+$('#toggle').onclick = () => sidebar($('#sidebar').hidden)
 
 function highlight(index) {
   const next = nav.children[index]
@@ -57,6 +88,7 @@ function outline() {
   highlight(0)
 }
 $('#reader').onclick = event => {
+  if (narrow.matches) showStyles(false)
   if (compact.matches) sidebar(false)
   const link = event.target.closest('a')
   if (!link) return
@@ -229,6 +261,7 @@ window.addEventListener('drop', async event => {
   loadFile(file, dropped?.kind === 'file' ? dropped : null)
 }, true)
 window.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && narrow.matches) showStyles(false)
   if (event.key === 'Escape' && compact.matches) sidebar(false)
   if (!event.metaKey && !event.ctrlKey) return
   if (document.body.classList.contains('home') && event.key.toLowerCase() !== 'o') return
