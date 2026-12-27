@@ -80,7 +80,19 @@
 </main>
 <aside id="styles" aria-label="スタイル" hidden>
 <h2>スタイル</h2>
+<div id="characters" role="group" aria-label="文字の装飾">
+<button data-format="bold" title="太字" aria-label="太字"><b>B</b></button>
+<button data-format="italic" title="斜体" aria-label="斜体"><i>I</i></button>
+<button data-format="strike" title="取り消し線" aria-label="取り消し線"><s>S</s></button>
+<button data-format="inline" title="インラインコード" aria-label="インラインコード"><svg><use href="#code"/></svg></button>
+</div>
 <div id="styleList"></div>
+<div id="blocks" role="group" aria-label="行の書式">
+<button data-format="bullet"><svg><use href="#list"/></svg>箇条書き</button>
+<button data-format="ordered"><span aria-hidden="true">1.</span>番号付きリスト</button>
+<button data-format="quote"><span aria-hidden="true">❝</span>引用</button>
+<button data-format="fence"><svg><use href="#code"/></svg>コードブロック</button>
+</div>
 </aside>
 <footer><span id="stats"></span><span role="status" id="message"></span><span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
 </body></html>

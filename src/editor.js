@@ -1,8 +1,9 @@
-import {styleLines, styleTransaction} from './heading-style.mjs'
+import {formatContext, formatTransaction} from './format.mjs'
+import {canSetTitle, styleLines, styleTransaction} from './heading-style.mjs'
 import {EditorState, StateField, StateEffect} from '@codemirror/state'
 import {EditorView, Decoration, WidgetType, keymap, placeholder} from '@codemirror/view'
 import {defaultKeymap, history, historyKeymap} from '@codemirror/commands'
-import {markdown} from '@codemirror/lang-markdown'
+import {markdown, markdownLanguage} from '@codemirror/lang-markdown'
 import {syntaxHighlighting, HighlightStyle} from '@codemirror/language'
 import {tags} from '@lezer/highlight'
 import hljs from 'highlight.js/lib/common'
@@ -29,6 +30,21 @@ const colors = HighlightStyle.define([
   {tag:[tags.processingInstruction,tags.meta], color:'var(--rose)'}
 ])
 
+// Map rendered text nodes back to the source before replacing the preview.
+function previewPosition(view, block, from, to, point) {
+  if (!point || !block.contains(point.offsetNode)) return null
+  const source = view.state.doc.sliceString(from,to)
+  const walker = document.createTreeWalker(block,NodeFilter.SHOW_TEXT)
+  let offset = 0
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const index = source.indexOf(node.data,offset)
+    if (index < 0) continue
+    if (node === point.offsetNode) return from + index + point.offset
+    offset = index + node.length
+  }
+  return null
+}
+
 class Block extends WidgetType {
   constructor(html, from, to) {
     super()
@@ -49,8 +65,38 @@ class Block extends WidgetType {
       const rect = block.getBoundingClientRect()
       const ratio = (event.clientY - rect.top) / rect.height
       const line = doc.line(Math.min(last, first + Math.floor(ratio * (last-first+1))))
-      view.dispatch({selection:{anchor:line.to}})
-      view.focus()
+      const point = e => document.caretPositionFromPoint?.(e.clientX,e.clientY)
+      const start = point(event)
+      const anchor = previewPosition(view,block,this.from,this.to,start) ?? line.to
+      const controller = new AbortController()
+      const options = {signal:controller.signal}
+      let head = anchor
+      function cleanup() {
+        controller.abort()
+        CSS.highlights?.delete('leet-selection')
+      }
+      function move(e) {
+        const end = point(e)
+        if (!start || !end || !block.contains(end.offsetNode)) return
+        const position = previewPosition(view,block,this.from,this.to,end)
+        if (position == null) return
+        head = position
+        if (!CSS.highlights) return
+        const range = new Range()
+        const [a,b] = anchor <= head ? [start,end] : [end,start]
+        range.setStart(a.offsetNode,a.offset)
+        range.setEnd(b.offsetNode,b.offset)
+        CSS.highlights.set('leet-selection',new Highlight(range))
+      }
+      window.addEventListener('mousemove',move.bind(this),options)
+      window.addEventListener('blur',cleanup,options)
+      window.addEventListener('mouseup',e => {
+        move.call(this,e)
+        cleanup()
+        if (doc !== view.state.doc) return
+        view.dispatch({selection:{anchor:event.shiftKey ? view.state.selection.main.anchor : anchor,head}})
+        view.focus()
+      },options)
     }
     return block
   }
@@ -79,7 +125,7 @@ function parse(doc) {
     const html = md.renderer.render(tokens.slice(i,end),md.options,env)
     const heading = token.type === 'heading_open' && token.markup.startsWith('#')
     const stylable = heading || token.type === 'paragraph_open'
-    blocks.push({from,to,html,fence:token.type === 'fence',stylable,heading:heading && token.tag})
+    blocks.push({from,to,html,type:token.type,fence:token.type === 'fence',stylable,heading:heading && token.tag})
   }
   return {blocks,outline}
 }
@@ -139,11 +185,14 @@ const live = StateField.define({
 window.createEditor = (parent, initial, onChange, onStyle) => {
   function lines(state) { return styleLines(state,state.field(live).blocks) }
   function reportStyle(state) {
-    const levels = new Set(lines(state).map(line => line.level))
-    onStyle(levels.size === 1 ? [...levels][0] : null, levels.size > 0)
+    const targets = lines(state)
+    const {outline,blocks} = state.field(live)
+    const levels = new Set(targets.map(line => line.level))
+    onStyle(levels.size === 1 ? [...levels][0] : null, levels.size > 0,
+      canSetTitle(targets,outline), formatContext(state,blocks))
   }
   const extensions = [
-    history(), keymap.of([...historyKeymap,...defaultKeymap]), markdown(), syntaxHighlighting(colors),
+    history(), keymap.of([...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage}), syntaxHighlighting(colors),
     EditorView.lineWrapping, placeholder('Markdown を入力してください'),
     EditorView.contentAttributes.of({'aria-label':'Markdown エディター',spellcheck:'false'}),
     live, EditorView.focusChangeEffect.of((state,focused) => focus.of(focused)),
@@ -168,9 +217,14 @@ window.createEditor = (parent, initial, onChange, onStyle) => {
       view.scrollDOM.scrollTop = 0
       if (!text) view.focus()
     },
+    format(key) {
+      const spec = formatTransaction(view.state,view.state.field(live).blocks,key)
+      if (spec) view.dispatch(spec)
+      view.focus()
+    },
     applyStyle(level) {
       const targets = lines(view.state)
-      if (!targets.length) return
+      if (!targets.length || (level === 1 && !canSetTitle(targets,this.headings))) return
       view.dispatch(styleTransaction(view.state,targets,level))
       view.focus()
     },

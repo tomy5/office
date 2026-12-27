@@ -22,7 +22,7 @@ styleToggle.onclick = () => showStyles(stylePanel.hidden)
 const styleButtons = Array.from({length:7},(_,level) => {
   const button = document.createElement('button')
   button.dataset.level = level
-  button.textContent = level ? '見出し' + level : '本文'
+  button.textContent = ['本文','タイトル'][level] ?? '見出し' + level
   button.setAttribute('aria-label',button.textContent)
   button.onmousedown = event => event.preventDefault()
   button.onclick = () => {
@@ -32,9 +32,27 @@ const styleButtons = Array.from({length:7},(_,level) => {
   $('#styleList').append(button)
   return button
 })
-function updateStyle(current, enabled) {
+const formatButtons = stylePanel.querySelectorAll('[data-format]')
+for (const button of formatButtons) {
+  button.onmousedown = event => event.preventDefault()
+  button.onclick = () => {
+    editor.format(button.dataset.format)
+    if (narrow.matches) showStyles(false)
+  }
+}
+function updateStyle(current, enabled, titleAllowed, context) {
+  for (const button of formatButtons) {
+    const key = button.dataset.format
+    button.disabled = context.code ? !(context.fence && key === 'fence')
+      : button.closest('#blocks') ? context.table : context.empty && !context.active.has(key)
+    if (button.hasAttribute('aria-label')) {
+      button.title = (button.disabled && !context.code ? '文字を選択して' : '') + button.getAttribute('aria-label')
+    }
+    button.setAttribute('aria-pressed',context.active.has(key))
+  }
   styleButtons.forEach((button,level) => {
-    button.disabled = !enabled
+    button.disabled = !enabled || (level === 1 && !titleAllowed)
+    if (level === 1) button.title = titleAllowed ? 'タイトル（見出し1）' : 'タイトルは文書に1つ、1行だけ指定できます'
     button.setAttribute('aria-pressed',level === current)
   })
 }

@@ -20,6 +20,7 @@ export function styleLines(state, blocks) {
     if (!line.text.trim() && (first !== last || line.text)) continue
     const match = /^( {0,3})(?:(#{1,6})(?:[ \t]+|$))?/.exec(line.text)
     lines.push({
+      lineStart:line.from,
       from:line.from + match[1].length,
       to:line.from + match[0].length,
       level:match[2]?.length ?? 0
@@ -39,4 +40,8 @@ export function styleTransaction(state, lines, level) {
     annotations:isolateHistory.of('full'),
     scrollIntoView:true
   }
+}
+
+export function canSetTitle(lines, outline) {
+  return lines.length === 1 && outline.every(h => h.level !== 1 || h.from === lines[0].lineStart)
 }
