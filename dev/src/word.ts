@@ -26,7 +26,7 @@ const stylesheet = `
 
 // Only exportHtml generates nav entries. Their labels are escaped plain text.
 function contents(nav:string) {
-  const entries = [...nav.matchAll(/<p data-depth="(\d+)"><a href="#(LeetSection\d+)">([\s\S]*?)<\/a><\/p>/g)]
+  const entries = [...nav.matchAll(/<p data-depth="(\d+)"><a href="#(VleetSection\d+)">([\s\S]*?)<\/a><\/p>/g)]
   const title = new Paragraph({
     keepNext:true,spacing:{before:80,after:80},
     children:[new TextRun({text:'目次',size:28,bold:true,color:'27292C'})]
@@ -71,7 +71,7 @@ export function createWord(html:string,title:string) {
     children.splice(first,rows.length,...rows)
   }
   const doc = new Document({
-    creator:'Leet', title,
+    creator:'Vleet', title,
     // Cache values for viewers that don't recalculate fields. Word can repaginate on open.
     pageNumbers:nav ? estimatePageNumbersWith({guess:true}) : undefined,
     features:{updateFields:!!nav},

@@ -268,7 +268,7 @@ body.home{display:block}
  #filename{display:none}
 }
 
-::highlight(leet-selection){background:var(--action);color:var(--on-action)}
+::highlight(vleet-selection){background:var(--action);color:var(--on-action)}
 #characters{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px}
 #characters button{font-size:16px;padding:6px 0;background:var(--bg);border:1px solid var(--line)}
 #characters i{font-weight:600}

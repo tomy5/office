@@ -2,7 +2,7 @@
 
 type LocalFile = {kind:'file',name:string,getFile:()=>File}
 type TreeFile = FileSystemFileHandle | LocalFile
-type TreeFolder = FileSystemDirectoryHandle | LocalFolder | typeof LeetSamples.folder
+type TreeFolder = FileSystemDirectoryHandle | LocalFolder | typeof VleetSamples.folder
 interface LocalFolder {
   name:string
   kind:'directory'

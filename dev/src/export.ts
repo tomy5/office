@@ -11,7 +11,7 @@ export function exportHtml(md:MarkdownIt,source:string) {
     if (token.type !== 'heading_open' || token.level !== 0) continue
     const text = tokens[i+1].children!.map(t => t.content).join('').trim()
     if (!text) continue
-    const id = 'LeetSection'+(entries.length+1)
+    const id = 'VleetSection'+(entries.length+1)
     token.attrSet('id',id)
     const depth = Math.max(0,Number(token.tag[1])-2)
     entries.push('<p data-depth="'+depth+'"><a href="#'+id+'">'+md.utils.escapeHtml(text)+'</a></p>')

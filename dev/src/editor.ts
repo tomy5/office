@@ -73,7 +73,7 @@ class Block extends WidgetType {
       let head = anchor
       function cleanup() {
         controller.abort()
-        CSS.highlights?.delete('leet-selection')
+        CSS.highlights?.delete('vleet-selection')
       }
       function move(this:Block,e:MouseEvent) {
         const end = point(e)
@@ -86,7 +86,7 @@ class Block extends WidgetType {
         const [a,b] = anchor <= head ? [start,end] : [end,start]
         range.setStart(a.offsetNode,a.offset)
         range.setEnd(b.offsetNode,b.offset)
-        CSS.highlights.set('leet-selection',new Highlight(range))
+        CSS.highlights.set('vleet-selection',new Highlight(range))
       }
       window.addEventListener('mousemove',move.bind(this),options)
       window.addEventListener('blur',cleanup,options)

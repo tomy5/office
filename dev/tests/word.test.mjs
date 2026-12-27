@@ -32,9 +32,9 @@ test('書き出しの目次はタイトルを除外し、同名の章にも別�
   assert.match(xml,/<w:ind w:left="320"\/>/)
   assert.equal(xml.match(/w:val="right" w:pos="9026"/g)?.length,3)
   for (const index of [1,2,3]) {
-    assert.ok(xml.includes('w:anchor="LeetSection'+index+'"'))
-    assert.ok(xml.includes('PAGEREF LeetSection'+index+' \\h'))
-    assert.ok(xml.includes('w:name="LeetSection'+index+'"'))
+    assert.ok(xml.includes('w:anchor="VleetSection'+index+'"'))
+    assert.ok(xml.includes('PAGEREF VleetSection'+index+' \\h'))
+    assert.ok(xml.includes('w:name="VleetSection'+index+'"'))
   }
 })
 test('章のない文書には空の目次を付けない',() => {
@@ -63,6 +63,6 @@ test('タイトルなしのWordでも目次のリンクと更新できるペー�
   const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
   const xml = strFromU8(files['word/document.xml'])
   assert.match(strFromU8(files['word/settings.xml']),/w:updateFields/)
-  assert.match(xml,/目次.*検索 &amp; 比較 &lt;例&gt;.*PAGEREF LeetSection1.*本文の先頭.*末尾/)
+  assert.match(xml,/目次.*検索 &amp; 比較 &lt;例&gt;.*PAGEREF VleetSection1.*本文の先頭.*末尾/)
   assert.equal(xml.match(/w:fldCharType="separate"\/><w:t xml:space="preserve">\d+<\/w:t>/g)?.length,2)
 })

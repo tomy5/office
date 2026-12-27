@@ -155,7 +155,7 @@ window.addEventListener('focus',() => {
 
 function enterWorkspace() {
   document.body.classList.remove('home')
-  document.title = filename + ' — Leet'
+  document.title = filename + ' — Vleet'
 }
 function showFolder(folder:FileSystemDirectoryHandle|LocalFolder) {
   if (document.body.classList.contains('home')) {
@@ -181,7 +181,7 @@ function stats() {
   const text = editor.value
   $('#stats').textContent = Array.from(text).length + ' 文字　 · 　 ' + text.split('\n').length + ' 行'
   $('#filename span').textContent = filename + (original !== text ? ' *' : '')
-  document.title = $('#filename span').textContent + ' — Leet'
+  document.title = $('#filename span').textContent + ' — Vleet'
 }
 function replaceDocument(name:string, contents:string, nextHandle:FileSystemFileHandle|null, revision?:string) {
   if (saving || (editor.value !== original && !confirm('未保存の編集内容を破棄しますか？'))) return
@@ -336,7 +336,7 @@ function exportName() {
 // Load converters on demand, including when the editor is opened via file://.
 type ExportFormat = 'Word' | 'PDF'
 async function loadConverter(format:ExportFormat) {
-  const get = () => format === 'Word' ? window.LeetWord?.createWord : window.LeetPDF?.createPDF
+  const get = () => format === 'Word' ? window.VleetWord?.createWord : window.VleetPDF?.createPDF
   const cached = get()
   if (cached) return cached
   await new Promise<void>((resolve,reject) => {
@@ -426,7 +426,7 @@ window.onbeforeunload = event => {
 }
 
 $('#startSample').onclick = () => {
-  const {folder,first} = LeetSamples
+  const {folder,first} = VleetSamples
   if (!replaceDocument(first.name,first.text,null)) return
   tree.open(folder,first)
   if (!compact.matches) sidebar(true)
@@ -437,7 +437,7 @@ $('#startFolder').onclick = () => $('#folderOpen').click()
 $('.brand').onclick = () => {
   if (!replaceDocument('Untitled.md','',null)) return
   document.body.classList.add('home')
-  document.title = 'Leet'
+  document.title = 'Vleet'
   recent()
   refreshLibrary()
   $('#startNew').focus()

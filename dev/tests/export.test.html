@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Leet 書き出し確認</title>
+<title>Vleet 書き出し確認</title>
 <pre id="results"></pre>
 <iframe width="900" height="480" src="../../extension/index.html"></iframe>
 <script>
@@ -57,7 +57,7 @@ async function run() {
   const bytes = new Uint8Array(await blob.arrayBuffer())
   check(download.download === '開発メモ.docx' && bytes[0] === 80 && bytes[1] === 75,'Word ファイル生成')
   // Record the actual HTML passed to both converters without starting a download.
-  for (const [button,key,method] of [['#word','LeetWord','createWord'],['#pdf','LeetPDF','createPDF']]) {
+  for (const [button,key,method] of [['#word','VleetWord','createWord'],['#pdf','VleetPDF','createPDF']]) {
     const converter = win[key]
     let source
     win[key] = {[method]:async html => {source = html; return new Blob()}}
@@ -66,7 +66,7 @@ async function run() {
       toc.click()
       check(find('#options').matches(':popover-open') && toc.checked === include,'目次の切り替え後もメニューを維持')
       await find(button).onclick()
-      check(source.includes('<nav>') === include && source.includes('LeetSection') === include &&
+      check(source.includes('<nav>') === include && source.includes('VleetSection') === include &&
         source.includes('報告書</h2>') && source.includes('末尾'),key+' 目次'+(include ? 'あり' : 'なし')+'で本文を維持')
     }
     win[key] = converter

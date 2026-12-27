@@ -1,5 +1,5 @@
 "use strict";
-var LeetSamples = (() => {
+var VleetSamples = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;

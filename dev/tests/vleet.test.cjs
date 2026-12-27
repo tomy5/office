@@ -67,7 +67,7 @@ test('別フォルダの同名ファイルを区別して開ける', async () =>
 test('配布用サンプルは原文と一致し、開き直すたびに独立したファイルを返す', async () => {
   const context = {File}
   vm.runInNewContext(readExtension('vendor/samples.js'),context)
-  const {first,folder} = context.LeetSamples
+  const {first,folder} = context.VleetSamples
   const items = [...folder.values()]
   assert.equal(first.name,'Markdown入門.md')
   assert.ok(items.includes(first))

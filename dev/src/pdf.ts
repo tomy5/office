@@ -180,7 +180,7 @@ export function createPDF(html:string,title:string) {
   const root = document.createElement('article')
   root.innerHTML = html
   return pdf.createPdf({
-    info:{title,author:'Leet'}, pageSize:'A4',pageMargins:[50,48,50,52],
+    info:{title,author:'Vleet'}, pageSize:'A4',pageMargins:[50,48,50,52],
     defaultStyle:{font:'Latin',fontSize:11,lineHeight:1.35,color:'#393b3e'},
     content:blocks(root),
     footer:(page,total) => total > 1 ? {text:page+' / '+total,alignment:'center',font:'Latin',

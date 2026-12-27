@@ -7,6 +7,7 @@ function browserDocuments() {
   let connection:Promise<IDBDatabase> | null
   function open() {
     if (!connection) connection = new Promise<IDBDatabase>((resolve,reject) => {
+      // 改名前に保存した文書を引き続き開けるようにする。
       const request = indexedDB.open('LeetDocuments',1)
       request.onupgradeneeded = () => request.result.createObjectStore('documents',{keyPath:'name'})
       request.onsuccess = () => {

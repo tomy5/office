@@ -1,5 +1,6 @@
 function setupThemes() {
   const mode = document.querySelector<HTMLButtonElement>('#theme')!
+  // 改名前の表示設定を引き継ぐ。
   const preference = 'leet.appearance'
   function read() {
     try { return JSON.parse(localStorage.getItem(preference) ?? 'null')?.dark === true }

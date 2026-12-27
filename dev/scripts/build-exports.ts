@@ -16,11 +16,11 @@ async function build() {
   const mono = fs.readFileSync('node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
   fonts['mono.ttf'] = Buffer.from(await wawoff2.decompress(mono)).toString('base64')
   await esbuild.build({
-    entryPoints:['src/word.ts'], bundle:true,minify:true,globalName:'LeetWord',
+    entryPoints:['src/word.ts'], bundle:true,minify:true,globalName:'VleetWord',
     define:{WORD_MONO:JSON.stringify(fonts['mono.ttf'])}, outfile:'../extension/vendor/word.min.js'
   })
   await esbuild.build({
-    entryPoints:['src/pdf.ts'], bundle:true,minify:true,globalName:'LeetPDF',
+    entryPoints:['src/pdf.ts'], bundle:true,minify:true,globalName:'VleetPDF',
     define:{PDF_FONTS:JSON.stringify(fonts)}, outfile:'../extension/vendor/pdf.min.js'
   })
 }
