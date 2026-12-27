@@ -1,3 +1,4 @@
+import {endings,trackEndings} from './endings.ts'
 import type {Text as CMText,SelectionRange,TransactionSpec} from '@codemirror/state'
 import {parse,updateMarkdown,characters,updateCharacters} from './markdown.ts'
 import type {MarkdownBlock} from './model.ts'
@@ -209,7 +210,7 @@ export function createEditor(parent:HTMLElement, initial:string, onChange:()=>vo
       if (update.docChanged || update.selectionSet) reportStyle(update.state)
     })
   ]
-  const state = (doc:string) => EditorState.create({doc,extensions})
+  const state = (doc:string) => EditorState.create({doc,extensions:[...extensions,trackEndings(doc)]})
   const view = new EditorView({parent,state:state(initial)})
   return {
     get canUndo() { return undoDepth(view.state) > 0 },
@@ -226,6 +227,7 @@ export function createEditor(parent:HTMLElement, initial:string, onChange:()=>vo
       view.dispatch({effects:[focus.of(false),toggle.of(enabled),saved.scroll]})
       reportStyle(view.state)
     },
+    get endings() { return view.state.field(endings,false) },
     get doc() { return view.state.doc },
     get characters() { return view.state.field(characterCount) },
     get value() { return view.state.doc.toString() },

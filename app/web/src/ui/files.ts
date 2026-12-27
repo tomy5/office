@@ -6,9 +6,17 @@ async function readMarkdown(file:File) {
   return raw
 }
 
-function serializeMarkdown(text:string, previous:string) {
+function serializeMarkdown(text:string, previous:string, endings?:string) {
   const bom = previous.startsWith('\uFEFF') ? '\uFEFF' : ''
   const newline = previous.match(/\r\n?|\n/)?.[0] ?? '\n'
+  if (endings!==undefined || (previous.includes('\r') && previous.replaceAll(newline,'').match(/[\r\n]/))) {
+    const breaks = endings ?? previous.match(/\r\n?|\n/g)!
+    let i = 0
+    return bom + text.replaceAll('\n',()=>{
+      const code = breaks[i++] ?? newline
+      return code==='B' ? '\r\n' : code
+    })
+  }
   return bom + text.replaceAll('\n', newline)
 }
 

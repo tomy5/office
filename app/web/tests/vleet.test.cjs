@@ -126,3 +126,26 @@ test('見出しリンクは句読点を除き、重複と旧リンクを解決�
   click('#存在しない')
   assert.match(ctx.notice,/見出し/)
 })
+
+test('混在する改行とBOMを維持する',()=>{
+  const raw = '\uFEFFa\r\nb\nc\rd\n'
+  assert.equal(files.serializeMarkdown('a\n変更\nc\nd\n',raw),'\uFEFFa\r\n変更\nc\rd\n')
+})
+
+test('混在改行の挿入と削除、Undo・Redo、同じ内容の行',async()=>{
+  const {EditorState} = await import('@codemirror/state')
+  const {history,undo,redo,isolateHistory} = await import('@codemirror/commands')
+  const {trackEndings,endings} = await import('../src/endings.ts')
+  const raw = 'a\r\na\nb\rc'
+  let state = EditorState.create({doc:raw,extensions:[history(),trackEndings(raw)]})
+  const save = () => files.serializeMarkdown(state.doc.toString(),raw,state.field(endings))
+  const dispatch = tr=>state=tr.state
+  dispatch(state.update({changes:{from:0,insert:'追加\n'}}))
+  assert.equal(save(),'追加\r\n'+raw)
+  dispatch(state.update({changes:{from:3,to:5},annotations:isolateHistory.of('full')}))
+  assert.equal(save(),'追加\r\na\nb\rc')
+  undo({state,dispatch})
+  assert.equal(save(),'追加\r\n'+raw)
+  redo({state,dispatch})
+  assert.equal(save(),'追加\r\na\nb\rc')
+})

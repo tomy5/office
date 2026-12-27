@@ -467,7 +467,7 @@ async function saveBrowser(name:string,revision?:string) {
   if (saving) return
   const saved = editor.doc
   const text = saved.toString()
-  const contents = serializeMarkdown(text,current.raw)
+  const contents = serializeMarkdown(text,current.raw,editor.endings)
   saving = true
   message.textContent = '保存中…'
   browserName.disabled = $<HTMLButtonElement>('#confirmBrowser').disabled = $<HTMLButtonElement>('#cancelBrowser').disabled = true
@@ -497,7 +497,7 @@ async function save(asCopy:boolean) {
   if (!asCopy && current.browserRevision) return saveBrowser(current.filename,current.browserRevision)
   const saved = editor.doc
   const text = saved.toString()
-  const contents = serializeMarkdown(text, current.raw)
+  const contents = serializeMarkdown(text,current.raw,editor.endings)
   const suggestedName = current.filename
   saving = true
   message.textContent = '保存中…'
