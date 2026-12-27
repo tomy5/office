@@ -2,22 +2,9 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
-const readExtension = path => fs.readFileSync(require('node:path').resolve(__dirname,'../../extension',path),'utf8')
+const readSite = path => fs.readFileSync(require('node:path').resolve(__dirname,'../../dist/site',path),'utf8')
 const files = {TextDecoder}
-vm.runInNewContext(readExtension('src/files.js'), files)
-
-test('ツールバーから拡張内のタブを作成する', () => {
-  const manifest = require('../../extension/manifest.json')
-  let click, opened
-  const chrome = {
-    action:{onClicked:{addListener(fn){click = fn}}},
-    runtime:{getURL:path => 'chrome-extension://test/' + path},
-    tabs:{create:({url}) => {opened = url}}
-  }
-  vm.runInNewContext(readExtension(manifest.background.service_worker), {chrome})
-  click()
-  assert.equal(opened, 'chrome-extension://test/index.html')
-})
+vm.runInNewContext(readSite('src/files.js'), files)
 
 test('UTF-8 BOM と CRLF を維持して保存する', async () => {
   const raw = '\uFEFF# 本文\r\n'
@@ -55,7 +42,7 @@ test('書き込みの確定失敗を呼び出し元に伝える', async () => {
 
 test('別フォルダの同名ファイルを区別して開ける', async () => {
   const context = {}
-  vm.runInNewContext(readExtension('src/tree.js'), context)
+  vm.runInNewContext(readSite('src/tree.js'), context)
   const files = ['資料/下書き/README.md','資料/README.md'].map(webkitRelativePath =>
     ({name:'README.md',webkitRelativePath}))
   const root = context.directoryFromFiles(files)
@@ -66,7 +53,7 @@ test('別フォルダの同名ファイルを区別して開ける', async () =>
 
 test('配布用サンプルは原文と一致し、開き直すたびに独立したファイルを返す', async () => {
   const context = {File}
-  vm.runInNewContext(readExtension('vendor/samples.js'),context)
+  vm.runInNewContext(readSite('vendor/samples.js'),context)
   const {first,folder} = context.VleetSamples
   const items = [...folder.values()]
   assert.equal(first.name,'Markdown入門.md')

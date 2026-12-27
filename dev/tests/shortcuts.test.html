@@ -15,7 +15,7 @@ for (const [key] of stored) localStorage.removeItem(key)
 async function load() {
   await new Promise(resolve => {
     frame.onload = resolve
-    frame.src = '../../extension/index.html'
+    frame.src = '../../dist/site/index.html'
   })
 }
 async function run() {

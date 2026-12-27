@@ -1,8 +1,8 @@
 # Vleet
 
-Vleet は、Markdown を読みながら同じ画面で書き直せる Chrome 向けのエディターです。手元のファイルやフォルダをそのまま開けます。
+Vleet は、Markdown を読みながら同じ画面で書き直せる ブラウザで使えるエディターです。手元のファイルやフォルダをそのまま開けます。
 
-[Web版を開く](https://tomy5.github.io/vleet/) — インストール不要で使えます。ブラウザに保存した文書は拡張機能版と共有されません。両方で編集する場合は、Markdown ファイルに保存して開いてください。
+[Web版を開く](https://tomy5.github.io/vleet/) — そのままブラウザで使えます。アプリとして起動したい場合は、同じページから PWA をインストールできます。
 
 ## アプリとして使う（PWA）
 
@@ -33,16 +33,15 @@ Web版の起動画面に「インストール」が表示されたら、押し�
 
 起動画面と編集画面の右上にある月・太陽のボタンで、ライトモードとダークモードを切り替えられます。選んだモードはこのブラウザに保存されます。
 
-## Chrome への追加
+## 旧拡張機能からの移行
 
-ローカルで試す場合は、`extension/index.html` をブラウザで開きます。
+拡張機能版の開発と配布は終了しました。**ブラウザ内に保存した文書は自動では移りません。移行を確認するまで旧拡張機能を削除しないでください。**
 
-1. 配布用の Vleet.zip を展開し、フォルダを保管します。ソースから使う場合は、`extension/` を選びます。
-2. Chrome で `chrome://extensions/` を開き、デベロッパーモードをオンにします。
-3. 「パッケージ化されていない拡張機能を読み込む」で `manifest.json` のあるフォルダを選びます。
-4. 拡張機能メニューから Vleet を選ぶと、新しいタブで開きます。
+1. 旧拡張機能で未保存のタブと「ブラウザに保存した文書」を確認し、必要な文書を「名前を付けて保存」で端末に Markdown ファイルとして保存します。
+2. Web版または PWA で保存したファイルを開き、内容を確認します。端末に保存済みのファイルは直接開けます。
+3. ブラウザ内にも残したい文書は、新しい画面で「ブラウザに保存」を選びます。
 
-旧版の Leet から更新する場合は、ブラウザに保存した大切な文書をファイルにも保存してください。拡張機能は削除せず、登録済みのフォルダの中身を更新してから、`chrome://extensions/` で再読み込みします。
+旧版をソースから読み込んでいた場合、最後の拡張機能のファイルは Git のコミット `5ee5800` の `extension/` にあります。登録済みのフォルダを復元する際は、同じブラウザプロファイルと元の読み込み先を維持してください。Git から個人の文書を復元することはできません。
 
 ## 起動画面
 
@@ -121,7 +120,7 @@ Tab と Shift＋Tab は、カーソルの位置や選択した行に合わせて
 - 「ブラウザに別名で保存」で複製できます。「名前を付けて保存」で端末のファイルにも保存できます。ファイルへの書き込みが完了すると、以後の保存先はそのファイルになります。
 - 起動画面で各文書の「削除」を押し、確認すると削除できます。
 
-保存先は現在のブラウザのプロファイルと、Vleet を開いた拡張機能またはサイトごとに分かれます。他の端末には同期されません。サイトデータの消去、拡張機能の削除、プライベートブラウズの終了などで失われる場合があるため、大切な文書はファイルにも保存してください。
+同じブラウザプロファイルで同じサイトの保存領域を使う場合、Web版と PWA で文書を共有できます。別のブラウザや端末、別のポートで動くローカル版には同期されません。サイトデータの消去やプライベートブラウズの終了などで失われる場合があるため、大切な文書はファイルにも保存してください。
 
 ## Word・PDF で保存
 
@@ -155,14 +154,17 @@ PDF・Word で保存すると、タイトル、見出し、目次の表題には
 
 | フォルダ | 内容 |
 | --- | --- |
-| `extension/` | Chrome に読み込む拡張機能本体。画面、スクリプト、画像、フォント、ライブラリとライセンスを含みます。 |
-| `dev/` | TypeScript のソース、npm の設定、ビルド用スクリプト、テスト |
+| `dev/public/` | 共通の HTML、CSS、背景画像、ライセンス |
+| `dev/src/` | エディター、画面操作、文書の保存と書き出し |
+| `dev/pwa/` | マニフェスト、インストール処理、オフライン用サービスワーカー |
+| `dev/scripts/` | サイト、アイコン、フォントの生成 |
+| `dev/tests/` | 自動テストとブラウザでの確認用ページ |
 | `docs/screenshots/` | README 用の画面写真 |
-| `dist/` | 配布用の拡張機能と ZIP（生成物） |
+| `dist/site/` | Web版と PWA の共通配布先（生成物） |
 
 ## 開発
 
-Node.js 22 以降を使います。リポジトリ直下から次の手順でテストとビルドを実行します。
+Node.js 22 以降を使います。リポジトリ直下から次の手順でビルドし、生成したサイトも含めてテストします。
 
 ```sh
 cd dev
@@ -171,32 +173,15 @@ npm run build
 npm test
 ```
 
-アプリ本体とビルド処理は TypeScript で記述しています。`npm run typecheck` で strict モードの型チェックだけを実行できます。
+`npm run typecheck` で TypeScript の型チェックだけを実行できます。ビルドは `dev/public/` の静的ファイル、TypeScript から生成した JavaScript、フォント、`dev/icon.svg` から生成したアイコンをまとめ、全配布ファイルからキャッシュの版を決めます。生成物は直接編集せず、原本を更新して再ビルドします。
 
-`npm run build` は型チェック後に esbuild で JavaScript を生成します。`extension/src/*.js` の変更は `dev/src/ui/` の原本に加えて再ビルドしてください。アイコンは `dev/icon.svg` を編集すると、ビルド時に 16・32・48・128px の PNG が生成されます。HTML と CSS は `extension/` 内で直接編集します。
+エディターには CodeMirror、highlight.js、markdown-it を使用します。PDF は pdfmake、Word は docx を使います。書き出し時に変換処理と選択中の書体だけを読み込みます。ライブラリの更新時は `dev/public/vendor/` のライセンス表記も確認してください。
 
-ビルド時にCodeMirror と highlight.js を含む `extension/vendor/editor.min.js` を再生成し、Fontsource の WOFF2 ファイルと各ライセンスも同じフォルダにコピーします。依存ライブラリ更新時は `extension/vendor/EDITOR-LICENSES.txt` も同期します。
+### ローカルで確認する
 
-PDF 書き出しには `pdfmake` を使用します。`dev/scripts/build-exports.ts` が各書体の日本語と英数字を結合して TrueType に変換し、`extension/vendor/font-*.js` にまとめます。PDF・Word の保存時に、選択中の書体を読み込みます。
+リポジトリ直下で `python3 -m http.server 47917 --bind 127.0.0.1 --directory dist/site` を実行し、[ローカル版](http://127.0.0.1:47917/) を開きます。公開時は HTTPS を使います。
 
-Word 書き出しには `docx` を使用します。`dev/src/word.ts` はビルド時に `extension/vendor/word.min.js` になり、初回の Word 書き出し時に読み込まれます。コードブロックがある文書には英数字用の JetBrains Mono を埋め込みます。依存更新時は `extension/vendor/WORD-LICENSES.txt` も同期します。
-
-Markdown の解析には markdown-it のブラウザ版を同梱しています。更新時は依存バージョンとロックファイルを更新し、`dev/` で以下を実行します。
-
-```sh
-cp node_modules/markdown-it/dist/browser/markdown-it.umd.min.js ../extension/vendor/
-cp node_modules/markdown-it/LICENSE ../extension/vendor/
-```
-
-`dev/tests/tree.test.html` を開くと、サンプルの階層でツリーの展開と文書の切り替えを確認できます。
-
-リポジトリ直下をローカル HTTP サーバーで開き、`dev/tests/tabs.test.html` でタブ切り替えと保存先の分離を、`dev/tests/export.test.html` で書き出し処理を確認できます。印刷画面とダウンロードはテスト内で代替します。
-
-zip と unzip コマンドのある環境で `dev/` から `npm run package` を実行すると、リポジトリ直下の `dist/Vleet.zip` に配布用 ZIP を生成し、`dist/Vleet/` に展開します。同時に Web 版を `dist/site/` に生成します。`dev/pwa/` の変更だけを反映する場合は、既存の ZIP がある状態で `dev/` から `npm run web` を実行します。
-
-リポジトリ直下で `python3 -m http.server 47917 --bind 127.0.0.1 --directory dist/site` を実行すると、[ローカルの PWA](http://127.0.0.1:47917/) を確認できます。通常の配信には HTTPS を使います。
-
-実機確認では拡張アイコンから新規タブを開き、使い捨ての文書を作成します。入力中のプレビューと目次を確認し、保存後に開き直して照合します。さらに別名保存で元ファイルが残ること、別のアプリによる変更後は上書きを拒否することを確認します。
+ブラウザテストはリポジトリ直下を別のローカル HTTP サーバーで配信し、`dev/tests/` の HTML を開きます。タブの切り替えと保存先は `tabs.test.html`、設定とキー操作は `shortcuts.test.html`、ブラウザ保存は `documents.test.html`、PDF・Word の書き出しは `export.test.html` で確認できます。再ビルド後はテスト用タブを閉じて開き直し、サービスワーカーの更新を反映してください。
 
 ## 長文の動作確認
 
@@ -208,4 +193,4 @@ zip と unzip コマンドのある環境で `dev/` から `npm run package` を
 
 `develop` で開発し、公開するときに `main` へマージします。[GitHub Actions](https://github.com/tomy5/vleet/actions/workflows/vleet.yml) が両ブランチへの push とプルリクエストで型チェック、ビルド、テストを実行します。
 
-`main` の検証に成功すると、同じビルドから [Web版](https://tomy5.github.io/vleet/) を更新し、拡張機能の `Vleet.zip` を実行結果の Artifacts に保存します。Web版には拡張機能のマニフェストとバックグラウンドスクリプトを含めません。再公開する場合は Actions の「Run workflow」で `main` を選びます。
+`main` の検証に成功すると、`dist/site/` を GitHub Pages に公開し、[Web版](https://tomy5.github.io/vleet/) と PWA を同時に更新します。再公開する場合は Actions の「Run workflow」で `main` を選びます。

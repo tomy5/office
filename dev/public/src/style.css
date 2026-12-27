@@ -381,3 +381,8 @@ footer button{padding:4px}
 #shortcutHint{position:fixed;inset:auto;margin:0;pointer-events:none;max-width:calc(100vw - 12px);padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--ink);color:var(--bg);box-shadow:0 3px 10px #0002;font:500 12px/1.5 var(--ui)}
 #shortcutHint:popover-open{display:flex;align-items:center;gap:10px}
 #shortcutHint kbd{font:600 12px var(--ui);white-space:nowrap;border-radius:4px;padding:2px 5px;background:color-mix(in srgb,currentColor 14%,transparent)}
+
+.home header #installApp{display:flex;background:var(--bg);border:1px solid var(--line);font-size:13px;border-radius:20px;padding:8px 14px}
+body:not(.home) #installApp{display:none}
+#settings #offlineStatus{border-bottom:1px solid var(--line);padding-bottom:14px}
+@media(max-width:560px){.home .welcome{padding-top:76px}}

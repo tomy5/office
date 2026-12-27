@@ -55,3 +55,26 @@ test('オフライン用の保存と更新をVleetの配布ファイルに限定
   }
   assert.equal(send('fetch',new Request(scope,{method:'POST'})),undefined)
 })
+
+test('Web版とPWAが同じページと配布ファイルを使う',() => {
+  const read = path => readFileSync(new URL('../../dist/site/'+path,import.meta.url),'utf8')
+  const html = read('index.html')
+  assert.match(html,/<link rel="manifest" href="manifest.webmanifest">/)
+  assert.deepEqual(JSON.parse(read('manifest.webmanifest')),manifest)
+  const resources = [...html.matchAll(/(?:href|src)="([^"#]+)"/g)].map(match => match[1])
+  const worker = read('sw.js')
+  const listeners = {}
+  const self = {registration:{scope},addEventListener:(type,fn) => {listeners[type] = fn}}
+  let pending
+  const cached = new Set()
+  const caches = {open:async () => ({addAll:async requests => requests.forEach(req => cached.add(req.url))})}
+  runInNewContext(worker,{self,URL,Request,caches})
+  listeners.install({waitUntil:promise => {pending = promise}})
+  return pending.then(() => {
+    for (const file of ['index.html','src/pwa.js','vendor/pdf.min.js','vendor/word.min.js',...resources,...manifest.icons.map(icon => icon.src)]) {
+      assert.ok(cached.has(scope+file),file)
+    }
+    for (const url of cached) assert.ok(readFileSync(new URL('../../dist/site/'+url.slice(scope.length),import.meta.url)).length)
+    assert.ok(!cached.has(scope+'manifest.json') && !cached.has(scope+'src/background.js'))
+  })
+})

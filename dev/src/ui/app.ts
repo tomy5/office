@@ -511,7 +511,7 @@ function exportName() {
   return current.filename.replace(/\.(md|mdown|markdown|txt)$/i,'') || 'Untitled'
 }
 
-// Load converters on demand, including when the editor is opened via file://.
+// Load the converter only when its export format is requested.
 type ExportFormat = 'Word' | 'PDF'
 function loadScript(file:string) {
   return new Promise<void>((resolve,reject) => {

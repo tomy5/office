@@ -3,6 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/180.png">
+<meta name="theme-color" content="#e5e5ea">
 <title>Vleet</title>
 <link rel="icon" href="assets/icons/32.png">
 <link rel="stylesheet" href="src/style.css">
@@ -16,6 +19,7 @@
 <script defer src="src/themes.js"></script>
 <script defer src="src/app.js"></script>
 <script defer src="src/shortcuts.js"></script>
+<script defer src="src/pwa.js"></script>
 <body class="home">
 <svg hidden xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -45,6 +49,7 @@
 <div class="modes">
 <button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>
 </div>
+<button id="installApp" hidden>インストール</button>
 <button id="theme" aria-keyshortcuts="Control+Shift+L" title="ダークモード"><svg><use href="#moon"/></svg></button>
 <button class="open" title="ファイルを開く"><svg><use href="#folder"/></svg><span>開く</span></button>
 <div class="saveGroup">
@@ -66,7 +71,7 @@
 <h2 id="browserHeading">ブラウザに保存</h2>
 <label for="browserName">文書名</label>
 <input id="browserName" required maxlength="180" autocomplete="off" autofocus>
-<p>このブラウザの起動画面から開けます。サイトデータの消去や拡張機能の削除で文書が消えることがあります。</p>
+<p>このブラウザの起動画面から開けます。サイトデータを消去すると、保存した文書も消えることがあります。</p>
 <p id="browserWarning" role="alert"></p>
 <div><button type="button" id="cancelBrowser">キャンセル</button><button id="confirmBrowser">保存</button></div>
 </form>
@@ -124,6 +129,7 @@
 </aside>
 <dialog id="settings" aria-labelledby="settingsTitle">
 <h2 id="settingsTitle">設定</h2>
+<p id="offlineStatus" role="status"></p>
 <h3>フォント</h3>
 <p>すべてのタブと、PDF・Wordの書き出しに適用されます。</p>
 <label>見出し<select id="headingFont"></select></label>

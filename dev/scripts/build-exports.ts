@@ -18,25 +18,24 @@ async function face(pkg:string,weight:number) {
   return FontIo.writeSfntOtf(FontIo.writeFont(font)).toString('base64')
 }
 
-async function build() {
-  // Separate scripts keep file:// exports offline and load only the chosen families.
+export async function buildExports(vendor:string) {
+  // Load only the families selected for export.
   for (const [pkg,name] of Object.entries({
     'zen-kaku-gothic-new':'Zen Kaku Gothic New',
     'zen-old-mincho':'Zen Old Mincho'
   })) {
     const data = {name,normal:await face(pkg,400),bold:await face(pkg,700)}
-    fs.writeFileSync('../extension/vendor/font-'+pkg+'.js',
+    fs.writeFileSync(vendor+'/font-'+pkg+'.js',
       'window.VleetFontData["'+pkg+'"]='+JSON.stringify(data)+';\n')
   }
   const mono = fs.readFileSync('node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
   const monoFont = Buffer.from(await wawoff2.decompress(mono)).toString('base64')
   await esbuild.build({
     entryPoints:['src/word.ts'], bundle:true,minify:true,globalName:'VleetWord',
-    define:{WORD_MONO:JSON.stringify(monoFont)}, outfile:'../extension/vendor/word.min.js'
+    define:{WORD_MONO:JSON.stringify(monoFont)}, outfile:vendor+'/word.min.js'
   })
   await esbuild.build({
     entryPoints:['src/pdf.ts'], bundle:true,minify:true,globalName:'VleetPDF',
-    define:{PDF_MONO:JSON.stringify(monoFont)}, outfile:'../extension/vendor/pdf.min.js'
+    define:{PDF_MONO:JSON.stringify(monoFont)}, outfile:vendor+'/pdf.min.js'
   })
 }
-build().catch(error => { console.error(error); process.exitCode = 1 })

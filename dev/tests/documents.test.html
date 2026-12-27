@@ -22,7 +22,7 @@ async function until(condition,label) {
 function start() {
   return new Promise(resolve => {
     frame.onload = () => resolve(frame.contentWindow)
-    frame.src = '../../extension/index.html'
+    frame.src = '../../dist/site/index.html'
   })
 }
 async function run() {
