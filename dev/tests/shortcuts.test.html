@@ -1,0 +1,82 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vleet ショートカットと表示設定</title>
+<pre id="results"></pre>
+<iframe width="1200" height="830"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const log = document.querySelector('#results')
+function check(ok,label) {
+  if (!ok) throw Error(label)
+  log.textContent += 'PASS '+label+'\n'
+}
+const stored = ['sidebar','styles','bodyFont','headingFont'].map(id => 'vleet.'+id).map(key => [key,localStorage.getItem(key)])
+for (const [key] of stored) localStorage.removeItem(key)
+async function load() {
+  await new Promise(resolve => {
+    frame.onload = resolve
+    frame.src = '../../extension/index.html'
+  })
+}
+async function run() {
+  await load()
+  const win = frame.contentWindow
+  const find = selector => win.document.querySelector(selector)
+  const mac = /Mac/.test(win.navigator.platform)
+  function press(code,options={}) {
+    return !win.dispatchEvent(new win.KeyboardEvent('keydown',{
+      code,key:code,metaKey:mac,ctrlKey:!mac,altKey:true,cancelable:true,...options
+    }))
+  }
+  const count = () => find('#tabs').childElementCount
+  check(!press('KeyT',{altKey:false}) && !press('KeyT',{isComposing:true}) && !count(),'ブラウザのタブとIMEに干渉しない')
+  press('KeyT',{key:'†'})
+  press('KeyT',{repeat:true})
+  check(count()===1,'Option付き入力と長押し')
+  press('KeyT')
+  const second = find('[aria-selected=true][role=tab]')
+  press('ArrowUp',{shiftKey:true})
+  check(find('[role=tab]')===second,'タブを左へ移動')
+  press('ArrowDown')
+  check(second.ariaSelected==='false','タブ切り替え')
+  press('Backspace')
+  check(count()===1 && second.ariaSelected==='true','閉じて隣のタブを選択')
+  press('KeyK',{altKey:false})
+  press('KeyT')
+  check(find('#keys').open && count()===1,'一覧の表示中は背後にタブを追加しない')
+  find('#dismissKeys').click()
+  find('#tabStrip').dispatchEvent(new win.MouseEvent('dblclick'))
+  check(count()===2,'余白のダブルクリック')
+  find('#startSample').click()
+  const font = selector => win.getComputedStyle(find(selector)).fontFamily
+  const change = (id,value) => {
+    find(id).value = value
+    find(id).dispatchEvent(new win.Event('change'))
+  }
+  check(find('#headingFont').length===4 && find('#bodyFont').length===4,'各4書体')
+  change('#headingFont','BIZ UDP明朝')
+  check(font('#reader h1').includes('UDPMincho') && font('#reader p').includes('Noto Sans JP'),'見出しだけ変更')
+  change('#bodyFont','BIZ UDPゴシック')
+  check(font('#reader p').includes('UDPGothic') && !win.document.title.includes('*'),'本文を変更しても未保存にならない')
+  for (const name of ['BIZ UDPGothic','BIZ UDPMincho']) {
+    for (const weight of [400,700]) {
+      const faces = await win.document.fonts.load(weight+' 16px "'+name+'"','日本語')
+      check(faces.length && faces[0].status==='loaded',name+' '+weight)
+    }
+  }
+  press('Digit1',{key:'¡'})
+  check(find('#sidebar').hidden && !find('#styles').hidden,'左だけ閉じる')
+  press('Digit2')
+  check(find('#styles').hidden && find('#toggle').ariaExpanded==='false','左右を閉じる')
+  await load()
+  find('#startNew').click()
+  check(find('#sidebar').hidden && find('#styles').hidden && find('#bodyFont').value==='BIZ UDPゴシック' && find('#headingFont').value==='BIZ UDP明朝','再読み込みで復元')
+  find('#toggle').click()
+  find('#styleToggle').click()
+  check(!find('#sidebar').hidden && !find('#styles').hidden,'ボタンで左右を開く')
+  log.textContent += 'DONE'
+}
+run().catch(error => log.textContent += 'FAIL '+error.stack).finally(() => {
+  for (const [key,value] of stored) value===null ? localStorage.removeItem(key) : localStorage.setItem(key,value)
+})
+</script>

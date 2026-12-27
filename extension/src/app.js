@@ -8,6 +8,9 @@ for (const icon of document.querySelectorAll("svg:not([viewBox])")) {
   icon.setAttribute("viewBox", "0 0 24 24");
   icon.setAttribute("aria-hidden", "true");
 }
+function setHint(button, label) {
+  button.title = label + (button.dataset.keys ? " (" + button.dataset.keys + ")" : "");
+}
 setupThemes();
 const compact = matchMedia("(max-width: 900px)");
 const nav = $("nav");
@@ -15,14 +18,33 @@ const message = $("#message");
 const stylePanel = $("#styles");
 const styleToggle = $("#styleToggle");
 const narrow = matchMedia("(max-width: 1080px)");
+function panelDefault(key) {
+  try {
+    return localStorage.getItem(key) !== "false";
+  } catch {
+    return true;
+  }
+}
+function togglePanel(button, panel, show, name) {
+  panel.hidden = !show;
+  const label = name + (show ? "を閉じる" : "を開く");
+  button.setAttribute("aria-expanded", String(show));
+  button.setAttribute("aria-label", label);
+  setHint(button, label);
+}
 function showStyles(show) {
-  stylePanel.hidden = !show;
-  styleToggle.setAttribute("aria-expanded", String(show));
+  togglePanel(styleToggle, stylePanel, show, "右パネル（スタイル）");
   if (show && compact.matches) sidebar(false);
 }
-showStyles(!narrow.matches);
-narrow.onchange = () => showStyles(!narrow.matches);
-styleToggle.onclick = () => showStyles(stylePanel.hidden);
+showStyles(!narrow.matches && panelDefault("vleet.styles"));
+narrow.onchange = () => showStyles(!narrow.matches && panelDefault("vleet.styles"));
+styleToggle.onclick = () => {
+  showStyles(stylePanel.hidden);
+  if (!narrow.matches) try {
+    localStorage.setItem("vleet.styles", String(!stylePanel.hidden));
+  } catch {
+  }
+};
 const styleButtons = Array.from({ length: 7 }, (_, level) => {
   const button = document.createElement("button");
   button.dataset.level = String(level);
@@ -49,13 +71,13 @@ function updateStyle(current2, enabled, titleAllowed, context) {
     const key = button.dataset.format;
     button.disabled = context.code ? !(context.fence && key === "fence") : button.closest("#blocks") ? context.table : context.empty && !context.active.has(key);
     if (button.hasAttribute("aria-label")) {
-      button.title = (button.disabled && !context.code ? "文字を選択して" : "") + button.getAttribute("aria-label");
+      setHint(button, (button.disabled && !context.code ? "文字を選択して" : "") + button.getAttribute("aria-label"));
     }
     button.setAttribute("aria-pressed", String(context.active.has(key)));
   }
   styleButtons.forEach((button, level) => {
     button.disabled = !enabled || level === 1 && !titleAllowed;
-    if (level === 1) button.title = titleAllowed ? "タイトル（見出し1）" : "タイトルは文書に1つ、1行だけ指定できます";
+    if (level === 1) setHint(button, titleAllowed ? "タイトル（見出し1）" : "タイトルは文書に1つ、1行だけ指定できます");
     button.setAttribute("aria-pressed", String(level === current2));
   });
 }
@@ -65,6 +87,7 @@ const editor = createEditor($("#reader"), "", () => {
   outline();
   if (changed && !saving) message.textContent = current.dirty ? "未保存" : "";
 }, updateStyle);
+setupFonts();
 const tabs = [];
 const tabList = $("#tabs");
 let current;
@@ -73,12 +96,17 @@ let saving = false;
 let active;
 function sidebar(show) {
   if (show && compact.matches) showStyles(false);
-  $("#sidebar").hidden = !show;
-  $("#toggle").setAttribute("aria-expanded", String(show));
+  togglePanel($("#toggle"), $("#sidebar"), show, "左パネル（ファイル・目次）");
 }
-sidebar(!compact.matches);
-compact.onchange = () => sidebar(!compact.matches);
-$("#toggle").onclick = () => sidebar($("#sidebar").hidden);
+sidebar(!compact.matches && panelDefault("vleet.sidebar"));
+compact.onchange = () => sidebar(!compact.matches && panelDefault("vleet.sidebar"));
+$("#toggle").onclick = () => {
+  sidebar($("#sidebar").hidden);
+  if (!compact.matches) try {
+    localStorage.setItem("vleet.sidebar", String(!$("#sidebar").hidden));
+  } catch {
+  }
+};
 function highlight(index) {
   const next = nav.children[index];
   if (next === active) return;
@@ -184,7 +212,7 @@ folderInput.onchange = () => {
 function stats() {
   $("#browserBadge").hidden = !current.browserRevision;
   $("#saveBrowser").textContent = current.browserRevision ? "ブラウザに別名で保存" : "ブラウザに保存";
-  $("#save").title = (current.browserRevision ? "ブラウザに保存" : "保存") + " (⌘/Ctrl S)";
+  setHint($("#save"), current.browserRevision ? "ブラウザに保存" : "保存");
   updateCounts();
   updateLabel();
 }
@@ -298,6 +326,7 @@ function openDocument(filename, raw, source, revision, placeholder = false) {
   close.tabIndex = -1;
   close.onclick = () => closeTab(tab);
   button.onkeydown = (event) => {
+    if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const i = tabs.indexOf(tab);
     const n = tabs.length;
     const targets = { ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 };
@@ -347,6 +376,9 @@ picker.onchange = async () => {
   const files = Array.from(picker.files ?? []);
   picker.value = "";
   for (const file of files) await loadFile(file);
+};
+$("#tabStrip").ondblclick = (event) => {
+  if (event.target === tabList || event.target === event.currentTarget) $("#new").click();
 };
 $("#new").onclick = () => {
   let name = "Untitled.md";
@@ -528,30 +560,6 @@ window.addEventListener("drop", async (event) => {
     const dropped = await handles[index];
     if (dropped?.kind === "directory") showFolder(dropped);
     else await loadFile(file, dropped?.kind === "file" ? dropped : void 0);
-  }
-}, true);
-window.addEventListener("keydown", (event) => {
-  if (browserDialog.open) {
-    if ((event.ctrlKey || event.metaKey) && ["s", "o"].includes(event.key.toLowerCase())) event.preventDefault();
-    return;
-  }
-  if (event.key === "Escape" && narrow.matches) showStyles(false);
-  if (event.key === "Escape" && compact.matches) sidebar(false);
-  if (!event.metaKey && !event.ctrlKey) return;
-  if (document.body.classList.contains("home") && event.key.toLowerCase() !== "o") return;
-  if (!["o", "s", "enter"].includes(event.key.toLowerCase())) return;
-  event.preventDefault();
-  event.stopPropagation();
-  switch (event.key.toLowerCase()) {
-    case "o":
-      $(".open").click();
-      break;
-    case "s":
-      save(event.shiftKey);
-      break;
-    case "enter":
-      togglePreview();
-      break;
   }
 }, true);
 window.onbeforeunload = (event) => {

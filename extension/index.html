@@ -15,6 +15,7 @@
 <script defer src="vendor/samples.js"></script>
 <script defer src="src/themes.js"></script>
 <script defer src="src/app.js"></script>
+<script defer src="src/shortcuts.js"></script>
 <body class="home">
 <svg hidden xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -38,14 +39,13 @@
 <header>
 <button id="toggle" title="サイドバーの表示切替" aria-controls="sidebar"><svg><use href="#panel"/></svg></button>
 <button class="brand" title="起動画面に戻る"><img src="assets/icons/128.png" alt="">Vleet</button>
-<div id="tabs" role="tablist" aria-label="開いている文書"></div>
+<div id="tabStrip"><div id="tabs" role="tablist" aria-label="開いている文書"></div>
+<button id="new" aria-label="タブを追加"><svg><use href="#plus"/></svg></button></div>
 <small id="browserBadge" hidden>ブラウザ内</small>
 <div class="modes">
 <button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>
 </div>
-<button id="styleToggle" title="スタイル" aria-label="スタイル" aria-controls="styles" aria-expanded="false">Aa</button>
 <button id="theme" aria-keyshortcuts="Control+Shift+L" title="ダークモード"><svg><use href="#moon"/></svg></button>
-<button id="new" title="新規作成"><svg><use href="#plus"/></svg></button>
 <button class="open" title="ファイルを開く"><svg><use href="#folder"/></svg><span>開く</span></button>
 <div class="saveGroup">
 <button id="save" title="保存 (⌘/Ctrl S)"><svg><use href="#saveIcon"/></svg><span>保存</span></button>
@@ -59,6 +59,7 @@
 </div>
 </div>
 <input id="picker" multiple type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
+<button id="styleToggle" aria-controls="styles"><svg><use href="#panel"/></svg></button>
 </header>
 <dialog id="browserDialog" aria-labelledby="browserHeading">
 <form id="browserForm">
@@ -120,7 +121,16 @@
 <button data-format="quote"><span aria-hidden="true">❝</span>引用</button>
 <button data-format="fence"><svg><use href="#code"/></svg>コードブロック</button>
 </div>
+<section id="fonts">
+<h2>表示フォント</h2>
+<label>見出し<select id="headingFont"></select></label>
+<label>本文<select id="bodyFont"></select></label>
+</section>
 </aside>
+<dialog id="keys" aria-labelledby="keysTitle">
+<div><h2 id="keysTitle">ショートカット</h2><button id="dismissKeys" aria-label="閉じる">×</button></div>
+<div id="commands"></div>
+</dialog>
 <article id="printDocument"></article>
-<footer><span id="stats"></span><span role="status" id="message"></span><span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
+<footer><span id="stats"></span><span role="status" id="message"></span><button id="helpKeys" aria-label="ショートカット"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.2M9 9h.2M13 9h.2M17 9h.2M5 12h.2M9 12h.2M13 12h.2M17 12h.2M8 15h8"/></svg></button><span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
 </body></html>

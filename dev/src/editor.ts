@@ -251,6 +251,7 @@ export function createEditor(parent:HTMLElement, initial:string, onChange:()=>vo
       view.focus()
     },
     focus() { view.focus() },
+    measure() { view.requestMeasure() },
     jump(pos:number) { view.dispatch({selection:{anchor:pos},effects:EditorView.scrollIntoView(pos,{y:'start',yMargin:24})}) },
     get scroll() { return view.scrollDOM },
     top() { return view.lineBlockAtHeight(view.scrollDOM.scrollTop + 28 - view.documentPadding.top).from }

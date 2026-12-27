@@ -41,7 +41,7 @@ jobs:
           mkdir -p site/src
           cd dist/Vleet
           cp -R index.html assets vendor ../../site/
-          cp src/{app,documents,files,recent,themes,tree}.js src/style.css ../../site/src/
+          cp src/{app,documents,files,recent,shortcuts,themes,tree}.js src/style.css ../../site/src/
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

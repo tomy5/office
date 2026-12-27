@@ -13,7 +13,7 @@ function setupThemes() {
     document.body.classList.toggle("dark", dark);
     mode.querySelector("use").setAttribute("href", dark ? "#sun" : "#moon");
     const label = dark ? "ライトモード" : "ダークモード";
-    mode.title = label + " (Ctrl+Shift+L)";
+    setHint(mode, label);
     mode.setAttribute("aria-label", label);
   }
   mode.onclick = () => {
@@ -27,11 +27,39 @@ function setupThemes() {
   window.addEventListener("storage", (event) => {
     if (event.key === preference || event.key === null) apply(read());
   });
-  window.addEventListener("keydown", (event) => {
-    if (event.isComposing || event.repeat || !event.ctrlKey || !event.shiftKey || event.metaKey || event.altKey || document.querySelector("dialog[open]") || event.keyCode === 229) return;
-    if (event.code !== "KeyL") return;
-    event.preventDefault();
-    mode.click();
-  }, true);
   apply(read());
+}
+function setupFonts() {
+  const choices = /* @__PURE__ */ new Map([
+    ["Zen Kaku Gothic New", "var(--ui)"],
+    ["Noto Sans JP", 'Inter,"Noto Sans JP",sans-serif'],
+    ["BIZ UDPゴシック", '"BIZ UDPGothic Latin","BIZ UDPGothic","Noto Sans JP",sans-serif'],
+    ["BIZ UDP明朝", '"BIZ UDPMincho Latin","BIZ UDPMincho","Noto Sans JP",serif']
+  ]);
+  function bind(id, property, initial) {
+    const select = $("#" + id);
+    for (const name of choices.keys()) select.add(new Option(name, name));
+    const key = "vleet." + id;
+    select.value = initial;
+    try {
+      const stored = localStorage.getItem(key);
+      if (stored && choices.has(stored)) select.value = stored;
+    } catch {
+    }
+    function apply() {
+      $("#reader").style.setProperty(property, choices.get(select.value));
+      editor.measure();
+    }
+    select.onchange = () => {
+      apply();
+      try {
+        localStorage.setItem(key, select.value);
+      } catch {
+      }
+    };
+    apply();
+  }
+  bind("headingFont", "--heading-font", "Zen Kaku Gothic New");
+  bind("bodyFont", "--body", "Noto Sans JP");
+  document.fonts.addEventListener("loadingdone", () => editor.measure());
 }

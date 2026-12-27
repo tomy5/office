@@ -8,7 +8,16 @@
 @font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:500;font-display:swap;src:url("../vendor/zen-kaku-gothic-new-japanese-500-normal.woff2") format("woff2")}
 @font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:700;font-display:swap;src:url("../vendor/zen-kaku-gothic-new-japanese-700-normal.woff2") format("woff2")}
 
+@font-face{font-family:"BIZ UDPGothic";font-weight:400;font-display:swap;src:url("../vendor/biz-udpgothic-japanese-400-normal.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPGothic";font-weight:700;font-display:swap;src:url("../vendor/biz-udpgothic-japanese-700-normal.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPGothic Latin";font-weight:400;font-display:swap;src:url("../vendor/biz-udpgothic-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPGothic Latin";font-weight:700;font-display:swap;src:url("../vendor/biz-udpgothic-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPMincho";font-weight:400;font-display:swap;src:url("../vendor/biz-udpmincho-japanese-400-normal.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPMincho";font-weight:700;font-display:swap;src:url("../vendor/biz-udpmincho-japanese-700-normal.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPMincho Latin";font-weight:400;font-display:swap;src:url("../vendor/biz-udpmincho-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPMincho Latin";font-weight:700;font-display:swap;src:url("../vendor/biz-udpmincho-latin-700-normal.woff2") format("woff2")}
 :root{
+ --heading-font:var(--ui);
  --quote-line:#757575;--quote-bg:#f5f5f5;--quote-text:#333;
  --ui:Inter,"Zen Kaku Gothic New","Noto Sans JP",sans-serif;
  --body:Inter,"Noto Sans JP",sans-serif;
@@ -59,7 +68,8 @@ button:hover{background:var(--tint);color:var(--accent)}
 .brand{font-size:23px;color:var(--ink)}
 .brand img{width:30px;height:auto}
 nav button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#tabs{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;padding:3px 1px}
+#tabStrip{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+#tabs{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:thin;padding:3px 1px}
 .fileTab{display:flex;align-items:center;flex:none;max-width:210px;border-radius:8px;padding-right:4px}
 .fileTab.dirty:before{content:"*";padding-left:9px;font-weight:700}
 #tabs .dirty [role=tab]{padding-left:4px}
@@ -74,12 +84,12 @@ nav button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(max-width:900px){
  body:not(.home){grid-template-rows:102px minmax(0,1fr) 32px}
  body:not(.home) header{flex-wrap:wrap;row-gap:0}
- #tabs{order:1;flex:0 0 100%;font-size:12px}
+ #tabStrip{order:1;flex:0 0 100%;font-size:12px}
  body:not(.home) #sidebar{top:102px}
  body:not(.home) #styles{top:102px;max-height:calc(100dvh - 136px)}
 }
 #toggle,#theme{color:var(--accent)}
-#new{color:var(--accent)}
+#new{flex:none;color:var(--accent)}
 footer span:last-child{color:var(--muted)}
 header .open svg{color:var(--muted);fill:color-mix(in srgb,var(--muted) 20%,transparent)}
 .modes{margin-left:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;color:var(--muted)}
@@ -169,6 +179,7 @@ header .open:hover{background:var(--tint)}
 
 #reader,.cm-editor{height:100%;min-height:0}
 #reader .cm-editor{color:var(--prose);outline:none;font:15px/1.8 var(--code);font-variant-ligatures:none}
+#reader :is(h1,h2,h3,h4,h5,h6,.editing-h1,.editing-h2,.editing-h3,.editing-h4,.editing-h5,.editing-h6){font-family:var(--heading-font)}
 #reader .cm-editor.live-preview{font:var(--body-size,16px)/1.9 var(--body)}
 #reader .cm-line.editing-code{font:15px/1.8 var(--code)}
 #reader .cm-scroller{font:inherit}
@@ -256,8 +267,8 @@ body.home{display:block}
 
 
 /* 段落スタイル */
-#styleToggle{font:600 16px/1.2 var(--ui);letter-spacing:-.5px}
-#styleToggle[aria-expanded=true]{background:var(--bg);color:var(--accent)}
+#styleToggle svg{transform:scaleX(-1)}
+:is(#styleToggle,#toggle)[aria-expanded=true]{background:var(--bg);color:var(--accent)}
 #styles{grid-column:3;grid-row:2;width:194px;padding:17px 12px;overflow:auto;border:0;border-left:1px solid var(--line)}
 #styles h2{margin:0 8px 12px}
 #styleList{display:grid;gap:2px}
@@ -337,4 +348,31 @@ body.home{display:block}
  .modes{padding:0}
  #preview:after{display:none}
  .home .welcome{padding-top:76px}
+}
+
+#fonts{border-top:1px solid var(--line);padding:14px 8px 0;margin-top:14px}
+#fonts h2{margin:0}
+#fonts label{display:block;margin-top:10px;font-size:12px;color:var(--muted)}
+#fonts select{display:block;width:100%;margin-top:4px;background:var(--bg);color:var(--ink);font:13px var(--ui);border:1px solid var(--line);padding:6px 3px;border-radius:6px}
+#helpKeys{margin-left:auto;padding:4px 8px}
+#helpKeys svg{width:19px;height:19px}
+#keys{width:min(440px,94vw);max-height:80dvh;padding:0 16px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px}
+#keys::backdrop{background:#14141b55}
+#keys>div:first-child{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between}
+#keys h2{font-size:17px}
+#dismissKeys{font-size:20px}
+#commands button{width:100%;justify-content:space-between;text-align:left;padding:7px 9px;font-size:13px}
+#commands button:disabled{opacity:.55;cursor:default}
+#commands kbd{font:500 12px var(--ui);background:var(--soft);padding:2px 6px;border-radius:5px;white-space:nowrap}
+#commands h3{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding:12px 9px 0;margin:8px 0 4px}
+
+@media(max-height:825px){
+ #styles{padding-block:10px}
+ #styles h2{margin-bottom:6px}
+ #styleList button,#blocks button{padding-block:3px}
+ #styleList,#blocks{gap:0}
+ #characters{margin-bottom:6px}
+ #blocks,#fonts{padding-top:6px;margin-top:6px}
+ #fonts label{margin-top:4px}
+ #fonts select{padding-block:4px;margin-top:2px}
 }
