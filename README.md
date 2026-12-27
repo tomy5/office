@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="site/images/icon.svg" width="128" height="128" alt="Vleet のアイコン">
+</p>
+
 # Vleet
 
 Vleet は、Markdown を読みながら同じ画面で書き直せる ブラウザで使えるエディターです。手元のファイルやフォルダをそのまま開けます。
