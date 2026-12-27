@@ -66,6 +66,23 @@ async function run() {
     try { await operation() } catch { refused = true }
     check(refused && (await next.get(name)).revision === latest.revision,'古い版からの変更を拒否')
   }
+  const reopen = async () => {
+    click('.brand')
+    await until(row,'保存一覧')
+    row().querySelector('button').click()
+    await until(()=>!frame.contentDocument.body.classList.contains('home'),'保存した文書を再選択')
+  }
+  const revision = await next.save(name,'別のウィンドウ',latest.revision)
+  await reopen()
+  check(find('#reader').textContent.includes('別のウィンドウ'),'未編集なら新しい版を読み込む')
+  click('[data-level="2"]')
+  await next.save(name,'さらに変更',revision)
+  win.confirm = () => false
+  await reopen()
+  check(find('#reader').textContent.includes('別のウィンドウ') && frame.contentDocument.title.includes('*'),'競合時は編集を保持できる')
+  win.confirm = () => true
+  await reopen()
+  check(find('#reader').textContent.includes('さらに変更') && !frame.contentDocument.title.includes('*'),'確認後にブラウザの最新版を反映')
   click('.brand')
   await until(() => row()?.querySelector('button'),'一覧')
   win.confirm = () => false

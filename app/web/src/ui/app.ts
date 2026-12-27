@@ -206,7 +206,7 @@ const recent = createRecents(async item => {
 const documents = browserDocuments()
 const refreshLibrary = browserLibrary(documents,entry => {
   const existing = tabs.find(tab => tab.browserRevision && tab.filename === entry.name)
-  if (existing) activate(existing)
+  if (existing) reopenDocument(existing,entry.contents,entry.revision)
   else openDocument(entry.name,entry.contents,undefined,entry.revision)
 })
 refreshLibrary()
@@ -367,13 +367,31 @@ async function findOpenFile(source:TreeFile) {
     if (tab.handle && 'isSameEntry' in source && await source.isSameEntry(tab.handle)) return tab
   }
 }
+function reopenDocument(tab:FileTab,raw:string,revision?:string) {
+  if (!activate(tab)) return false
+  if (tab.raw===raw) {
+    tab.browserRevision = revision
+    return true
+  }
+  if (tab.dirty && !confirm('「'+tab.filename+'」が外部で更新されました。\nOK で未保存の編集を破棄して最新の内容を読み込みます。\nキャンセルで編集内容を残します。')) return true
+  editor.value = raw.replace(/^\uFEFF/,'')
+  tab.original = editor.doc
+  tab.raw = raw
+  tab.browserRevision = revision
+  return activate(tab)
+}
+
 async function loadFile(file:File|undefined, source?:TreeFile) {
   if (!file) return
   try {
     const existing = source && await findOpenFile(source)
     if (existing) {
+      const original = existing.original
+      const raw = await readMarkdown(file)
+      // A save or a different reopen may have finished during the read.
+      if (existing.original !== original || saving || !tabs.includes(existing)) return false
       existing.source = source
-      return activate(existing)
+      return reopenDocument(existing,raw)
     }
     return openDocument(file.name, await readMarkdown(file),source)
   } catch {
