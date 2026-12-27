@@ -74,6 +74,23 @@ function removeInline(state:EditorState,node:SyntaxNode,from:number,to:number) {
   return edits
 }
 
+// A selection such as **売上**（**税込**） contains separate style nodes.
+// Only strip them together if the intervening text is punctuation or space.
+function markedParts(state:EditorState,type:string,from:number,to:number) {
+  if (from===to || !/[\p{P}\p{S}]/u.test(state.sliceDoc(from,from+1))) return
+  const edits:ChangeSpec[] = []
+  let cursor = from
+  const gap = (end:number) => /^[\s\p{P}\p{S}]*$/u.test(state.sliceDoc(cursor,end))
+  syntaxTree(state).iterate({from,to,enter(ref) {
+    if (ref.name!==type || ref.from<from || ref.to>to || !gap(ref.from)) return
+    const node = ref.node
+    edits.push({from:node.from,to:node.firstChild!.to},{from:node.lastChild!.from,to:node.to})
+    cursor = node.to
+    return false
+  }})
+  if (edits.length && gap(to)) return edits
+}
+
 function inlineEdit(state:EditorState, key:keyof typeof marks, from:number, to:number) {
   const [type,mark] = marks[key]
   const {doc} = state
@@ -81,8 +98,22 @@ function inlineEdit(state:EditorState, key:keyof typeof marks, from:number, to:n
   if (node && node.firstChild && node.lastChild) {
     return {remove:true as const, edits:removeInline(state,node,from,to)}
   }
+  const marked = markedParts(state,type,from,to)
+  if (marked) return {remove:true as const,edits:marked}
   if (key !== 'inline' && enclosing(state,'InlineCode',from,to)) return null
   const value = doc.sliceString(from,to)
+  // A delimiter between a word and punctuation cannot flank emphasis.
+  if (key==='bold' || key==='italic') {
+    const word = /[^\s\p{P}\p{S}]/u
+    const before = state.sliceDoc(Math.max(0,from-1),from)
+    const after = state.sliceDoc(to,Math.min(doc.length,to+1))
+    if ((word.test(before) && /^[\p{P}\p{S}]/u.test(value)) ||
+        (word.test(after) && /[\p{P}\p{S}]$/u.test(value))) {
+      if (!word.test(value)) return null
+      const insert = value.replace(/[^\s\p{P}\p{S}]+/gu,text=>mark+text+mark)
+      return {remove:false as const,edits:[{from,to,insert}],start:from,length:insert.length}
+    }
+  }
   let wrap = mark
   if (key === 'inline' && value.includes('`')) {
     wrap = '`'.repeat(Math.max(...value.match(/`+/g)!.map(run => run.length))+1)
@@ -112,7 +143,7 @@ export function formatContext(state:EditorState, blocks:MarkdownBlock[]) {
   }
   if (fence) active.add('fence')
   for (const [key,[type]] of Object.entries(marks)) {
-    if (enclosing(state,type,from,to)) active.add(key)
+    if (enclosing(state,type,from,to) || markedParts(state,type,from,to)) active.add(key)
   }
   return {first,last,lines,fence,code,table,active,empty}
 }

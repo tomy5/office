@@ -111,3 +111,20 @@ test('3書式の適用・解除順36通り',()=>{
     assert.equal(state.doc.toString(),'bar')
   }
 })
+
+import MarkdownIt from 'markdown-it'
+for (const [doc,selection,expected] of [
+  ['これは「重要」です','「重要」','これは「**重要**」です'],
+  ['売上（税込）です','売上（税込）','**売上**（**税込**）です'],
+  ['金額です。次','金額です。','**金額です**。次'],
+  ['前（注）本文','（注）本文','前（**注**）**本文**'],
+  ['「重要」','「重要」','**「重要」**']
+]) test('約物の前後で強調を往復 '+doc,()=>{
+  const start = doc.indexOf(selection)
+  const changed = apply(create(doc,start,start+selection.length),'bold')
+  assert.equal(changed.doc.toString(),expected)
+  const html = new MarkdownIt().renderInline(expected)
+  assert.ok(html.includes('<strong>') && !html.includes('*'))
+  assert.ok(formatContext(changed,[]).active.has('bold'))
+  assert.equal(apply(changed,'bold').doc.toString(),doc)
+})
