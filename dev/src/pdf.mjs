@@ -30,9 +30,6 @@ function runs(node,style={}) {
       .map(text => ({text,font:/^[\u0000-\u00ff\u2000-\u206f]/.test(text) ? 'Latin' : 'Japanese',...style}))
   }
   switch (node.tagName) {
-    case 'SPAN':
-      if (node.classList.contains('paragraph-tab')) style = {...style,preserveLeadingSpaces:true}
-      break
     case 'BR': return [{text:'\n'}]
     case 'STRONG': style = {...style,bold:true}; break
     case 'EM': style = {...style,color:'#454545',italics:true}; break
@@ -57,14 +54,20 @@ function blocks(root) {
   }
   for (const el of root.childNodes) {
     if (el.nodeType === 3 && !el.data.trim() && el.data.includes('\n')) continue
-    if (!/^(P|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|HR)$/.test(el.tagName)) {
+    if (!/^(NAV|P|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|HR)$/.test(el.tagName)) {
       inline.push(...runs(el))
       continue
     }
     flush()
     const margin = [0,0,0,9]
     switch (el.tagName) {
-      case 'P': result.push({text:runs(el),margin}); break
+      case 'NAV':
+        result.push({toc:{
+          title:{text:'目次',font:'Japanese',fontSize:14,bold:true,color:blue,margin:[0,5,0,6]},
+          textStyle:{fontSize:10,color:'#314966'},numberStyle:{font:'Latin',fontSize:10,color:'#536477'}
+        },margin:[0,0,0,16]})
+        break
+      case 'P': result.push({text:runs(el),preserveLeadingSpaces:true,margin}); break
       case 'UL': case 'OL': {
         const items = Array.from(el.children, li => ({stack:blocks(li),margin:[0,0,0,3]}))
         result.push(el.tagName === 'UL' ? {ul:items,margin} : {ol:items,start:el.start,margin})
@@ -96,7 +99,8 @@ function blocks(root) {
         break
       default: {
         const level = Number(el.tagName[1])
-        result.push({text:runs(el),bold:true,color:blue,fontSize:[0,22,17,14,13,12,11][level],
+        const entry = el.id ? {id:el.id,tocItem:true,tocMargin:[Math.max(0,level-2)*14,0,0,1]} : {}
+        result.push({...entry,text:runs(el),bold:true,color:blue,fontSize:[0,22,17,14,13,12,11][level],
           margin:[0,result.length ? 9 : 0,0,7],headlineLevel:level})
       }
     }
@@ -112,6 +116,8 @@ export function createPDF(html,title) {
     info:{title,author:'Leet'}, pageSize:'A4',pageMargins:[50,48,50,52],
     defaultStyle:{font:'Latin',fontSize:11,lineHeight:1.35,color:'#22344c'},
     content:blocks(root),
+    footer:(page,total) => total > 1 ? {text:page+' / '+total,alignment:'center',font:'Latin',
+      fontSize:9,color:'#536477',margin:[0,14,0,0]} : null,
     pageBreakBefore:(node,following) => !!node.headlineLevel && !following.getFollowingNodesOnPage().length && following.getNodesOnNextPage().length > 0
   }).getBlob()
 }

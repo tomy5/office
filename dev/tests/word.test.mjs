@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import MarkdownIt from 'markdown-it'
 import {unzipSync,strFromU8} from 'fflate'
+import {exportHtml} from '../src/export.mjs'
 import {createWord} from '../src/word.mjs'
 
 test('Wordの引用に段落をまたぐグレーの左罫線を付け、本文と通常の表を分ける',async () => {
@@ -16,4 +17,23 @@ test('Wordの引用に段落をまたぐグレーの左罫線を付け、本文�
   assert.match(quote,/冒頭.*2段落目/)
   assert.match(rest,/通常の本文.*<w:tbl>.*項目.*値/)
   assert.doesNotMatch(rest,/757575/)
+})
+
+
+test('書き出しの目次はタイトルを除外し、同名の章にも別々のリンクを作る',async () => {
+  const md = new MarkdownIt({html:false})
+  const html = exportHtml(md,'# 題名\n\n## **章**\n\n### 小項目\n\n## 章\n\n~~~\n## コード\n~~~')
+  assert.ok(html.startsWith('<h1>題名</h1>\n<nav>'))
+  assert.equal(html.match(/<a href=/g).length,3)
+  const blob = await createWord(html,'文書')
+  const xml = strFromU8(unzipSync(new Uint8Array(await blob.arrayBuffer()))['word/document.xml'])
+  assert.match(xml,/題名.*目次.*章/)
+  for (const index of [1,2,3]) {
+    assert.ok(xml.includes('w:anchor="LeetSection'+index+'"'))
+    assert.ok(xml.includes('w:name="LeetSection'+index+'"'))
+  }
+})
+test('章のない文書には空の目次を付けない',() => {
+  const md = new MarkdownIt()
+  for (const text of ['','# タイトル\n\n本文','本文だけ']) assert.equal(exportHtml(md,text),md.render(text))
 })

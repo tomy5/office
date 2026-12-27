@@ -18,7 +18,7 @@ export function styleLines(state, blocks) {
       if (!block.stylable) continue
     } else if (line.text) continue
     if (!line.text.trim() && (first !== last || line.text)) continue
-    const match = /^(\t* {0,3})(?:(#{1,6})(?:[ \t]+|$))?/.exec(line.text)
+    const match = /^( {0,3})(?:(#{1,6})(?:[ \t]+|$))?/.exec(line.text)
     lines.push({
       lineStart:line.from,
       from:line.from + match[1].length,

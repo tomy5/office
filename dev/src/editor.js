@@ -1,4 +1,4 @@
-import {paragraphTabs} from './paragraph-tabs.mjs'
+import {exportHtml} from './export.mjs'
 import {lineBreak,indentLines} from './typing.mjs'
 import {repeatHandlers} from './repeat.mjs'
 import {formatContext, formatTransaction} from './format.mjs'
@@ -15,7 +15,7 @@ function highlight(text, language) {
   if (!language || !hljs.getLanguage(language)) return ''
   return hljs.highlight(text, {language, ignoreIllegals:true}).value
 }
-const md = markdownit({html:false, breaks:true, highlight}).use(paragraphTabs)
+const md = markdownit({html:false, breaks:true, highlight})
 md.renderer.rules.image = (tokens, index) =>
   md.utils.escapeHtml('[画像：' + (tokens[index].content || '説明なし') + ']')
 
@@ -115,7 +115,7 @@ function parse(doc) {
     if (!token.map) continue
     const from = doc.line(token.map[0]+1).from
     if (token.type === 'heading_open') {
-      const name = tokens[i+1].children.map(t => t.type === 'paragraph_tab' ? '' : t.content).join('') || '無題'
+      const name = tokens[i+1].children.map(t => t.content).join('') || '無題'
       outline.push({name, level:Number(token.tag[1]), from})
     }
     if (token.level || token.nesting < 0) continue
@@ -127,7 +127,7 @@ function parse(doc) {
     const to = doc.line(token.map[1]).to
     // Keep ordinary text in CodeMirror so moving the caret cannot reflow it.
     if (token.type === 'paragraph_open' &&
-        tokens[i+1].children.every(t => t.type === 'text' || t.type === 'paragraph_tab' || t.type === 'softbreak') &&
+        tokens[i+1].children.every(t => t.type === 'text' || t.type === 'softbreak') &&
         tokens[i+1].children.map(t => t.type === 'softbreak' ? '\n' : t.content).join('') === doc.sliceString(from,to)) {
       blocks.push({from,to,type:token.type,stylable:true})
       continue
@@ -202,13 +202,12 @@ const live = StateField.define({
 function typingCommand(edit,shift) {
   return view => {
     if (view.composing || view.state.readOnly) return false
-    view.dispatch(edit(view.state,shift))
+    view.dispatch(edit(view.state,view.state.field(live).blocks,shift))
     return true
   }
 }
-const enter = (state,shift) => lineBreak(state,state.field(live).blocks,shift)
 const typingKeys = [
-  {key:'Enter',run:typingCommand(enter,false),shift:typingCommand(enter,true)},
+  {key:'Enter',run:typingCommand(lineBreak,false),shift:typingCommand(lineBreak,true)},
   {key:'Tab',run:typingCommand(indentLines,false),shift:typingCommand(indentLines,true)}
 ]
 
@@ -224,7 +223,7 @@ window.createEditor = (parent, initial, onChange, onStyle) => {
   const extensions = [
     EditorView.domEventObservers(repeatHandlers()),
     EditorState.tabSize.of(4),
-    history(), keymap.of([...typingKeys,...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage,extensions:{remove:['IndentedCode']}}), syntaxHighlighting(colors),
+    history(), keymap.of([...typingKeys,...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage}), syntaxHighlighting(colors),
     EditorView.lineWrapping, placeholder('Markdown を入力してください'),
     EditorView.contentAttributes.of({'aria-label':'Markdown エディター',spellcheck:'false'}),
     live, EditorView.editorAttributes.from(live, value => ({class:value.preview ? 'live-preview' : ''})),
@@ -238,6 +237,7 @@ window.createEditor = (parent, initial, onChange, onStyle) => {
   const view = new EditorView({parent,state:state(initial)})
   return {
     get value() { return view.state.doc.toString() },
+    get exportHtml() { return exportHtml(md,view.state.doc.toString()) },
     get html() { return md.render(view.state.doc.toString()) },
     get headings() { return view.state.field(live).outline },
     get preview() { return view.state.field(live).preview },

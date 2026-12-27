@@ -354,7 +354,7 @@ for (const [format,extension] of [['Word','docx'],['PDF','pdf']]) {
     const name = exportName()
     button.disabled = true
     try {
-      const html = editor.html
+      const html = editor.exportHtml
       const converter = await loadConverter(format)
       const file = await converter['create'+format](html,name)
       download(name+'.'+extension,file)

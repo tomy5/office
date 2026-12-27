@@ -4,6 +4,10 @@ import {htmlToContent} from 'docx/html'
 const stylesheet = `
   h1,h2,h3,h4,h5,h6 {color:#25466e;font-weight:bold}
   h1 {font-size:22pt}
+  nav p {font-size:10.5pt;margin:0 0 4pt}
+  nav .toc-title {font-size:14pt;font-weight:bold;color:#25466e;margin:8pt 0}
+  nav a {text-decoration:none;color:#314966}
+  nav {margin-bottom:14pt}
   h2 {font-size:17pt}
   h3 {font-size:14pt}
   code,pre {font-family:Consolas;font-size:10pt;background-color:#f0f3f8}
