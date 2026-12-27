@@ -57,6 +57,15 @@ Leet は、Markdown を読みながら同じ画面で書き直せる Chrome 向�
 | 保存 | ⌘ S | Ctrl S |
 | 名前を付けて保存 | ⌘ Shift S | Ctrl Shift S |
 
+## Word・PDF で保存
+
+「保存」の横の矢印から形式を選びます。プレビューのオン・オフにかかわらず、編集中の文書全体を整形して書き出します。元の Markdown は上書きされません。未保存の編集を Markdown にも残すには、別途「保存」を押してください。
+
+- **Word で保存** を選ぶと、Word で編集できる `.docx` ファイルをダウンロードします。フォントや改ページ位置は Word の環境によって変わります。
+- **PDF で保存** を選ぶと、Chrome の印刷画面が開きます。送信先に「PDF に保存」を指定して保存します。日付や URL が不要な場合は「詳細設定」で「ヘッダーとフッター」をオフにします。
+
+どちらも端末内で処理し、画像はプレビューと同じく説明文として出力します。
+
 ## データの扱い
 
 文書はブラウザ内で処理します。履歴はこのブラウザの IndexedDB にファイルやフォルダへの参照と日時だけを記録し、本文を保存しません。閲覧中のページや履歴へのアクセス権限は要求しません。
@@ -88,6 +97,8 @@ npm run build
 
 `dev/src/` を変更したら、`dev/` で `npm run build` を実行します。CodeMirror と highlight.js を含む `extension/vendor/editor.min.js` を再生成し、Fontsource の WOFF2 ファイルと各ライセンスも同じフォルダにコピーします。依存ライブラリ更新時は `extension/vendor/EDITOR-LICENSES.txt` も同期します。
 
+Word 書き出しには `docx` を使用します。`dev/src/word.mjs` はビルド時に `extension/vendor/word.min.js` になり、初回の Word 書き出し時に読み込まれます。依存更新時は `extension/vendor/WORD-LICENSES.txt` も同期します。
+
 Markdown の解析には markdown-it のブラウザ版を同梱しています。更新時は依存バージョンとロックファイルを更新し、`dev/` で以下を実行します。
 
 ```sh
@@ -96,6 +107,8 @@ cp node_modules/markdown-it/LICENSE ../extension/vendor/
 ```
 
 `dev/tests/tree.test.html` を開くと、サンプルの階層でツリーの展開と文書の切り替えを確認できます。
+
+リポジトリ直下をローカル HTTP サーバーで開き、`dev/tests/export.test.html` で書き出し処理を確認できます。印刷画面とダウンロードはテスト内で代替します。
 
 zip と unzip コマンドのある環境で `dev/` から `npm run package` を実行すると、リポジトリ直下の `dist/Leet.zip` に配布用 ZIP を生成し、`dist/Leet/` に展開します。
 

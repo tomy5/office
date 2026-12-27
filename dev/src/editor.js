@@ -220,6 +220,7 @@ window.createEditor = (parent, initial, onChange, onStyle) => {
   const view = new EditorView({parent,state:state(initial)})
   return {
     get value() { return view.state.doc.toString() },
+    get html() { return md.render(view.state.doc.toString()) },
     get headings() { return view.state.field(live).outline },
     get preview() { return view.state.field(live).preview },
     set preview(enabled) { view.dispatch({effects:toggle.of(enabled)}) },

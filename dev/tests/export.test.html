@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Leet 書き出し確認</title>
+<pre id="results"></pre>
+<iframe width="900" height="480" src="../../extension/index.html"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const results = document.querySelector('#results')
+function check(ok,label) {
+  results.textContent += (ok ? 'PASS ' : 'FAIL ')+label+'\n'
+}
+async function run() {
+  const win = frame.contentWindow
+  const doc = win.document
+  const find = selector => doc.querySelector(selector)
+  const tick = () => new Promise(resolve => win.requestAnimationFrame(resolve))
+  const data = new DataTransfer()
+  const text = '# 報告書\n\n**太字**の本文\n\n'+'段落\n\n'.repeat(180)+'末尾'
+  data.items.add(new File([text],'開発メモ.md'))
+  find('#picker').files = data.files
+  find('#picker').dispatchEvent(new Event('change'))
+  for (let i=0;i<100 && doc.body.classList.contains('home');i++) await tick()
+  find('#preview').click()
+  find('[data-level="2"]').click()
+  const title = doc.title
+  check(title.includes('*'),'未保存の編集')
+  win.print = () => {
+    win.dispatchEvent(new Event('beforeprint'))
+    const article = find('#printDocument')
+    check(article.querySelector('h2')?.textContent === '報告書' &&
+      article.querySelector('strong')?.textContent === '太字' &&
+      article.lastElementChild?.textContent === '末尾','プレビューOFFでも編集後の全文を印刷')
+    const sheet = [...doc.styleSheets].find(s => s.href?.endsWith('/style.css'))
+    const print = [...sheet.cssRules].find(rule => rule.media?.mediaText === 'print')
+    print.media.mediaText = 'all'
+    check(article.offsetHeight > 480 && !find('header').offsetHeight && !find('#reader').offsetHeight,'印刷用紙には本文のみ表示')
+    print.media.mediaText = 'print'
+    win.dispatchEvent(new Event('afterprint'))
+    check(!article.childNodes.length && doc.title === title,'印刷後の復帰')
+  }
+  find('#more').click()
+  find('#pdf').click()
+  let download
+  win.HTMLAnchorElement.prototype.click = function() { download = this }
+  find('#more').click()
+  await find('#word').onclick()
+  const blob = await (await fetch(download.href)).blob()
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  check(download.download === '開発メモ.docx' && bytes[0] === 80 && bytes[1] === 75,'Word ファイル生成')
+  check(doc.title === title && find('#message').textContent === '未保存','元の名前・未保存状態を維持')
+}
+frame.onload = () => run().catch(error => results.textContent += error.stack)
+</script>

@@ -45,7 +45,11 @@
 <div class="saveGroup">
 <button id="save" title="保存 (⌘/Ctrl S)"><svg><use href="#saveIcon"/></svg><span>保存</span></button>
 <button id="more" title="保存方法" popovertarget="options"><svg><use href="#down"/></svg></button>
-<div id="options" popover><button id="saveAs">名前を付けて保存</button></div>
+<div id="options" popover>
+<button id="saveAs">名前を付けて保存</button>
+<button id="word">Word で保存 <small>.docx</small></button>
+<button id="pdf" title="印刷画面の送信先で「PDF に保存」を選択">PDF で保存 <small>印刷画面へ</small></button>
+</div>
 </div>
 <input id="picker" type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
 </header>
@@ -94,5 +98,6 @@
 <button data-format="fence"><svg><use href="#code"/></svg>コードブロック</button>
 </div>
 </aside>
+<article id="printDocument"></article>
 <footer><span id="stats"></span><span role="status" id="message"></span><span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
 </body></html>

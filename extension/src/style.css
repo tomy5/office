@@ -265,3 +265,24 @@ body.home{display:block}
 #blocks :is(svg,span){width:27px;text-align:center;color:var(--accent);font-weight:700}
 #blocks button[aria-pressed=true],#characters button[aria-pressed=true],#characters button:hover{background:var(--tint);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 #styles button:disabled{opacity:.45;cursor:not-allowed}
+
+#options button{width:100%;justify-content:space-between;gap:22px}
+#options small{color:var(--muted);font-size:11px}
+#word{border-top:1px solid var(--line);border-radius:0;margin-top:4px}
+#printDocument{display:none}
+@media print{
+ @page{size:A4;margin:18mm}
+ body:not(.home){display:block;height:auto;color:#20304a;background:white;color-scheme:light}
+ body:not(.home)>:not(#printDocument){display:none!important}
+ body:not(.home)>#printDocument{
+  display:block;font:11pt/1.75 var(--body);overflow-wrap:anywhere;
+  --bg:white;--line:#ccd5df;--accent:#234771;--blue:#2b527f;--green:#286056;
+  --orange:#834717;--rose:#803854;--mint:#edf6f2;--sky:#edf3fc;--pink:#f6eff3
+ }
+ #printDocument :is(h1,h2,h3,h4,h5,h6){break-after:avoid}
+ #printDocument :is(p,li){orphans:2;widows:2}
+ #printDocument pre{white-space:pre-wrap;overflow:visible;overflow-wrap:anywhere}
+ #printDocument table{display:table;table-layout:fixed;width:100%;overflow:visible;border-collapse:collapse}
+ #printDocument tr{break-inside:avoid}
+ #printDocument :is(th,td){padding:5px 8px}
+}

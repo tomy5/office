@@ -215,6 +215,14 @@ picker.onchange = () => {
 }
 $('#new').onclick = () => replaceDocument('Untitled.md', '', null)
 
+function download(name,blob) {
+  const link = document.createElement('a')
+  link.download = name
+  link.href = URL.createObjectURL(blob)
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+}
+
 async function save(asCopy) {
   if (saving) return
   const text = editor.value
@@ -225,11 +233,7 @@ async function save(asCopy) {
   try {
     let target = asCopy ? null : handle
     if (!target && !window.showSaveFilePicker) {
-      const link = document.createElement('a')
-      link.download = suggestedName
-      link.href = URL.createObjectURL(new Blob([contents], {type:'text/markdown;charset=utf-8'}))
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+      download(suggestedName,new Blob([contents], {type:'text/markdown;charset=utf-8'}))
       message.textContent = 'ダウンロードを確認してください'
       return
     }
@@ -258,6 +262,53 @@ $('#saveAs').onclick = () => {
   $('#options').hidePopover()
   save(true)
 }
+
+function exportName() {
+  return filename.replace(/\.(md|mdown|markdown|txt)$/i,'') || 'Untitled'
+}
+
+// Load the Word converter only on the first export, including when opened via file://.
+function loadWord() {
+  if (window.LeetWord) return Promise.resolve(window.LeetWord)
+  return new Promise((resolve,reject) => {
+    const script = document.createElement('script')
+    script.src = 'vendor/word.min.js'
+    script.onload = () => resolve(window.LeetWord)
+    script.onerror = reject
+    document.head.append(script)
+  })
+}
+
+$('#word').onclick = async () => {
+  $('#options').hidePopover()
+  const name = exportName()
+  $('#word').disabled = true
+  try {
+    const html = editor.html
+    const word = await loadWord()
+    download(name+'.docx',await word.createWord(html,name))
+  } catch {
+    alert('Word ファイルを作成できませんでした。編集内容は残っています。')
+  } finally {
+    $('#word').disabled = false
+  }
+}
+
+$('#pdf').onclick = () => {
+  $('#options').hidePopover()
+  window.print()
+}
+
+// CodeMirror renders only the viewport. Print the entire Markdown snapshot.
+window.addEventListener('beforeprint',() => {
+  if (document.body.classList.contains('home')) return
+  $('#printDocument').innerHTML = editor.html
+  document.title = exportName()
+})
+window.addEventListener('afterprint',() => {
+  $('#printDocument').replaceChildren()
+  if (!document.body.classList.contains('home')) stats()
+})
 
 window.ondragover = event => {
   if (!event.dataTransfer.types.includes('Files')) return
