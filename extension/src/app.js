@@ -65,6 +65,7 @@ let original = editor.value
 let raw = original
 let filename = 'Untitled.md'
 let handle = null
+let browserRevision
 let saving = false
 let active
 
@@ -138,6 +139,15 @@ const recent = createRecents(async item => {
   if (item.kind === 'directory') showFolder(item)
   else await loadFile(await item.getFile(), item)
 })
+const documents = browserDocuments()
+const refreshLibrary = browserLibrary(documents,entry => {
+  replaceDocument(entry.name,entry.contents,null,entry.revision)
+})
+refreshLibrary()
+window.addEventListener('focus',() => {
+  if (document.body.classList.contains('home')) refreshLibrary()
+})
+
 function enterWorkspace() {
   document.body.classList.remove('home')
   document.title = filename + ' — Leet'
@@ -160,6 +170,9 @@ folderInput.onchange = () => {
   folderInput.value = ''
 }
 function stats() {
+  $('#browserBadge').hidden = !browserRevision
+  $('#saveBrowser').textContent = browserRevision ? 'ブラウザに別名で保存' : 'ブラウザに保存'
+  $('#save').title = (browserRevision ? 'ブラウザに保存' : '保存')+' (⌘/Ctrl S)'
   const text = editor.value
   $('#stats').textContent = Array.from(text).length + ' 文字　 · 　 ' + text.split('\n').length + ' 行'
   $('#filename span').textContent = filename + (original !== text ? ' *' : '')
@@ -171,11 +184,12 @@ $('#theme').onclick = () => {
   $('#theme').title = dark ? 'ライトモード' : 'ダークモード'
 }
 
-function replaceDocument(name, contents, nextHandle) {
+function replaceDocument(name, contents, nextHandle, revision) {
   if (saving || (editor.value !== original && !confirm('未保存の編集内容を破棄しますか？'))) return
   enterWorkspace()
   editor.value = contents.replace(/^\uFEFF/, '')
   filename = name
+  browserRevision = revision
   handle = nextHandle
   if (handle) recent(handle)
   raw = contents
@@ -223,8 +237,60 @@ function download(name,blob) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60000)
 }
 
-async function save(asCopy) {
+const browserDialog = $('#browserDialog')
+const browserName = $('#browserName')
+$('#saveBrowser').onclick = () => {
+  $('#options').hidePopover()
   if (saving) return
+  const title = editor.headings.find(item => item.level === 1)?.name
+  browserName.value = browserRevision ? exportName()+' のコピー' :
+    filename === 'Untitled.md' && title ? title : exportName()
+  $('#browserWarning').textContent = ''
+  browserDialog.showModal()
+  browserName.select()
+}
+$('#cancelBrowser').onclick = () => browserDialog.close()
+browserDialog.oncancel = event => { if (saving) event.preventDefault() }
+$('#browserForm').onsubmit = event => {
+  event.preventDefault()
+  const name = browserName.value.trim()
+  if (!name || /[/\\]/.test(name)) {
+    $('#browserWarning').textContent = '文書名を入力してください。スラッシュとバックスラッシュは使えません。'
+    return
+  }
+  saveBrowser(/\.(md|markdown|mdown|txt)$/i.test(name) ? name : name+'.md')
+}
+
+async function saveBrowser(name,revision) {
+  if (saving) return
+  const text = editor.value
+  const contents = serializeMarkdown(text,raw)
+  saving = true
+  message.textContent = '保存中…'
+  browserName.disabled = $('#confirmBrowser').disabled = $('#cancelBrowser').disabled = true
+  try {
+    browserRevision = await documents.save(name,contents,revision)
+    filename = name
+    handle = null
+    original = text
+    raw = contents
+    tree.clear()
+    if (browserDialog.open) browserDialog.close()
+    stats()
+    message.textContent = editor.value === original ? 'ブラウザに保存しました' : '未保存'
+  } catch (error) {
+    message.textContent = editor.value === original ? '' : '未保存'
+    if (browserDialog.open) $('#browserWarning').textContent = browserError(error)
+    else alert(browserError(error)+' 編集内容は残っています。別名で保存してください。')
+  } finally {
+    saving = false
+    browserName.disabled = $('#confirmBrowser').disabled = $('#cancelBrowser').disabled = false
+  }
+}
+
+async function save(asCopy) {
+  if (saving || browserDialog.open) return
+  if (!asCopy && browserRevision) return saveBrowser(filename,browserRevision)
   const text = editor.value
   const contents = serializeMarkdown(text, raw)
   const suggestedName = filename
@@ -240,6 +306,7 @@ async function save(asCopy) {
     target ??= await window.showSaveFilePicker({suggestedName, types})
     const same = handle && (target === handle || await target.isSameEntry(handle))
     await writeMarkdown(target, contents, same ? raw : undefined)
+    browserRevision = undefined
     handle = target
     filename = target.name
     raw = contents
@@ -330,6 +397,10 @@ window.addEventListener('drop', async event => {
   loadFile(file, dropped?.kind === 'file' ? dropped : null)
 }, true)
 window.addEventListener('keydown', event => {
+  if (browserDialog.open) {
+    if ((event.ctrlKey || event.metaKey) && ['s','o'].includes(event.key.toLowerCase())) event.preventDefault()
+    return
+  }
   if (event.key === 'Escape' && narrow.matches) showStyles(false)
   if (event.key === 'Escape' && compact.matches) sidebar(false)
   if (!event.metaKey && !event.ctrlKey) return
@@ -358,5 +429,6 @@ $('.brand').onclick = () => {
   document.body.classList.add('home')
   document.title = 'Leet'
   recent()
+  refreshLibrary()
   $('#startNew').focus()
 }

@@ -2,7 +2,7 @@
   "name": "leet",
   "private": true,
   "scripts": {
-    "package": "npm run build && mkdir -p ../dist && cd ../extension && zip -q -FS ../dist/Leet.zip manifest.json index.html src/background.js src/files.js src/tree.js src/recent.js src/app.js src/style.css assets/landscape.svg assets/icons/*.png vendor/* && unzip -oq ../dist/Leet.zip -d ../dist/Leet",
+    "package": "npm run build && mkdir -p ../dist && cd ../extension && zip -q -FS ../dist/Leet.zip manifest.json index.html src/background.js src/files.js src/tree.js src/recent.js src/documents.js src/app.js src/style.css assets/landscape.svg assets/icons/*.png vendor/* && unzip -oq ../dist/Leet.zip -d ../dist/Leet",
     "test": "node --test",
     "build": "node scripts/copy-fonts.js && esbuild src/editor.js --bundle --minify --outfile=../extension/vendor/editor.min.js && esbuild src/word.mjs --bundle --minify --global-name=LeetWord --outfile=../extension/vendor/word.min.js && node scripts/build-pdf.js"
   },

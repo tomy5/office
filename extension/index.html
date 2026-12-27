@@ -11,6 +11,7 @@
 <script defer src="vendor/editor.min.js"></script>
 <script defer src="src/tree.js"></script>
 <script defer src="src/recent.js"></script>
+<script defer src="src/documents.js"></script>
 <script defer src="src/app.js"></script>
 <body class="home">
 <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -34,7 +35,7 @@
 <header>
 <button id="toggle" title="サイドバーの表示切替" aria-controls="sidebar"><svg><use href="#panel"/></svg></button>
 <button class="brand" title="起動画面に戻る"><img src="assets/icons/128.png" alt="">Leet</button>
-<span id="filename"><svg><use href="#file"/></svg><span>Untitled.md</span></span>
+<span id="filename"><svg><use href="#file"/></svg><span>Untitled.md</span><small id="browserBadge" hidden>ブラウザ内</small></span>
 <div class="modes">
 <button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>
 </div>
@@ -47,12 +48,23 @@
 <button id="more" title="保存方法" popovertarget="options"><svg><use href="#down"/></svg></button>
 <div id="options" popover>
 <button id="saveAs">名前を付けて保存</button>
+<button id="saveBrowser">ブラウザに保存</button>
 <button id="word">Word で保存 <small>.docx</small></button>
 <button id="pdf">PDF で保存 <small>.pdf</small></button>
 </div>
 </div>
 <input id="picker" type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
 </header>
+<dialog id="browserDialog" aria-labelledby="browserHeading">
+<form id="browserForm">
+<h2 id="browserHeading">ブラウザに保存</h2>
+<label for="browserName">文書名</label>
+<input id="browserName" required maxlength="180" autocomplete="off" autofocus>
+<p>このブラウザの起動画面から開けます。サイトデータの消去や拡張機能の削除で文書が消えることがあります。</p>
+<p id="browserWarning" role="alert"></p>
+<div><button type="button" id="cancelBrowser">キャンセル</button><button id="confirmBrowser">保存</button></div>
+</form>
+</dialog>
 <aside id="sidebar">
 <button id="folderOpen"><svg><use href="#folder"/></svg>フォルダを開く</button>
 <input id="directory" type="file" hidden webkitdirectory multiple>
@@ -75,6 +87,10 @@
 <button id="startFile"><svg><use href="#file"/></svg>ファイルを開く</button>
 <button id="startFolder"><svg><use href="#folder"/></svg>フォルダを開く</button>
 </div>
+<section id="library" hidden>
+<div class="recentTitle"><h2><svg><use href="#saveIcon"/></svg>ブラウザに保存した文書</h2></div>
+<div id="savedDocuments"></div>
+</section>
 <div class="recentTitle"><h2><svg><use href="#clock"/></svg>最近開いた項目</h2><button id="clearRecent" hidden>履歴を消去</button></div>
 <div id="recent"></div>
 <p id="empty">開いたファイルやフォルダがここに表示されます。</p>

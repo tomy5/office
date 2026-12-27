@@ -286,3 +286,18 @@ body.home{display:block}
  #printDocument tr{break-inside:avoid}
  #printDocument :is(th,td){padding:5px 8px}
 }
+
+#browserBadge{white-space:nowrap;color:var(--green);background:var(--mint);border-radius:6px;padding:3px 6px}
+#library{margin-bottom:26px}
+#savedDocuments{display:grid;gap:6px;margin-top:10px;max-height:245px;overflow:auto}
+.savedRow{display:flex;align-items:center;gap:6px}
+.savedRow .remove{color:var(--muted);white-space:nowrap;font-size:12px}
+.savedRow .remove:hover{background:var(--pink);color:var(--rose)}
+#browserDialog{width:min(410px,92vw);border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--bg);color:var(--ink)}
+#browserDialog::backdrop{background:#18253f55}
+#browserForm h2{margin:0 0 18px;font-size:19px}
+#browserForm input{display:block;width:100%;margin:6px 0;padding:10px 12px;font:inherit;background:var(--paper);color:inherit;border:1px solid var(--line);border-radius:8px;outline-color:var(--accent)}
+#browserForm p{font-size:13px;color:var(--muted)}
+#browserForm #browserWarning{color:var(--rose)}
+#browserForm div{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+#confirmBrowser{background:var(--action);color:var(--on-action);padding-inline:20px}
