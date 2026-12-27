@@ -2,6 +2,8 @@
 
 Vleet は、Markdown を読みながら同じ画面で書き直せる Chrome 向けのエディターです。手元のファイルやフォルダをそのまま開けます。
 
+[Web版を開く](https://tomy5.github.io/vleet-web/) — インストール不要で使えます。ブラウザに保存した文書は拡張機能版と共有されません。両方で編集する場合は、Markdown ファイルに保存して開いてください。
+
 ## 編集画面
 
 ![グラファイトのヘッダーとモノクロの編集画面。左にサンプルと目次、中央にMarkdown入門、右にスタイルが並ぶ](docs/screenshots/editor.jpg)
@@ -25,7 +27,7 @@ Vleet は、Markdown を読みながら同じ画面で書き直せる Chrome 向
 
 ## Chrome への追加
 
-拡張機能をインストールせずに試す場合は、`extension/index.html` をブラウザで開きます。
+ローカルで試す場合は、`extension/index.html` をブラウザで開きます。
 
 1. 配布用の Vleet.zip を展開し、フォルダを保管します。ソースから使う場合は、`extension/` を選びます。
 2. Chrome で `chrome://extensions/` を開き、デベロッパーモードをオンにします。
@@ -161,3 +163,17 @@ cp node_modules/markdown-it/LICENSE ../extension/vendor/
 zip と unzip コマンドのある環境で `dev/` から `npm run package` を実行すると、リポジトリ直下の `dist/Vleet.zip` に配布用 ZIP を生成し、`dist/Vleet/` に展開します。
 
 実機確認では拡張アイコンから新規タブを開き、使い捨ての文書を作成します。入力中のプレビューと目次を確認し、保存後に開き直して照合します。さらに別名保存で元ファイルが残ること、別のアプリによる変更後は上書きを拒否することを確認します。
+
+## Web版の更新
+
+GitHub Pages は [tomy5/vleet-web](https://github.com/tomy5/vleet-web) の `develop` 直下を配信します。この開発リポジトリへの push では更新されません。
+
+ビルドとテストを済ませ、配信するコミットから次のコマンドで Web 版を取り出します。
+
+```sh
+out=$(mktemp -d)
+echo "$out"
+git archive HEAD:extension index.html assets vendor src/app.js src/documents.js src/files.js src/recent.js src/themes.js src/tree.js src/style.css | tar -x -C "$out"
+```
+
+配信リポジトリで `.nojekyll` を残し、上記のファイルとディレクトリを出力先の内容で置き換えます。差分を確認して `develop` にコミットし、push すると公開されます。
