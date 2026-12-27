@@ -68,7 +68,7 @@ article :is(h5,h6),:is(nav,#styleList) :is([data-level="5"],[data-level="6"]){--
 nav [aria-current=true],#tree button[aria-current]{background:var(--bg);color:var(--hue,var(--accent));font-weight:600;box-shadow:inset 3px 0 var(--hue,var(--accent))}
 main{grid-column:2;min-width:0}
 main{background:var(--paper)}
-article{font:16px/1.9 var(--body);overflow-wrap:anywhere}
+article{overflow-wrap:anywhere}
 article :is(h1,h2,h3,h4,h5,h6){font-family:var(--ui);font-weight:700;color:var(--hue);line-height:1.45;margin:1.5em 0 .65em;scroll-margin-top:30px}
 article h1{font-size:34px;letter-spacing:-.03em}
 article h2{font-size:24px;padding-bottom:10px;border-bottom:1px solid var(--line)}
@@ -104,7 +104,7 @@ footer svg{width:14px;height:14px}
  .brand img{width:25px}
  header{gap:4px;padding:0 10px}
  header button,.open,.modes button{padding:7px}
- article{font-size:15px}
+ #reader{--body-size:15px}
  article h1{font-size:26px}
  article h2{font-size:21px}
  footer{padding:0 12px}
@@ -145,6 +145,8 @@ header .open:hover{background:var(--tint)}
 
 #reader,.cm-editor{height:100%;min-height:0}
 #reader .cm-editor{outline:none;font:15px/1.8 var(--code);font-variant-ligatures:none}
+#reader .cm-editor.live-preview{font:var(--body-size,16px)/1.9 var(--body)}
+#reader .cm-line.editing-code{font:15px/1.8 var(--code)}
 #reader .cm-scroller{font:inherit}
 #reader .cm-content{max-width:900px;width:100%;min-width:0;margin:0 auto;padding:34px clamp(18px,4vw,48px) 100px;caret-color:var(--accent)}
 #reader .cm-line{padding:0}

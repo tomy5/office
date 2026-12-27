@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Leet 本文の表示確認</title>
+<link rel="stylesheet" href="../../extension/src/style.css">
+<script src="../../extension/vendor/markdown-it.umd.min.js"></script>
+<script src="../../extension/vendor/editor.min.js"></script>
+<style>body{display:block} #reader{height:70vh;max-width:640px}</style>
+<div id="reader"></div>
+<output></output>
+<script>
+const reader = document.querySelector('#reader')
+const output = document.querySelector('output')
+const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+const editor = createEditor(reader,'',()=>{},()=>{})
+async function check(text) {
+  editor.value = text
+  editor.focus()
+  editor.jump(text.length)
+  await frame()
+  await document.fonts.ready
+  const line = reader.querySelector('.cm-line')
+  const style = getComputedStyle(line)
+  const font = style.font
+  const height = line.getBoundingClientRect().height
+  const content = reader.querySelector('.cm-content')
+  content.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,bubbles:true,cancelable:true}))
+  await frame()
+  const previous = reader.querySelector('article p, .cm-line')
+  const next = reader.querySelector('.cm-line:last-child')
+  const after = previous.getBoundingClientRect().height
+  const pass = editor.value === text+'\n' && height === after && font === getComputedStyle(previous).font &&
+    getComputedStyle(next).font === font && next.getBoundingClientRect().top === previous.getBoundingClientRect().bottom
+  output.append((pass ? 'PASS ' : 'FAIL ')+text.slice(0,6)+' '+style.fontSize+' '+height+' → '+after+'px',document.createElement('br'))
+}
+async function run() {
+  for (const text of ['日本語の本文 ABC 123','長い本文 mixed words 1234。'.repeat(8),'本文に**太字**を含む例']) await check(text)
+}
+run().catch(error => output.append(String(error)))
+</script>

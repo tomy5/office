@@ -122,6 +122,13 @@ function parse(doc) {
       end++
     }
     const to = doc.line(token.map[1]).to
+    // Keep ordinary text in CodeMirror so moving the caret cannot reflow it.
+    if (token.type === 'paragraph_open' &&
+        tokens[i+1].children.every(t => t.type === 'text' || t.type === 'softbreak') &&
+        tokens[i+1].children.map(t => t.type === 'softbreak' ? '\n' : t.content).join('') === doc.sliceString(from,to)) {
+      blocks.push({from,to,type:token.type,stylable:true})
+      continue
+    }
     const html = md.renderer.render(tokens.slice(i,end),md.options,env)
     const heading = token.type === 'heading_open' && token.markup.startsWith('#')
     const stylable = heading || token.type === 'paragraph_open'
@@ -157,12 +164,19 @@ function present(doc, parsed, preview, focused, selection) {
   const ranges = []
   for (const block of parsed.blocks) {
     const {from,to,html} = block
+    if (html == null) continue
     if (preview && !(focused && selection.from <= to && selection.to >= from)) {
       ranges.push(Decoration.replace({block:true,widget:new Block(html,from,to)}).range(from,to))
     } else if (preview && block.heading) {
       ranges.push(Decoration.line({class:'editing-' + block.heading}).range(from))
-    } else if (block.fence) {
-      ranges.push(...codeMarks(block,doc))
+    } else if (block.fence || block.type === 'code_block') {
+      if (preview) {
+        const last = doc.lineAt(to).number
+        for (let n = doc.lineAt(from).number; n <= last; n++) {
+          ranges.push(Decoration.line({class:'editing-code'}).range(doc.line(n).from))
+        }
+      }
+      if (block.fence) ranges.push(...codeMarks(block,doc))
     }
   }
   return {...parsed,preview,focused,decorations:Decoration.set(ranges,true)}
@@ -195,7 +209,8 @@ window.createEditor = (parent, initial, onChange, onStyle) => {
     history(), keymap.of([...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage}), syntaxHighlighting(colors),
     EditorView.lineWrapping, placeholder('Markdown を入力してください'),
     EditorView.contentAttributes.of({'aria-label':'Markdown エディター',spellcheck:'false'}),
-    live, EditorView.focusChangeEffect.of((state,focused) => focus.of(focused)),
+    live, EditorView.editorAttributes.from(live, value => ({class:value.preview ? 'live-preview' : ''})),
+    EditorView.focusChangeEffect.of((state,focused) => focus.of(focused)),
     EditorView.updateListener.of(update => {
       if (update.docChanged) onChange()
       if (update.docChanged || update.selectionSet) reportStyle(update.state)
