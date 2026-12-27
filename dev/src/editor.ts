@@ -8,7 +8,7 @@ import {formatContext, formatTransaction} from './format.ts'
 import {canSetTitle, styleLines, styleTransaction} from './heading-style.ts'
 import {EditorState, StateField, StateEffect} from '@codemirror/state'
 import {EditorView, Decoration, WidgetType, keymap, placeholder} from '@codemirror/view'
-import {defaultKeymap, history, historyKeymap} from '@codemirror/commands'
+import {defaultKeymap, history, historyKeymap, undo, redo, undoDepth, redoDepth} from '@codemirror/commands'
 import {markdown, markdownLanguage} from '@codemirror/lang-markdown'
 import {syntaxHighlighting, HighlightStyle} from '@codemirror/language'
 import {tags} from '@lezer/highlight'
@@ -212,6 +212,10 @@ export function createEditor(parent:HTMLElement, initial:string, onChange:()=>vo
   const state = (doc:string) => EditorState.create({doc,extensions})
   const view = new EditorView({parent,state:state(initial)})
   return {
+    get canUndo() { return undoDepth(view.state) > 0 },
+    get canRedo() { return redoDepth(view.state) > 0 },
+    undo() { if (undo(view)) view.focus() },
+    redo() { if (redo(view)) view.focus() },
     snapshot() {
       return {state:view.state, scroll:view.scrollSnapshot()}
     },

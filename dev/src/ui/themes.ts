@@ -31,14 +31,15 @@ function setupFonts() {
   ])
   const dialog = $<HTMLDialogElement>('#settings')
   const apply = $<HTMLButtonElement>('#applySettings')
-  function bind(id:string, property:string) {
+  function bind(id:string, property:string, initial:'明朝体'|'ゴシック体') {
     const select = $<HTMLSelectElement>('#'+id)
     for (const name of choices.keys()) select.add(new Option(name,name))
+    select.value = initial
     const key = 'vleet.'+id
     try {
       const stored = localStorage.getItem(key)
       // 旧設定の書体名も明朝体とゴシック体の区分で引き継ぐ。
-      if (stored?.endsWith('明朝') || stored === '明朝体') select.value = '明朝体'
+      if (stored) select.value = stored.endsWith('明朝') || stored === '明朝体' ? '明朝体' : 'ゴシック体'
     } catch {}
     let saved = select.value
     function render() {
@@ -56,8 +57,8 @@ function setupFonts() {
       }
     }
   }
-  const heading = bind('headingFont','--heading-font')
-  const body = bind('bodyFont','--body')
+  const heading = bind('headingFont','--heading-font','明朝体')
+  const body = bind('bodyFont','--body','ゴシック体')
   $('#openSettings').onclick = () => {
     heading.reset()
     body.reset()

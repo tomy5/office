@@ -57,6 +57,9 @@ function setupShortcuts() {
     }
     editor.focus()
   }
+  group('編集')
+  bind('Mod+Z','元に戻す','#undo')
+  bind(mac ? 'Mod+Shift+Z' : 'Mod+Y Mod+Shift+Z','やり直す','#redo')
   group('タブ')
   bind('Mod+Alt+T Mod+Alt+N','タブを追加','#new',true,'#startNew')
   bind('Mod+Alt+ArrowUp','前のタブ',() => switchTab(-1))
@@ -105,12 +108,28 @@ function setupShortcuts() {
   }
   $('#dismissKeys').onclick = () => dialog.close()
   setupShortcutHints()
+  document.addEventListener('contextmenu',event => event.preventDefault())
+  // Let the editor handle its own bindings before cancelling browser defaults.
+  const browserKeys = new Set([
+    'R','Shift+R','P','Shift+P','D','Shift+D','F','G','Shift+G',
+    'H','J','Shift+J','L','K','U','O','S','Shift+S','Shift+B','Shift+O'
+  ])
   window.addEventListener('keydown',event => {
-    if (event.isComposing || event.keyCode === 229 || event.defaultPrevented || event.getModifierState('AltGraph')) return
-    if (document.querySelector('dialog[open]')) {
-      if ((event.ctrlKey || event.metaKey) && ['s','o'].includes(event.key.toLowerCase())) event.preventDefault()
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.getModifierState('AltGraph')) return
+    const backOrForward = mac
+      ? event.metaKey && ['BracketLeft','BracketRight'].includes(event.code)
+      : event.altKey && ['ArrowLeft','ArrowRight'].includes(event.key)
+    if (backOrForward || ['BrowserBack','BrowserForward','F5','F3'].includes(event.key)) {
+      event.preventDefault()
       return
     }
+    if (event.altKey || !(mac ? event.metaKey : event.ctrlKey)) return
+    const key = /^Key[A-Z]$/.test(event.code) ? event.code.slice(-1) : event.key.toUpperCase()
+    if (browserKeys.has((event.shiftKey ? 'Shift+' : '') + key)) event.preventDefault()
+  })
+  window.addEventListener('keydown',event => {
+    if (event.isComposing || event.keyCode === 229 || event.defaultPrevented || event.getModifierState('AltGraph')) return
+    if (document.querySelector('dialog[open]')) return
     if (event.key === 'Escape') {
       if (narrow.matches) showStyles(false)
       if (compact.matches) sidebar(false)

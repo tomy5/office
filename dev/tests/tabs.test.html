@@ -75,6 +75,8 @@ frame.onload = async () => {
     frame.width = '375'
     await wait(() => win.innerWidth === 375)
     check(doc.body.scrollWidth <= win.innerWidth && find('#tabs').clientWidth > 0,'狭い画面のタブ表示')
+    const undo = find('#undo'), redo = find('#redo')
+    check(undo.disabled && redo.disabled && redo.getBoundingClientRect().right <= win.innerWidth,'新規タブでは履歴なし・狭い画面でも操作可能')
     const written = []
     function mockHandle(name) {
       const file = new File(['# '+name],name)
@@ -104,6 +106,23 @@ frame.onload = async () => {
     const mac = /Mac/.test(win.navigator.platform)
     content.dispatchEvent(new win.KeyboardEvent('keydown',{key:'z',code:'KeyZ',keyCode:90,metaKey:mac,ctrlKey:!mac,bubbles:true,cancelable:true}))
     check(!tabs()[4].title.endsWith('*') && content.textContent.includes('# a.md'),'切り替え後の元に戻す')
+    check(undo.disabled && !redo.disabled,'元に戻した後のボタン状態')
+    tabs()[5].click()
+    check(!undo.disabled && redo.disabled,'保存後もタブごとに履歴を分離')
+    undo.click()
+    check(tabs()[5].title.endsWith('*') && content.textContent.includes('# b.md'),'保存前に戻すと未保存に変わる')
+    redo.click()
+    check(!tabs()[5].title.endsWith('*') && content.textContent.includes('## b.md'),'保存時の内容までやり直す')
+    tabs()[4].click()
+    check(!redo.disabled && undo.disabled,'別のタブで元に戻してもやり直し可能')
+    win.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Z',code:'KeyZ',shiftKey:true,metaKey:mac,ctrlKey:!mac,cancelable:true}))
+    check(redo.disabled && !undo.disabled && content.textContent.includes('### a.md'),'ショートカットでやり直す')
+    click('#preview')
+    undo.click()
+    click('#styleList [data-level="4"]')
+    check(redo.disabled && !undo.disabled && tabs()[4].title.endsWith('*'),'プレビュー中も新しい操作でやり直し履歴を消去')
+    undo.click()
+    check(!tabs()[4].title.endsWith('*'),'プレビュー中も書式を元に戻す')
     results.textContent += 'DONE'
   } catch(error) { results.textContent += 'FAIL '+error.message+'\n'+error.stack }
 }

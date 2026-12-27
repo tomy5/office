@@ -36,6 +36,7 @@
 <path id="lock" d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>
 <path id="saveIcon" d="M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8"/>
 <path id="book" d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+<path id="undoIcon" d="m9 5-6 6 6 6M3 11h11a7 7 0 0 1 7 7v1"/>
 <path id="plus" d="M12 4v16M4 12h16"/>
 <path id="down" d="m6 9 6 6 6-6"/>
 </defs>
@@ -44,7 +45,11 @@
 <button id="toggle" title="サイドバーの表示切替" aria-controls="sidebar"><svg><use href="#panel"/></svg></button>
 <button class="brand" title="起動画面に戻る"><img src="assets/icons/128.png" alt="">Vleet</button>
 <div id="tabStrip"><div id="tabs" role="tablist" aria-label="開いている文書"></div>
-<button id="new" aria-label="タブを追加"><svg><use href="#plus"/></svg></button></div>
+<button id="new" aria-label="タブを追加"><svg><use href="#plus"/></svg></button>
+<div class="historyButtons" role="group" aria-label="編集履歴">
+<button id="undo" aria-label="元に戻す" disabled><svg><use href="#undoIcon"/></svg></button>
+<button id="redo" aria-label="やり直す" disabled><svg><use href="#undoIcon"/></svg></button>
+</div></div>
 <small id="browserBadge" hidden>ブラウザ内</small>
 <div class="modes">
 <button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>

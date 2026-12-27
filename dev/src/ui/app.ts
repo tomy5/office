@@ -78,12 +78,23 @@ function updateStyle(current:number|null, enabled:boolean, titleAllowed:boolean,
     button.setAttribute('aria-pressed',String(level === current))
   })
 }
+const undoButton = $<HTMLButtonElement>('#undo')
+const redoButton = $<HTMLButtonElement>('#redo')
+function updateHistoryButtons() {
+  undoButton.disabled = !editor.canUndo
+  redoButton.disabled = !editor.canRedo
+}
 const editor = createEditor($('#reader'), '', () => {
+  updateHistoryButtons()
   const changed = updateCounts()
   if (changed) updateLabel()
   outline()
   if (changed && !saving) message.textContent = current.dirty ? '未保存' : ''
 },updateStyle)
+// Keep the editor selection and live preview stable during toolbar clicks.
+for (const button of [undoButton,redoButton]) button.onmousedown = event => event.preventDefault()
+undoButton.onclick = () => editor.undo()
+redoButton.onclick = () => editor.redo()
 const exportFonts = setupFonts()
 interface FileTab {
   filename:string
@@ -274,6 +285,7 @@ function activate(tab:FileTab) {
       tab.original = editor.doc
     }
   }
+  updateHistoryButtons()
   tab.button.setAttribute('aria-selected','true')
   tab.button.tabIndex = 0
   tab.row.classList.add('current')
