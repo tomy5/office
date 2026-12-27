@@ -45,7 +45,8 @@ function outline() {
   editor.headings.forEach(({from,name,level},index) => {
     const button = document.createElement('button')
     button.textContent = button.title = name
-    button.style.paddingLeft = 12 + 15 * (level - 1) + 'px'
+    button.dataset.level = level
+    button.style.paddingLeft = 9 + 10 * (level - 1) + 'px'
     button.onclick = () => {
       editor.jump(from)
       highlight(index)
