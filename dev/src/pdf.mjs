@@ -10,6 +10,12 @@ pdf.addFonts({Japanese:family('japanese'),Latin:family('latin')})
 
 const blue = '#284d78'
 const line = '#ccd7e5'
+// A single cell keeps the quote bar aligned with wrapped and paginated text.
+const quoteLayout = {
+  hLineWidth:() => 0, vLineWidth:index => index === 0 ? 3 : 0,
+  vLineColor:() => '#317264',
+  paddingTop:() => 8, paddingBottom:() => 8, paddingLeft:() => 14, paddingRight:() => 14
+}
 const tableLayout = {
   hLineWidth:() => 0.6, vLineWidth:() => 0.6,
   hLineColor:() => line, vLineColor:() => line,
@@ -61,9 +67,14 @@ function blocks(root) {
         result.push(el.tagName === 'UL' ? {ul:items,margin} : {ol:items,start:el.start,margin})
         break
       }
-      case 'BLOCKQUOTE':
-        result.push({stack:blocks(el),margin:[18,3,8,4],color:'#286056'})
+      case 'BLOCKQUOTE': {
+        const stack = blocks(el)
+        const last = stack.at(-1)
+        if (last?.margin) last.margin = [...last.margin.slice(0,3),0]
+        const cell = {stack,color:'#286056',fillColor:'#edf6f2'}
+        result.push({table:{widths:['*'],body:[[cell]]},layout:quoteLayout,margin})
         break
+      }
       case 'PRE':
         result.push({text:runs(el),wordBreak:'break-all',preserveLeadingSpaces:true,margin:[8,4,8,10]})
         break
