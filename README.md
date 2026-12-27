@@ -98,7 +98,7 @@ Tab と Shift＋Tab は、カーソルの位置や選択した行に合わせて
 - **Word で保存** を選ぶと、Word で編集できる `.docx` ファイルをダウンロードします。フォントや改ページ位置は Word の環境によって変わります。
 - **PDF で保存** を選ぶと、印刷画面を開かずに A4 サイズの `.pdf` ファイルをダウンロードします。印刷する場合は ⌘ P または Ctrl P を使います。
 
-章の見出しがある文書では、冒頭のタイトルの下に目次を自動で追加します。Word は見出しへのリンク、PDF は章を太字、小見出しを字下げで示し、右端にページ番号を表示します。章名やページ番号から本文に移動できます。PDF の本文では、編集画面と同じように見出し2の下に薄い罫線が入ります。目次は書き出し時点の内容で、元の Markdown には追加されません。
+章の見出しがある文書では、冒頭のタイトルの下に目次を自動で追加します。Word は見出しへのリンク、PDF は章を太字、小見出しを字下げで示し、右端にページ番号を表示します。章名やページ番号から本文に移動できます。Word と PDF では見出し2に薄い下線が入り、コードブロック全体に薄いグレーの背景が付きます。目次は書き出し時点の内容で、元の Markdown には追加されません。
 
 どちらも端末内で処理し、画像はプレビューと同じく説明文として出力します。
 
@@ -133,9 +133,9 @@ npm run build
 
 `dev/src/` を変更したら、`dev/` で `npm run build` を実行します。CodeMirror と highlight.js を含む `extension/vendor/editor.min.js` を再生成し、Fontsource の WOFF2 ファイルと各ライセンスも同じフォルダにコピーします。依存ライブラリ更新時は `extension/vendor/EDITOR-LICENSES.txt` も同期します。
 
-PDF 書き出しには `pdfmake` を使用します。`dev/scripts/build-pdf.js` が Zen Kaku Gothic New の日本語・英数字とコードブロック用の JetBrains Mono を TrueType に変換し、初回の PDF 書き出し時に読み込む `extension/vendor/pdf.min.js` にまとめます。
+PDF 書き出しには `pdfmake` を使用します。`dev/scripts/build-exports.js` が Zen Kaku Gothic New の日本語・英数字とコードブロック用の JetBrains Mono を TrueType に変換し、初回の PDF 書き出し時に読み込む `extension/vendor/pdf.min.js` にまとめます。
 
-Word 書き出しには `docx` を使用します。`dev/src/word.mjs` はビルド時に `extension/vendor/word.min.js` になり、初回の Word 書き出し時に読み込まれます。依存更新時は `extension/vendor/WORD-LICENSES.txt` も同期します。
+Word 書き出しには `docx` を使用します。`dev/src/word.mjs` はビルド時に `extension/vendor/word.min.js` になり、初回の Word 書き出し時に読み込まれます。コードブロックがある文書には英数字用の JetBrains Mono を埋め込みます。依存更新時は `extension/vendor/WORD-LICENSES.txt` も同期します。
 
 Markdown の解析には markdown-it のブラウザ版を同梱しています。更新時は依存バージョンとロックファイルを更新し、`dev/` で以下を実行します。
 

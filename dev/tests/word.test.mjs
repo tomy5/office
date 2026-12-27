@@ -37,3 +37,17 @@ test('章のない文書には空の目次を付けない',() => {
   const md = new MarkdownIt()
   for (const text of ['','# タイトル\n\n本文','本文だけ']) assert.equal(exportHtml(md,text),md.render(text))
 })
+
+test('Wordの見出し2だけに下線を付け、コードの背景と字下げを保つ',async () => {
+  const html = '<h1>題名</h1><h2>実装例</h2><h3>補足</h3>'+
+    '<pre><code class="language-js"><span class="hljs-keyword">if</span> (a &lt; b) {\n\t処理()\n}\n</code></pre>'
+  const blob = await createWord(html,'確認')
+  const xml = strFromU8(unzipSync(new Uint8Array(await blob.arrayBuffer()))['word/document.xml'])
+  assert.equal(xml.match(/<w:pBdr>/g).length,1)
+  assert.match(xml,/Heading2"\/><w:pBdr><w:bottom w:val="single" w:color="D5D5D5" w:sz="5" w:space="0"/)
+  assert.match(xml,/<w:cantSplit\/>/)
+  assert.match(xml,/<w:shd w:fill="F5F5F5".*<w:tcMar>.*JetBrains Mono.*w:sz w:val="19"/)
+  assert.match(xml,/if \(a &lt; b\) \{.*    処理\(\)/)
+  assert.equal(xml.match(/<w:br\b/g).length,2)
+  assert.doesNotMatch(xml,/hljs-keyword/)
+})

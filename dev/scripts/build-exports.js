@@ -2,7 +2,7 @@ const fs = require('node:fs')
 const esbuild = require('esbuild')
 const {decompress} = require('wawoff2')
 
-// PDF readers need TrueType, not the WOFF2 files used by the editor.
+// Word and PDF readers need TrueType, not the WOFF2 files used by the editor.
 // Keep the fonts in the lazy bundle so offline file:// use needs no fetch.
 async function build() {
   const fonts = {}
@@ -15,6 +15,10 @@ async function build() {
   }
   const mono = fs.readFileSync('node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
   fonts['mono.ttf'] = Buffer.from(await decompress(mono)).toString('base64')
+  await esbuild.build({
+    entryPoints:['src/word.mjs'], bundle:true,minify:true,globalName:'LeetWord',
+    define:{WORD_MONO:JSON.stringify(fonts['mono.ttf'])}, outfile:'../extension/vendor/word.min.js'
+  })
   await esbuild.build({
     entryPoints:['src/pdf.mjs'], bundle:true,minify:true,globalName:'LeetPDF',
     define:{PDF_FONTS:JSON.stringify(fonts)}, outfile:'../extension/vendor/pdf.min.js'
