@@ -67,3 +67,48 @@ test('配布用サンプルは原文と一致し、開き直すたびに独立�
     assert.equal(item.createWritable,undefined)
   }
 })
+
+function appFunctions(context,...names) {
+  const app = readSite('src/app.js')
+  for (const name of names) {
+    const start = app.search(new RegExp('^(async )?function '+name+'[(]','m'))
+    assert.notEqual(start,-1,name)
+    vm.runInNewContext(app.slice(start,app.indexOf('\n}',start)+2),context)
+  }
+}
+
+for (const mode of ['同じファイル','別タブ','復元失敗','既存','新規','キャンセル','外部変更']) {
+  test('保存先の切り詰めと外部変更の保護 '+mode, async () => {
+    function handle(name,data) {
+      return {
+        name,data,isSameEntry:async function(other) { return other===this },
+        getFile:async function() { return new File([this.data],name) },
+        createWritable:async function() {
+          if (mode==='復元失敗') throw Error('disk full')
+          return {write:text=>this.data=text,close:async()=>{}}
+        }
+      }
+    }
+    const a = handle('a.md','元'), b = handle('b.md','別')
+    const target = mode==='同じファイル' ? a : ['別タブ','復元失敗'].includes(mode) ? b : handle('c.md',mode==='新規'?'':'既存')
+    const current = {filename:a.name,handle:a,raw:a.data,dirty:true}
+    const ctx = {...files,DOMException,current,tabs:[current,{handle:b,raw:b.data}],saving:false,
+      message:{},browserDialog:{},editor:{doc:'編集'},types:[],stats(){},tree:{clear(){}},recent(){},
+      alert:text=>ctx.warning=text,window:{showSaveFilePicker:async()=>{
+        if (mode==='キャンセル') throw new DOMException('','AbortError')
+        target.data=''
+        return target
+      }}}
+    appFunctions(ctx,'findOpenFile','save')
+    if (mode==='外部変更') a.data='外部'
+    await ctx.save(mode!=='外部変更')
+    if (mode==='外部変更') assert.equal(a.data,'外部')
+    else if (mode==='復元失敗') assert.match(ctx.warning,/復元できません/)
+    else if (mode==='キャンセル') assert.equal(target.data,'既存')
+    else if (mode==='別タブ') {
+      assert.equal(b.data,'別')
+      assert.equal(current.handle,a)
+      assert.match(ctx.warning,/外部/)
+    } else assert.equal(target.data,'編集')
+  })
+}

@@ -477,6 +477,7 @@ async function save(asCopy:boolean) {
   const suggestedName = current.filename
   saving = true
   message.textContent = '保存中…'
+  const picked = asCopy || !current.handle
   try {
     let target = asCopy ? null : current.handle
     if (!target && !window.showSaveFilePicker) {
@@ -486,12 +487,22 @@ async function save(asCopy:boolean) {
     }
     target ??= await window.showSaveFilePicker({suggestedName, types})
     const same = current.handle && (target === current.handle || await target.isSameEntry(current.handle))
-    if (!same && await findOpenFile(target)) {
+    const other = !same && await findOpenFile(target)
+    if (other) {
       message.textContent = current.dirty ? '未保存' : ''
-      alert('保存先は別のタブで開いています。別のファイル名を選んでください。')
+      // Save pickers can truncate an existing file before returning its handle.
+      const warning = '保存先は別のタブで開いています。別のファイル名を選んでください。'
+      try {
+        if (other.raw && (await target.getFile()).size === 0) {
+          await writeMarkdown(target,other.raw,'')
+          alert(warning+' 別タブで最後に読み込んだ、または保存した内容を復元しました。外部での変更は復元できない場合があります。')
+        } else alert(warning)
+      } catch {
+        alert(warning+' 保存先を復元できませんでした。空になっている可能性があります。別タブの内容を別名で保存してください。')
+      }
       return
     }
-    await writeMarkdown(target, contents, same ? current.raw : undefined)
+    await writeMarkdown(target, contents, picked ? undefined : current.raw)
     current.browserRevision = undefined
     current.handle = target
     current.filename = target.name
@@ -507,7 +518,9 @@ async function save(asCopy:boolean) {
   } catch (error) {
     message.textContent = current.dirty ? '未保存' : ''
     if (!(error instanceof DOMException && error.name === 'AbortError')) {
-      alert('保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。')
+      alert(picked
+        ? '保存できませんでした。選択したファイルが空になっている可能性があります。編集内容は残っています。別名で保存してください。'
+        : '保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。')
     }
   } finally {
     saving = false
