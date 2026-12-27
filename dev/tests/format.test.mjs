@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {EditorState} from '@codemirror/state'
 import {markdown,markdownLanguage} from '@codemirror/lang-markdown'
-import {formatTransaction} from '../src/format.mjs'
-import {canSetTitle} from '../src/heading-style.mjs'
+import {formatTransaction} from '../src/format.ts'
+import {canSetTitle} from '../src/heading-style.ts'
 
 function create(doc,anchor=0,head=doc.length) {
   return EditorState.create({doc,selection:{anchor,head},extensions:markdown({base:markdownLanguage})})

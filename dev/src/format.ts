@@ -1,3 +1,5 @@
+import type {EditorState, ChangeSpec} from '@codemirror/state'
+import type {MarkdownBlock} from './model.ts'
 import {EditorSelection} from '@codemirror/state'
 import {syntaxTree} from '@codemirror/language'
 import {isolateHistory} from '@codemirror/commands'
@@ -14,7 +16,7 @@ const prefixes = {
   quote:/^>[ \t]?/
 }
 
-function transaction(state, edits, selection) {
+function transaction(state:EditorState, edits:ChangeSpec, selection?:EditorSelection) {
   const changes = state.changes(edits)
   const {anchor,head} = state.selection.main
   return {
@@ -24,35 +26,35 @@ function transaction(state, edits, selection) {
   }
 }
 
-function enclosing(state, type, from, to) {
-  let node = syntaxTree(state).resolveInner(from,1)
+function enclosing(state:EditorState, type:string, from:number, to:number) {
+  let node:import("@lezer/common").SyntaxNode | null = syntaxTree(state).resolveInner(from,1)
   while (node) {
     if (node.name === type && node.to >= to) return node
     node = node.parent
   }
 }
 
-function inlineEdit(state, key, from, to) {
+function inlineEdit(state:EditorState, key:keyof typeof marks, from:number, to:number) {
   const [type,mark] = marks[key]
   const {doc} = state
   const node = enclosing(state,type,from,to)
   if (node && node.firstChild && node.lastChild) {
     const left = node.firstChild.to, right = node.lastChild.from
     if (from === to || (from === left && to === right) || (from === node.from && to === node.to)) {
-      return {remove:true, edits:[{from:node.from,to:left},{from:right,to:node.to}]}
+      return {remove:true as const, edits:[{from:node.from,to:left},{from:right,to:node.to}]}
     }
   }
   if (key !== 'inline' && enclosing(state,'InlineCode',from,to)) return null
   const value = doc.sliceString(from,to)
   let wrap = mark
   if (key === 'inline' && value.includes('`')) {
-    wrap = '`'.repeat(Math.max(...value.match(/`+/g).map(run => run.length))+1)
+    wrap = '`'.repeat(Math.max(...value.match(/`+/g)!.map(run => run.length))+1)
   }
   const pad = key === 'inline' && /^`|`$/.test(value) ? ' ' : ''
-  return {edits:[{from,to,insert:wrap+pad+value+pad+wrap}],start:from+wrap.length+pad.length,length:value.length}
+  return {remove:false as const,edits:[{from,to,insert:wrap+pad+value+pad+wrap}],start:from+wrap.length+pad.length,length:value.length}
 }
 
-export function formatContext(state, blocks) {
+export function formatContext(state:EditorState, blocks:MarkdownBlock[]) {
   const {doc,selection} = state
   const {from,to,empty} = selection.main
   const first = doc.lineAt(from), last = doc.lineAt(empty ? to : to-1)
@@ -64,10 +66,10 @@ export function formatContext(state, blocks) {
   for (let n = first.number; n <= last.number; n++) {
     const line = doc.line(n)
     if (first.number !== last.number && !line.text.trim()) continue
-    const indent = line.text.match(/^[ \t]*/)[0].length
+    const indent = line.text.match(/^[ \t]*/)![0].length
     lines.push({pos:line.from+indent,text:line.text.slice(indent),line})
   }
-  const active = new Set()
+  const active = new Set<string>()
   for (const [key,re] of Object.entries(prefixes)) {
     if (lines.length && lines.every(l => re.test(l.text))) active.add(key)
   }
@@ -78,14 +80,14 @@ export function formatContext(state, blocks) {
   return {first,last,lines,fence,code,table,active,empty}
 }
 
-function inlineTransaction(state, key, ctx) {
+function inlineTransaction(state:EditorState, key:keyof typeof marks, ctx:ReturnType<typeof formatContext>) {
   if (ctx.code || (ctx.empty && !ctx.active.has(key))) return
   const {from,to,empty,anchor,head} = state.selection.main
   const parts = []
   for (const {line} of ctx.lines) {
     let start = Math.max(from,line.from), end = Math.min(to,line.to)
     if (!empty) {
-      const prefix = line.text.match(/^[ \t]*(?:(?:#{1,6}|[-+*]|\d+[.)]|>)[ \t]+)*/)[0]
+      const prefix = line.text.match(/^[ \t]*(?:(?:#{1,6}|[-+*]|\d+[.)]|>)[ \t]+)*/)![0]
       start = Math.max(start,line.from+prefix.length)
       if (start >= end) continue
       const text = state.doc.sliceString(start,end)
@@ -99,7 +101,7 @@ function inlineTransaction(state, key, ctx) {
   if (!parts.length) return
   const remove = parts.every(part => part.remove)
   const edits = parts.filter(part => !!part.remove === remove).flatMap(part => part.edits)
-  if (parts.length === 1 && !remove) {
+  if (parts.length === 1 && !parts[0].remove) {
     const {start,length} = parts[0]
     const end = start+length
     return transaction(state,edits,anchor <= head ? EditorSelection.single(start,end) : EditorSelection.single(end,start))
@@ -110,7 +112,7 @@ function inlineTransaction(state, key, ctx) {
   return transaction(state,edits,anchor <= head ? EditorSelection.single(a,b) : EditorSelection.single(b,a))
 }
 
-function fenceTransaction(state, ctx) {
+function fenceTransaction(state:EditorState, ctx:ReturnType<typeof formatContext>) {
   const {doc} = state
   const {first,last,fence} = ctx
   if (fence) {
@@ -131,9 +133,9 @@ function fenceTransaction(state, ctx) {
     EditorSelection.single(anchor+offset,head+offset))
 }
 
-export function formatTransaction(state, blocks, key) {
+export function formatTransaction(state:EditorState, blocks:MarkdownBlock[], key:string) {
   const ctx = formatContext(state,blocks)
-  if (key in marks) return inlineTransaction(state,key,ctx)
+  if (key in marks) return inlineTransaction(state,key as keyof typeof marks,ctx)
   if (key === 'fence') return fenceTransaction(state,ctx)
   if (ctx.code || ctx.table) return
   const remove = ctx.active.has(key)

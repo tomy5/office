@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import MarkdownIt from 'markdown-it'
 import {unzipSync,strFromU8} from 'fflate'
-import {exportHtml} from '../src/export.mjs'
-import {createWord} from '../src/word.mjs'
+import {exportHtml} from '../src/export.ts'
+import {createWord} from '../src/word.ts'
 
 test('Wordの引用に段落をまたぐグレーの左罫線を付け、本文と通常の表を分ける',async () => {
   const html = new MarkdownIt({html:false}).render(

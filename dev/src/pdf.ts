@@ -1,8 +1,14 @@
 import pdf from 'pdfmake/build/pdfmake.js'
+import type {Alignment,ContentText,ContentTable,ContentStack,ContentPageReference,ContentOrderedList,
+  ContentUnorderedList,CustomTableLayout,TableCell,Style} from 'pdfmake/interfaces'
+
+type BlockContent = ContentText | ContentTable | ContentOrderedList | ContentUnorderedList
+type RunStyle = Style & {link?:string}
+type Margins = [number,number,number,number]
 
 pdf.addVirtualFileSystem(PDF_FONTS)
 pdf.setUrlAccessPolicy(() => false)
-function family(name) {
+function family(name:string) {
   const normal = name+'400.ttf', bold = name+'700.ttf'
   return {normal,bold,italics:normal,bolditalics:bold}
 }
@@ -11,7 +17,7 @@ pdf.addFonts({Japanese:family('japanese'),Latin:family('latin'),Mono:{normal:'mo
 const heading = '#27292c'
 const line = '#d5d5d5'
 // A single cell keeps the quote bar aligned with wrapped and paginated text.
-const quoteLayout = {
+const quoteLayout:CustomTableLayout = {
   hLineWidth:() => 0, vLineWidth:index => index === 0 ? 3 : 0,
   vLineColor:() => '#757575',
   paddingTop:() => 8, paddingBottom:() => 8, paddingLeft:() => 14, paddingRight:() => 14
@@ -23,16 +29,22 @@ const tableLayout = {
 }
 
 // Fontsource separates the Latin and Japanese glyphs into different files.
-function textRuns(value,style={},latin='Latin') {
+function textRuns(value:string,style:RunStyle={},latin='Latin') {
   return value.split(/([\u0000-\u00ff\u2000-\u206f]+)/).filter(Boolean)
     .map(text => ({text,font:/^[\u0000-\u00ff\u2000-\u206f]/.test(text) ? latin : 'Japanese',...style}))
 }
 
-function runs(node,style={}) {
+function isElement(node:Node):node is Element {
+  return node.nodeType === 1
+}
+
+function runs(node:Node,style:RunStyle={}):ContentText[] {
   if (node.nodeType === 3) {
-    const value = node.previousSibling?.nodeName === 'BR' ? node.data.replace(/^\n/,'') : node.data
+    const text = node.textContent ?? ''
+    const value = node.previousSibling?.nodeName === 'BR' ? text.replace(/^\n/,'') : text
     return textRuns(value,style)
   }
+  if (!isElement(node)) return []
   switch (node.tagName) {
     case 'BR': return [{text:'\n'}]
     case 'STRONG': style = {...style,bold:true}; break
@@ -40,7 +52,7 @@ function runs(node,style={}) {
     case 'S': style = {...style,decoration:'lineThrough'}; break
     case 'CODE': style = {...style,background:'#f3f3f3',fontSize:10}; break
     case 'A': {
-      const href = node.getAttribute('href')
+      const href = node.getAttribute('href') ?? ''
       style = {...style,color:'#393b3e',decoration:'underline'}
       if (/^(https?:\/\/|mailto:)/i.test(href)) style.link = href
       break
@@ -49,23 +61,23 @@ function runs(node,style={}) {
   return Array.from(node.childNodes).flatMap(child => runs(child,style))
 }
 
-const underline = {
+const underline:CustomTableLayout = {
   vLineWidth:() => 0, hLineWidth:i => i === 1 ? 0.65 : 0,
   hLineColor:() => line,
   paddingLeft:() => 0, paddingRight:() => 0, paddingTop:() => 0, paddingBottom:() => 0
 }
 
-function contents(nav) {
-  const rows = [[
+function contents(nav:Element):ContentTable {
+  const rows:[ContentText,ContentText|ContentPageReference][] = [[
     {text:'目次',font:'Japanese',fontSize:14,bold:true,color:heading},
     {text:'ページ',font:'Japanese',fontSize:9,color:'#606060',alignment:'right',margin:[0,7,0,0]}
   ]]
-  for (const target of nav.parentElement.querySelectorAll(':scope > [id]')) {
+  for (const target of nav.parentElement!.querySelectorAll(':scope > [id]')) {
     const id = target.id
     const depth = Math.max(0,Number(target.tagName[1])-2)
     const style = {bold:depth === 0,fontSize:depth ? 10 : 11,color:depth ? '#585b60' : heading}
     rows.push([
-      {...style,text:textRuns(target.textContent),linkToDestination:id,margin:[depth*16,0,8,0],wordBreak:'break-all'},
+      {...style,text:textRuns(target.textContent ?? ""),linkToDestination:id,margin:[depth*16,0,8,0],wordBreak:'break-all'},
       {...style,pageReference:id,alignment:'right'}
     ])
   }
@@ -82,40 +94,40 @@ function contents(nav) {
   }
 }
 
-function blocks(root) {
-  const result = []
-  let inline = []
+function blocks(root:Element):BlockContent[] {
+  const result:BlockContent[] = []
+  let inline:ContentText[] = []
   function flush() {
     if (inline.length) result.push({text:inline})
     inline = []
   }
   for (const el of root.childNodes) {
-    if (el.nodeType === 3 && !el.data.trim() && el.data.includes('\n')) continue
-    if (!/^(NAV|P|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|HR)$/.test(el.tagName)) {
+    if (el.nodeType === 3 && !el.textContent?.trim() && el.textContent?.includes('\n')) continue
+    if (!isElement(el) || !/^(NAV|P|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|HR)$/.test(el.tagName)) {
       inline.push(...runs(el))
       continue
     }
     flush()
-    const margin = [0,0,0,9]
+    const margin:Margins = [0,0,0,9]
     switch (el.tagName) {
       case 'NAV': result.push(contents(el)); break
       case 'P': result.push({text:runs(el),preserveLeadingSpaces:true,margin}); break
       case 'UL': case 'OL': {
-        const items = Array.from(el.children, li => ({stack:blocks(li),margin:[0,0,0,3]}))
-        result.push(el.tagName === 'UL' ? {ul:items,margin} : {ol:items,start:el.start,margin})
+        const items = Array.from(el.children, (li):ContentStack => ({stack:blocks(li),margin:[0,0,0,3]}))
+        result.push(el.tagName === 'UL' ? {ul:items,margin} : {ol:items,start:(el as HTMLOListElement).start,margin})
         break
       }
       case 'BLOCKQUOTE': {
         const stack = blocks(el)
         const last = stack.at(-1)
-        if (last?.margin) last.margin = [...last.margin.slice(0,3),0]
+        if (last && Array.isArray(last.margin) && last.margin.length === 4) last.margin[3] = 0
         const cell = {stack,color:'#333333',fillColor:'#f5f5f5'}
         result.push({table:{widths:['*'],body:[[cell]]},layout:quoteLayout,margin})
         break
       }
       case 'PRE': {
-        const code = el.textContent.replace(/\n$/,'').replaceAll('\t','    ')
-        const cell = {
+        const code = el.textContent!.replace(/\n$/,'').replaceAll('\t','    ')
+        const cell:TableCell = {
           text:textRuns(code,{},'Mono'),fontSize:9.5,lineHeight:1.15,bold:false,italics:false,
           wordBreak:'break-all',preserveLeadingSpaces:true,fillColor:'#f5f5f5',color:'#303030'
         }
@@ -128,11 +140,12 @@ function blocks(root) {
         break
       }
       case 'TABLE': {
-        const body = Array.from(el.rows,row => Array.from(row.cells,cell => ({
-          text:runs(cell),wordBreak:'break-all',bold:cell.tagName === 'TH',fillColor:cell.tagName === 'TH' ? '#efefef' : null,
-          alignment:cell.style.textAlign || 'left'
+        const table = el as HTMLTableElement
+        const body = Array.from(table.rows,row => Array.from(row.cells,(cell):TableCell => ({
+          text:runs(cell),wordBreak:'break-all',bold:cell.tagName === 'TH',fillColor:cell.tagName === 'TH' ? '#efefef' : undefined,
+          alignment:(cell.style.textAlign || 'left') as Alignment
         })))
-        if (body.length) result.push({table:{headerRows:el.tHead ? 1 : 0,
+        if (body.length) result.push({table:{headerRows:table.tHead ? 1 : 0,
           widths:body[0].map(() => '*'),body},layout:tableLayout,margin})
         break
       }
@@ -142,10 +155,10 @@ function blocks(root) {
         break
       default: {
         const level = Number(el.tagName[1])
-        const label = {text:runs(el),bold:true,color:heading,fontSize:[0,22,17,14,13,12,11][level]}
+        const label:ContentText & {id?:string} = {text:runs(el),bold:true,color:heading,fontSize:[0,22,17,14,13,12,11][level]}
         if (level === 2) label.lineHeight = 1
         if (el.id) label.id = el.id
-        const block = level === 2
+        const block:ContentTable|ContentText = level === 2
           ? {table:{widths:['*'],body:[[label]],dontBreakRows:true},layout:underline}
           : label
         result.push({...block,margin:[0,result.length ? 9 : 0,0,7],headlineLevel:level})
@@ -156,7 +169,7 @@ function blocks(root) {
   return result
 }
 
-export function createPDF(html,title) {
+export function createPDF(html:string,title:string) {
   const root = document.createElement('article')
   root.innerHTML = html
   return pdf.createPdf({

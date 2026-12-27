@@ -1,9 +1,11 @@
+import type {EditorState} from '@codemirror/state'
+import type {MarkdownBlock, Heading} from './model.ts'
 import {EditorSelection} from '@codemirror/state'
 import {isolateHistory} from '@codemirror/commands'
 
 // Only change ordinary paragraphs, ATX headings and a single empty line.
 // Markdown-it ranges keep fenced code, lists, tables and quotes intact.
-export function styleLines(state, blocks) {
+export function styleLines(state:EditorState, blocks:MarkdownBlock[]) {
   const {doc, selection} = state
   const {from, to, empty} = selection.main
   const first = doc.lineAt(from).number
@@ -18,7 +20,7 @@ export function styleLines(state, blocks) {
       if (!block.stylable) continue
     } else if (line.text) continue
     if (!line.text.trim() && (first !== last || line.text)) continue
-    const match = /^( {0,3})(?:(#{1,6})(?:[ \t]+|$))?/.exec(line.text)
+    const match = /^( {0,3})(?:(#{1,6})(?:[ \t]+|$))?/.exec(line.text)!
     lines.push({
       lineStart:line.from,
       from:line.from + match[1].length,
@@ -29,7 +31,7 @@ export function styleLines(state, blocks) {
   return lines
 }
 
-export function styleTransaction(state, lines, level) {
+export function styleTransaction(state:EditorState, lines:ReturnType<typeof styleLines>, level:number) {
   const insert = level ? '#'.repeat(level) + ' ' : ''
   const changes = state.changes(lines.filter(line => line.level !== level)
     .map(({from,to}) => ({from,to,insert})))
@@ -42,6 +44,6 @@ export function styleTransaction(state, lines, level) {
   }
 }
 
-export function canSetTitle(lines, outline) {
+export function canSetTitle(lines:ReturnType<typeof styleLines>, outline:Heading[]) {
   return lines.length === 1 && outline.every(h => h.level !== 1 || h.from === lines[0].lineStart)
 }

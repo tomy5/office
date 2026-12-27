@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {EditorState} from '@codemirror/state'
-import {repeatHandlers} from '../src/repeat.mjs'
+import {repeatHandlers} from '../src/repeat.ts'
 
 function hold(t,options={}) {
   t.mock.timers.enable({apis:['setTimeout']})

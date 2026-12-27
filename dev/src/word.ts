@@ -27,7 +27,7 @@ const stylesheet = `
   }
 `
 
-export function createWord(html,title) {
+export function createWord(html:string,title:string) {
   // A single Word cell keeps the left border continuous across paragraphs.
   // markdown-it escapes raw HTML, so these tags only come from Markdown quotes.
   const content = html.replaceAll('<blockquote>','<table class="quote"><tr><td class="quote-body">')
@@ -42,8 +42,9 @@ export function createWord(html,title) {
   const children = htmlToContent(content,{stylesheet})
   const doc = new Document({
     creator:'Leet', title,
+    // docx types require Node Buffer, but the browser packer accepts Uint8Array.
     fonts:html.includes('<pre>') && typeof WORD_MONO !== 'undefined'
-      ? [{name:'JetBrains Mono',data:Uint8Array.from(atob(WORD_MONO),c => c.charCodeAt(0))}]
+      ? [{name:'JetBrains Mono',data:Uint8Array.from(atob(WORD_MONO),c => c.charCodeAt(0)) as Buffer}]
       : [],
     styles:{default:{document:{
       run:{font:{ascii:'Calibri',hAnsi:'Calibri',eastAsia:'游ゴシック'},size:22,color:'393B3E'},

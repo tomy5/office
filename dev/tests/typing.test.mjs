@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {markdown,markdownLanguage} from '@codemirror/lang-markdown'
 import {EditorState} from '@codemirror/state'
-import {lineBreak,indentLines} from '../src/typing.mjs'
+import {lineBreak,indentLines} from '../src/typing.ts'
 
 function create(doc,anchor=doc.length,head=anchor) {
   return EditorState.create({doc,selection:{anchor,head},extensions:markdown({base:markdownLanguage})})

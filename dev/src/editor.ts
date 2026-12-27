@@ -1,8 +1,10 @@
-import {exportHtml} from './export.mjs'
-import {lineBreak,indentLines} from './typing.mjs'
-import {repeatHandlers} from './repeat.mjs'
-import {formatContext, formatTransaction} from './format.mjs'
-import {canSetTitle, styleLines, styleTransaction} from './heading-style.mjs'
+import type {Text as CMText,SelectionRange,TransactionSpec} from '@codemirror/state'
+import type {Heading,MarkdownBlock} from './model.ts'
+import {exportHtml} from './export.ts'
+import {lineBreak,indentLines} from './typing.ts'
+import {repeatHandlers} from './repeat.ts'
+import {formatContext, formatTransaction} from './format.ts'
+import {canSetTitle, styleLines, styleTransaction} from './heading-style.ts'
 import {EditorState, StateField, StateEffect} from '@codemirror/state'
 import {EditorView, Decoration, WidgetType, keymap, placeholder} from '@codemirror/view'
 import {defaultKeymap, history, historyKeymap} from '@codemirror/commands'
@@ -11,7 +13,7 @@ import {syntaxHighlighting, HighlightStyle} from '@codemirror/language'
 import {tags} from '@lezer/highlight'
 import hljs from 'highlight.js/lib/common'
 
-function highlight(text, language) {
+function highlight(text:string, language:string) {
   if (!language || !hljs.getLanguage(language)) return ''
   return hljs.highlight(text, {language, ignoreIllegals:true}).value
 }
@@ -30,12 +32,12 @@ const colors = HighlightStyle.define([
 ])
 
 // Map rendered text nodes back to the source before replacing the preview.
-function previewPosition(view, block, from, to, point) {
+function previewPosition(view:EditorView, block:HTMLElement, from:number, to:number, point:CaretPosition|null) {
   if (!point || !block.contains(point.offsetNode)) return null
   const source = view.state.doc.sliceString(from,to)
   const walker = document.createTreeWalker(block,NodeFilter.SHOW_TEXT)
   let offset = 0
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+  for (let node = walker.nextNode() as Text|null; node; node = walker.nextNode() as Text|null) {
     const index = source.indexOf(node.data,offset)
     if (index < 0) continue
     if (node === point.offsetNode) return from + index + point.offset
@@ -45,18 +47,17 @@ function previewPosition(view, block, from, to, point) {
 }
 
 class Block extends WidgetType {
-  constructor(html, from, to) {
+  constructor(readonly html:string, readonly from:number, readonly to:number) {
     super()
-    Object.assign(this, {html, from, to})
   }
-  eq(other) {
+  eq(other:Block) {
     return this.html === other.html && this.from === other.from && this.to === other.to
   }
-  toDOM(view) {
+  toDOM(view:EditorView) {
     const block = document.createElement('article')
     block.innerHTML = this.html
     block.onmousedown = event => {
-      if (event.button || event.target.closest('a')) return
+      if (event.button || (event.target instanceof Element && event.target.closest('a'))) return
       event.preventDefault()
       const doc = view.state.doc
       const first = doc.lineAt(this.from).number
@@ -64,7 +65,7 @@ class Block extends WidgetType {
       const rect = block.getBoundingClientRect()
       const ratio = (event.clientY - rect.top) / rect.height
       const line = doc.line(Math.min(last, first + Math.floor(ratio * (last-first+1))))
-      const point = e => document.caretPositionFromPoint?.(e.clientX,e.clientY)
+      const point = (e:MouseEvent) => document.caretPositionFromPoint?.(e.clientX,e.clientY)
       const start = point(event)
       const anchor = previewPosition(view,block,this.from,this.to,start) ?? line.to
       const controller = new AbortController()
@@ -74,7 +75,7 @@ class Block extends WidgetType {
         controller.abort()
         CSS.highlights?.delete('leet-selection')
       }
-      function move(e) {
+      function move(this:Block,e:MouseEvent) {
         const end = point(e)
         if (!start || !end || !block.contains(end.offsetNode)) return
         const position = previewPosition(view,block,this.from,this.to,end)
@@ -102,16 +103,16 @@ class Block extends WidgetType {
 }
 
 // Keep the Markdown document as the only editable value. Widgets only change its presentation.
-function parse(doc) {
+function parse(doc:CMText) {
   const env = {}
   const tokens = md.parse(doc.toString(), env)
-  const blocks = [], outline = []
+  const blocks:MarkdownBlock[] = [], outline:Heading[] = []
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i]
     if (!token.map) continue
     const from = doc.line(token.map[0]+1).from
     if (token.type === 'heading_open') {
-      const name = tokens[i+1].children.map(t => t.content).join('') || '無題'
+      const name = tokens[i+1].children!.map(t => t.content).join('') || '無題'
       outline.push({name, level:Number(token.tag[1]), from})
     }
     if (token.level || token.nesting < 0) continue
@@ -123,8 +124,8 @@ function parse(doc) {
     const to = doc.line(token.map[1]).to
     // Keep ordinary text in CodeMirror so moving the caret cannot reflow it.
     if (token.type === 'paragraph_open' &&
-        tokens[i+1].children.every(t => t.type === 'text' || t.type === 'softbreak') &&
-        tokens[i+1].children.map(t => t.type === 'softbreak' ? '\n' : t.content).join('') === doc.sliceString(from,to)) {
+        tokens[i+1].children!.every(t => t.type === 'text' || t.type === 'softbreak') &&
+        tokens[i+1].children!.map(t => t.type === 'softbreak' ? '\n' : t.content).join('') === doc.sliceString(from,to)) {
       blocks.push({from,to,type:token.type,stylable:true})
       continue
     }
@@ -136,30 +137,31 @@ function parse(doc) {
   return {blocks,outline}
 }
 
-function codeMarks(block, doc) {
+function codeMarks(block:MarkdownBlock, doc:CMText) {
   if (block.marks) return block.marks
-  const marks = block.marks = []
+  const marks:NonNullable<MarkdownBlock["marks"]> = []
+  block.marks = marks
   const container = document.createElement('div')
-  container.innerHTML = block.html
+  container.innerHTML = block.html!
   const first = doc.lineAt(block.from)
   if (first.to >= block.to) return marks
   let pos = first.to + 1
-  function visit(node) {
+  function visit(node:Node) {
     const start = pos
-    if (node.nodeType === Node.TEXT_NODE) pos += node.length
+    if (node instanceof Text) pos += node.length
     else for (const child of node.childNodes) visit(child)
-    if (node.tagName === 'SPAN' && pos > start && pos <= block.to) {
+    if (node instanceof HTMLElement && node.tagName === 'SPAN' && pos > start && pos <= block.to) {
       marks.push(Decoration.mark({class:node.className}).range(start,pos))
     }
   }
   const code = container.querySelector('code')
-  if (code && doc.sliceString(pos,block.to).startsWith(code.textContent.trimEnd())) visit(code)
+  if (code && doc.sliceString(pos,block.to).startsWith(code.textContent!.trimEnd())) visit(code)
   return marks
 }
 
-const focus = StateEffect.define()
-const toggle = StateEffect.define()
-function present(doc, parsed, preview, focused, selection) {
+const focus = StateEffect.define<boolean>()
+const toggle = StateEffect.define<boolean>()
+function present(doc:CMText, parsed:ReturnType<typeof parse>, preview:boolean, focused:boolean, selection:SelectionRange) {
   const ranges = []
   for (const block of parsed.blocks) {
     const {from,to,html} = block
@@ -181,7 +183,7 @@ function present(doc, parsed, preview, focused, selection) {
   return {...parsed,preview,focused,decorations:Decoration.set(ranges,true)}
 }
 
-const live = StateField.define({
+const live = StateField.define<ReturnType<typeof present>>({
   create(state) { return present(state.doc,parse(state.doc),true,false,state.selection.main) },
   update(value,tr) {
     let {preview,focused} = value
@@ -195,8 +197,8 @@ const live = StateField.define({
   provide:field => EditorView.decorations.from(field,value => value.decorations)
 })
 
-function typingCommand(edit,shift) {
-  return view => {
+function typingCommand(edit:(state:EditorState,blocks:MarkdownBlock[],shift:boolean)=>TransactionSpec,shift:boolean) {
+  return (view:EditorView) => {
     if (view.composing || view.state.readOnly) return false
     view.dispatch(edit(view.state,view.state.field(live).blocks,shift))
     return true
@@ -207,9 +209,10 @@ const typingKeys = [
   {key:'Tab',run:typingCommand(indentLines,false),shift:typingCommand(indentLines,true)}
 ]
 
-window.createEditor = (parent, initial, onChange, onStyle) => {
-  function lines(state) { return styleLines(state,state.field(live).blocks) }
-  function reportStyle(state) {
+export function createEditor(parent:HTMLElement, initial:string, onChange:()=>void,
+  onStyle:(level:number|null, enabled:boolean, titleAllowed:boolean, context:ReturnType<typeof formatContext>)=>void) {
+  function lines(state:EditorState) { return styleLines(state,state.field(live).blocks) }
+  function reportStyle(state:EditorState) {
     const targets = lines(state)
     const {outline,blocks} = state.field(live)
     const levels = new Set(targets.map(line => line.level))
@@ -229,7 +232,7 @@ window.createEditor = (parent, initial, onChange, onStyle) => {
       if (update.docChanged || update.selectionSet) reportStyle(update.state)
     })
   ]
-  const state = doc => EditorState.create({doc,extensions})
+  const state = (doc:string) => EditorState.create({doc,extensions})
   const view = new EditorView({parent,state:state(initial)})
   return {
     get value() { return view.state.doc.toString() },
@@ -237,8 +240,8 @@ window.createEditor = (parent, initial, onChange, onStyle) => {
     get html() { return md.render(view.state.doc.toString()) },
     get headings() { return view.state.field(live).outline },
     get preview() { return view.state.field(live).preview },
-    set preview(enabled) { view.dispatch({effects:toggle.of(enabled)}) },
-    set value(text) {
+    set preview(enabled:boolean) { view.dispatch({effects:toggle.of(enabled)}) },
+    set value(text:string) {
       const enabled = this.preview
       view.contentDOM.blur()
       view.setState(state(text))
@@ -247,20 +250,22 @@ window.createEditor = (parent, initial, onChange, onStyle) => {
       view.scrollDOM.scrollTop = 0
       if (!text) view.focus()
     },
-    format(key) {
+    format(key:string) {
       const spec = formatTransaction(view.state,view.state.field(live).blocks,key)
       if (spec) view.dispatch(spec)
       view.focus()
     },
-    applyStyle(level) {
+    applyStyle(level:number) {
       const targets = lines(view.state)
       if (!targets.length || (level === 1 && !canSetTitle(targets,this.headings))) return
       view.dispatch(styleTransaction(view.state,targets,level))
       view.focus()
     },
     focus() { view.focus() },
-    jump(pos) { view.dispatch({selection:{anchor:pos},effects:EditorView.scrollIntoView(pos,{y:'start',yMargin:24})}) },
+    jump(pos:number) { view.dispatch({selection:{anchor:pos},effects:EditorView.scrollIntoView(pos,{y:'start',yMargin:24})}) },
     get scroll() { return view.scrollDOM },
     top() { return view.lineBlockAtHeight(view.scrollDOM.scrollTop + 28 - view.documentPadding.top).from }
   }
 }
+
+window.createEditor = createEditor

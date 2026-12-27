@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {EditorState} from '@codemirror/state'
-import {styleLines,styleTransaction} from '../src/heading-style.mjs'
+import {styleLines,styleTransaction} from '../src/heading-style.ts'
 
 function apply(doc, selection, level, blocks = [{from:0,to:doc.length,stylable:true}]) {
   const state = EditorState.create({doc,selection})

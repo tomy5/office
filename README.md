@@ -116,7 +116,7 @@ HTML は文字として表示し、画像は説明文のみ表示します。外
 | フォルダ | 内容 |
 | --- | --- |
 | `extension/` | Chrome に読み込む拡張機能本体。画面、スクリプト、画像、フォント、ライブラリとライセンスを含みます。 |
-| `dev/` | エディターのビルド前のソース、npm の設定、ビルド用スクリプト、テスト |
+| `dev/` | TypeScript のソース、npm の設定、ビルド用スクリプト、テスト |
 | `docs/screenshots/` | README 用の画面写真 |
 | `dist/` | 配布用の拡張機能と ZIP（生成物） |
 
@@ -127,15 +127,19 @@ Node.js 22 以降を使います。リポジトリ直下から次の手順でテ
 ```sh
 cd dev
 npm ci --ignore-scripts
-npm test
 npm run build
+npm test
 ```
 
-`dev/src/` を変更したら、`dev/` で `npm run build` を実行します。CodeMirror と highlight.js を含む `extension/vendor/editor.min.js` を再生成し、Fontsource の WOFF2 ファイルと各ライセンスも同じフォルダにコピーします。依存ライブラリ更新時は `extension/vendor/EDITOR-LICENSES.txt` も同期します。
+アプリ本体とビルド処理は TypeScript で記述しています。`npm run typecheck` で strict モードの型チェックだけを実行できます。
 
-PDF 書き出しには `pdfmake` を使用します。`dev/scripts/build-exports.js` が Zen Kaku Gothic New の日本語・英数字とコードブロック用の JetBrains Mono を TrueType に変換し、初回の PDF 書き出し時に読み込む `extension/vendor/pdf.min.js` にまとめます。
+`npm run build` は型チェック後に esbuild で JavaScript を生成します。`extension/src/*.js` の変更は `dev/src/ui/` の原本に加えて再ビルドしてください。HTML と CSS は `extension/` 内で直接編集します。
 
-Word 書き出しには `docx` を使用します。`dev/src/word.mjs` はビルド時に `extension/vendor/word.min.js` になり、初回の Word 書き出し時に読み込まれます。コードブロックがある文書には英数字用の JetBrains Mono を埋め込みます。依存更新時は `extension/vendor/WORD-LICENSES.txt` も同期します。
+ビルド時にCodeMirror と highlight.js を含む `extension/vendor/editor.min.js` を再生成し、Fontsource の WOFF2 ファイルと各ライセンスも同じフォルダにコピーします。依存ライブラリ更新時は `extension/vendor/EDITOR-LICENSES.txt` も同期します。
+
+PDF 書き出しには `pdfmake` を使用します。`dev/scripts/build-exports.ts` が Zen Kaku Gothic New の日本語・英数字とコードブロック用の JetBrains Mono を TrueType に変換し、初回の PDF 書き出し時に読み込む `extension/vendor/pdf.min.js` にまとめます。
+
+Word 書き出しには `docx` を使用します。`dev/src/word.ts` はビルド時に `extension/vendor/word.min.js` になり、初回の Word 書き出し時に読み込まれます。コードブロックがある文書には英数字用の JetBrains Mono を埋め込みます。依存更新時は `extension/vendor/WORD-LICENSES.txt` も同期します。
 
 Markdown の解析には markdown-it のブラウザ版を同梱しています。更新時は依存バージョンとロックファイルを更新し、`dev/` で以下を実行します。
 
