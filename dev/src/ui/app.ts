@@ -358,7 +358,7 @@ for (const [format,extension] of [['Word','docx'],['PDF','pdf']] as const) {
     const name = exportName()
     button.disabled = true
     try {
-      const html = editor.exportHtml
+      const html = $<HTMLInputElement>('#includeToc').checked ? editor.exportHtml : editor.html
       const converter = await loadConverter(format)
       const file = await converter(html,name)
       download(name+'.'+extension,file)

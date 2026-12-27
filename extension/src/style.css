@@ -281,7 +281,10 @@ body.home{display:block}
 
 #options button{width:100%;justify-content:space-between;gap:22px}
 #options small{color:var(--muted);font-size:11px}
-#word{border-top:1px solid var(--line);border-radius:0;margin-top:4px}
+#options .tocOption{display:flex;align-items:center;gap:7px;margin-top:4px;padding:10px 12px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+.tocOption small{margin-left:auto}
+#options .tocOption:hover{background:var(--tint)}
+#includeToc{margin:0;width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
 #printDocument{display:none}
 @media print{
  @page{size:A4;margin:18mm}

@@ -43,6 +43,8 @@ async function run() {
   let download
   win.HTMLAnchorElement.prototype.click = function() { download = this }
   find('#more').click()
+  const toc = find('#includeToc')
+  check(toc.checked,'目次の初期状態はオン')
   await find('#pdf').onclick()
   const pdf = await (await fetch(download.href)).blob()
   const contents = await pdf.text()
@@ -54,6 +56,21 @@ async function run() {
   const blob = await (await fetch(download.href)).blob()
   const bytes = new Uint8Array(await blob.arrayBuffer())
   check(download.download === '開発メモ.docx' && bytes[0] === 80 && bytes[1] === 75,'Word ファイル生成')
+  // Record the actual HTML passed to both converters without starting a download.
+  for (const [button,key,method] of [['#word','LeetWord','createWord'],['#pdf','LeetPDF','createPDF']]) {
+    const converter = win[key]
+    let source
+    win[key] = {[method]:async html => {source = html; return new Blob()}}
+    for (const include of [false,true]) {
+      find('#more').click()
+      toc.click()
+      check(find('#options').matches(':popover-open') && toc.checked === include,'目次の切り替え後もメニューを維持')
+      await find(button).onclick()
+      check(source.includes('<nav>') === include && source.includes('LeetSection') === include &&
+        source.includes('報告書</h2>') && source.includes('末尾'),key+' 目次'+(include ? 'あり' : 'なし')+'で本文を維持')
+    }
+    win[key] = converter
+  }
   check(doc.title === title && find('#message').textContent === '未保存','元の名前・未保存状態を維持')
 }
 frame.onload = () => run().catch(error => results.textContent += error.stack)
