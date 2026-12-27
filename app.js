@@ -5,24 +5,21 @@ for (const icon of document.querySelectorAll('svg:not([viewBox])')) {
   icon.setAttribute('aria-hidden', 'true')
 }
 
-const reader = $('#reader')
-const editor = $('textarea')
-const article = $('article')
-const nav = $('nav')
 const compact = matchMedia('(max-width: 900px)')
+const nav = $('nav')
+const message = $('#message')
+const editor = createEditor($('#reader'), $('textarea').value, () => {
+  stats()
+  outline()
+  if (!saving) message.textContent = editor.value === original ? '' : '未保存'
+})
 let original = editor.value
 let raw = original
 let filename = 'Welcome.md'
 let handle = null
 let saving = false
-let pendingRender
-const message = $('#message')
 let sample = true
-let headings = []
 let active
-const md = markdownit({html:false, breaks:true})
-md.renderer.rules.image = (tokens, index) =>
-  md.utils.escapeHtml('[画像：' + (tokens[index].content || '説明なし') + ']')
 
 function sidebar(show) {
   $('aside').hidden = !show
@@ -31,97 +28,82 @@ function sidebar(show) {
 sidebar(!compact.matches)
 compact.onchange = () => sidebar(!compact.matches)
 $('#toggle').onclick = () => sidebar($('aside').hidden)
-reader.onclick = event => {
-  if (compact.matches) sidebar(false)
-  const link = event.target.closest('a')
-  if (!link) return
-  event.preventDefault()
-  const href = link.getAttribute('href')
-  if (href.startsWith('#')) {
-    const heading = headings.find(h => encodeURI('#' + h.dataset.slug) === href || '#' + h.dataset.slug === href)
-    if (heading) heading.scrollIntoView()
-  } else if (/^(https?:\/\/|mailto:)/i.test(href)) {
-    window.open(href, '_blank', 'noopener,noreferrer')
-  } else {
-    alert('相対パスやローカルファイルへのリンクは開けません。')
-  }
-}
 
 function highlight(index) {
   const next = nav.children[index]
   if (next === active) return
   active?.removeAttribute('aria-current')
   active = next
-  active?.setAttribute('aria-current', 'true')
+  active?.setAttribute('aria-current','true')
 }
-reader.onscroll = () => {
-  const top = reader.getBoundingClientRect().top + 36
-  const bottom = reader.scrollTop > 0 && reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 1
-  highlight(bottom ? headings.length - 1 : Math.max(0, headings.findLastIndex(h => h.getBoundingClientRect().top <= top)))
+editor.scroll.onscroll = () => {
+  const top = editor.top()
+  highlight(Math.max(0,editor.headings.findLastIndex(h => h.from <= top)))
 }
-
-function render() {
-  clearTimeout(pendingRender)
-  const scroll = reader.scrollTop
-  $('img').hidden = !sample || editor.value !== original
-  article.innerHTML = md.render(editor.value)
-  headings = [...article.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+function outline() {
   nav.replaceChildren()
-  const ids = new Set()
-  headings.forEach((heading,index) => {
-    const name = heading.textContent.trim() || '無題'
-    const slug = name.toLowerCase().replace(/\s+/g, '-')
-    let id = slug
-    for (let i = 1; ids.has(id); i++) id = slug + '-' + i
-    ids.add(id)
-    heading.dataset.slug = id
+  editor.headings.forEach(({from,name,level},index) => {
     const button = document.createElement('button')
     button.textContent = button.title = name
-    button.style.paddingLeft = 12 + 15 * (Number(heading.tagName[1]) - 1) + 'px'
+    button.style.paddingLeft = 12 + 15 * (level - 1) + 'px'
     button.onclick = () => {
-      heading.scrollIntoView()
+      editor.jump(from)
       highlight(index)
       if (compact.matches) sidebar(false)
     }
     nav.append(button)
   })
-  if (!headings.length) nav.textContent = '見出しがありません'
-  reader.scrollTop = scroll
-  reader.onscroll()
+  if (!editor.headings.length) nav.textContent = '見出しがありません'
+  highlight(0)
+}
+$('#reader').onclick = event => {
+  if (compact.matches) sidebar(false)
+  const link = event.target.closest('a')
+  if (!link) return
+  event.preventDefault()
+  const href = link.getAttribute('href')
+  if (href.startsWith('#')) {
+    const ids = new Set()
+    for (const {name,from} of editor.headings) {
+      const slug = '#' + name.toLowerCase().replace(/\s+/g,'-')
+      let id = slug
+      for (let i=1; ids.has(id); i++) id = slug + '-' + i
+      ids.add(id)
+      if (href === id || href === encodeURI(id)) return editor.jump(from)
+    }
+  } else if (/^(https?:\/\/|mailto:)/i.test(href)) window.open(href,'_blank','noopener,noreferrer')
+  else alert('相対パスやローカルファイルへのリンクは開けません。')
 }
 
+function togglePreview() {
+  editor.preview = !editor.preview
+  $('#preview').setAttribute('aria-pressed',editor.preview)
+  if (!editor.preview) editor.focus()
+}
+$('#preview').onclick = togglePreview
+
+const tree = createTree($('#tree'), (file,item) => loadFile(file,item.createWritable ? item : null))
+const folderInput = $('#directory')
+function showFolder(folder) {
+  tree.open(folder)
+  sidebar(true)
+}
+$('#folderOpen').onclick = async () => {
+  if (!window.showDirectoryPicker) return folderInput.click()
+  try { showFolder(await window.showDirectoryPicker()) }
+  catch (error) { if (error.name !== 'AbortError') folderInput.click() }
+}
+folderInput.onchange = () => {
+  if (folderInput.files.length) showFolder(directoryFromFiles(folderInput.files))
+  folderInput.value = ''
+}
 function stats() {
   const text = editor.value
+  $('#reader').classList.toggle('sample', sample && text === original)
   $('#stats').textContent = Array.from(text).length + ' 文字　 · 　 ' + text.split('\n').length + ' 行'
   $('#filename span').textContent = filename + (original !== text ? ' *' : '')
   document.title = $('#filename span').textContent + ' — MarkZ'
 }
-function setEditing(editing) {
-  editor.hidden = !editing
-  $('main').classList.toggle('editing', editing)
-  $('#preview').setAttribute('aria-pressed', !editing)
-  $('#source').setAttribute('aria-pressed', editing)
-  if (compact.matches) sidebar(false)
-  if (editing) editor.focus()
-  render()
-}
-$('#preview').onclick = () => setEditing(false)
-$('#source').onclick = () => setEditing(true)
-editor.oninput = () => {
-  stats()
-  if (!saving) message.textContent = editor.value === original ? '' : '未保存'
-  clearTimeout(pendingRender)
-  pendingRender = setTimeout(() => {
-    render()
-    followEditor()
-  }, 80)
-}
-
-function followEditor() {
-  const range = editor.scrollHeight - editor.clientHeight
-  if (range > 0) reader.scrollTop = editor.scrollTop / range * (reader.scrollHeight - reader.clientHeight)
-}
-editor.onscroll = followEditor
 $('#theme').onclick = () => {
   const dark = document.body.classList.toggle('dark')
   $('#theme use').setAttribute('href', dark ? '#sun' : '#moon')
@@ -130,31 +112,32 @@ $('#theme').onclick = () => {
 
 function replaceDocument(name, contents, nextHandle) {
   if (saving || (editor.value !== original && !confirm('未保存の編集内容を破棄しますか？'))) return
+  editor.value = contents.replace(/^\uFEFF/, '')
   filename = name
   handle = nextHandle
   sample = false
   raw = contents
-  editor.value = raw.replace(/^\uFEFF/, '')
   original = editor.value
-  editor.scrollTop = 0
+  tree.clear()
   message.textContent = ''
   stats()
-  setEditing(!contents)
-  reader.scrollTop = 0
+  outline()
+  if (compact.matches) sidebar(false)
+  return true
 }
 
 async function loadFile(file, nextHandle = null) {
   if (!file) return
   try {
-    replaceDocument(file.name, await readMarkdown(file), nextHandle)
+    return replaceDocument(file.name, await readMarkdown(file), nextHandle)
   } catch {
     alert('読み込めませんでした。UTF-8 のテキストファイルを選択してください。')
   }
 }
 
-const picker = $('input')
+const picker = $('#picker')
 const types = [{description:'Markdown', accept:{'text/markdown':['.md','.markdown','.mdown','.txt']}}]
-$('.open').onclick = $('.drop').onclick = async () => {
+$('.open').onclick = async () => {
   if (saving) return
   if (!window.showOpenFilePicker) return picker.click()
   try {
@@ -196,7 +179,7 @@ async function save(asCopy) {
     raw = contents
     original = text
     sample = false
-    $('img').hidden = true
+    if (!same) tree.clear()
     stats()
     message.textContent = editor.value === original ? '保存しました' : '未保存'
   } catch (error) {
@@ -222,24 +205,29 @@ window.ondragover = event => {
 window.ondragleave = event => {
   if (!event.relatedTarget) document.body.classList.remove('drag')
 }
-window.ondrop = async event => {
+window.addEventListener('drop', async event => {
   document.body.classList.remove('drag')
   const file = event.dataTransfer.files[0]
   if (!file) return
   event.preventDefault()
+  event.stopPropagation()
   const item = [...event.dataTransfer.items].find(item => item.kind === 'file')
   const dropped = await item?.getAsFileSystemHandle?.().catch(() => null)
+  if (dropped?.kind === 'directory') return showFolder(dropped)
   loadFile(file, dropped?.kind === 'file' ? dropped : null)
-}
-window.onkeydown = event => {
+}, true)
+window.addEventListener('keydown', event => {
   if (event.key === 'Escape' && compact.matches) sidebar(false)
   if (!event.metaKey && !event.ctrlKey) return
+  if (!['o','s','enter'].includes(event.key.toLowerCase())) return
+  event.preventDefault()
+  event.stopPropagation()
   switch (event.key.toLowerCase()) {
-    case 'o': event.preventDefault(); $('.open').click(); break
-    case 's': event.preventDefault(); save(event.shiftKey); break
-    case 'enter': event.preventDefault(); setEditing(editor.hidden); break
+    case 'o': $('.open').click(); break
+    case 's': save(event.shiftKey); break
+    case 'enter': togglePreview(); break
   }
-}
+}, true)
 window.onbeforeunload = event => {
   if (saving || editor.value !== original) {
     event.preventDefault()
@@ -247,4 +235,4 @@ window.onbeforeunload = event => {
   }
 }
 stats()
-render()
+outline()

@@ -51,3 +51,14 @@ test('書き込みの確定失敗を呼び出し元に伝える', async () => {
   })}
   await assert.rejects(files.writeMarkdown(handle,'新規'), /disk full/)
 })
+
+test('別フォルダの同名ファイルを区別して開ける', async () => {
+  const context = {}
+  vm.runInNewContext(fs.readFileSync('tree.js','utf8'), context)
+  const files = ['資料/下書き/README.md','資料/README.md'].map(webkitRelativePath =>
+    ({name:'README.md',webkitRelativePath}))
+  const root = context.directoryFromFiles(files)
+  assert.equal(root.name,'資料')
+  assert.equal(root.items.get('下書き').items.get('README.md').getFile(),files[0])
+  assert.equal(root.items.get('README.md').getFile(),files[1])
+})

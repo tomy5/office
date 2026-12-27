@@ -1,0 +1,158 @@
+import {EditorState, StateField, StateEffect} from '@codemirror/state'
+import {EditorView, Decoration, WidgetType, keymap, placeholder} from '@codemirror/view'
+import {defaultKeymap, history, historyKeymap} from '@codemirror/commands'
+import {markdown} from '@codemirror/lang-markdown'
+import {syntaxHighlighting, HighlightStyle} from '@codemirror/language'
+import {tags} from '@lezer/highlight'
+import hljs from 'highlight.js/lib/common'
+
+function highlight(text, language) {
+  if (!language || !hljs.getLanguage(language)) return ''
+  return hljs.highlight(text, {language, ignoreIllegals:true}).value
+}
+const md = markdownit({html:false, breaks:true, highlight})
+md.renderer.rules.image = (tokens, index) =>
+  md.utils.escapeHtml('[画像：' + (tokens[index].content || '説明なし') + ']')
+
+const colors = HighlightStyle.define([
+  {tag:tags.heading, color:'var(--accent)', fontWeight:'bold'},
+  {tag:tags.strong, fontWeight:'bold'},
+  {tag:tags.emphasis, fontStyle:'italic'},
+  {tag:tags.strikethrough, textDecoration:'line-through'},
+  {tag:[tags.url, tags.link], color:'var(--blue)'},
+  {tag:[tags.quote], color:'var(--green)'},
+  {tag:[tags.processingInstruction,tags.meta,tags.list], color:'var(--accent)'}
+])
+
+class Block extends WidgetType {
+  constructor(html, from, to) {
+    super()
+    Object.assign(this, {html, from, to})
+  }
+  eq(other) {
+    return this.html === other.html && this.from === other.from && this.to === other.to
+  }
+  toDOM(view) {
+    const block = document.createElement('article')
+    block.innerHTML = this.html
+    block.onmousedown = event => {
+      if (event.button || event.target.closest('a')) return
+      event.preventDefault()
+      const doc = view.state.doc
+      const first = doc.lineAt(this.from).number
+      const last = doc.lineAt(this.to).number
+      const rect = block.getBoundingClientRect()
+      const ratio = (event.clientY - rect.top) / rect.height
+      const line = doc.line(Math.min(last, first + Math.floor(ratio * (last-first+1))))
+      view.dispatch({selection:{anchor:line.to}})
+      view.focus()
+    }
+    return block
+  }
+}
+
+// Keep the Markdown document as the only editable value. Widgets only change its presentation.
+function parse(doc) {
+  const env = {}
+  const tokens = md.parse(doc.toString(), env)
+  const blocks = [], outline = []
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]
+    if (!token.map) continue
+    const from = doc.line(token.map[0]+1).from
+    if (token.type === 'heading_open') {
+      const name = tokens[i+1].children.map(t => t.content).join('') || '無題'
+      outline.push({name, level:Number(token.tag[1]), from})
+    }
+    if (token.level || token.nesting < 0) continue
+    let end = i+1
+    if (token.nesting) {
+      while (end < tokens.length && tokens[end].level) end++
+      end++
+    }
+    const to = doc.line(token.map[1]).to
+    const html = md.renderer.render(tokens.slice(i,end),md.options,env)
+    blocks.push({from,to,html,fence:token.type === 'fence'})
+  }
+  return {blocks,outline}
+}
+
+function codeMarks(block, doc) {
+  if (block.marks) return block.marks
+  const marks = block.marks = []
+  const container = document.createElement('div')
+  container.innerHTML = block.html
+  const first = doc.lineAt(block.from)
+  if (first.to >= block.to) return marks
+  let pos = first.to + 1
+  function visit(node) {
+    const start = pos
+    if (node.nodeType === Node.TEXT_NODE) pos += node.length
+    else for (const child of node.childNodes) visit(child)
+    if (node.tagName === 'SPAN' && pos > start && pos <= block.to) {
+      marks.push(Decoration.mark({class:node.className}).range(start,pos))
+    }
+  }
+  const code = container.querySelector('code')
+  if (code && doc.sliceString(pos,block.to).startsWith(code.textContent.trimEnd())) visit(code)
+  return marks
+}
+
+const focus = StateEffect.define()
+const toggle = StateEffect.define()
+function present(doc, parsed, preview, focused, selection) {
+  const ranges = []
+  for (const block of parsed.blocks) {
+    const {from,to,html} = block
+    if (preview && !(focused && selection.from <= to && selection.to >= from)) {
+      ranges.push(Decoration.replace({block:true,widget:new Block(html,from,to)}).range(from,to))
+    } else if (block.fence) {
+      ranges.push(...codeMarks(block,doc))
+    }
+  }
+  return {...parsed,preview,focused,decorations:Decoration.set(ranges,true)}
+}
+
+const live = StateField.define({
+  create(state) { return present(state.doc,parse(state.doc),true,false,state.selection.main) },
+  update(value,tr) {
+    let {preview,focused} = value
+    for (const effect of tr.effects) {
+      if (effect.is(focus)) focused = effect.value
+      if (effect.is(toggle)) preview = effect.value
+    }
+    if (!tr.docChanged && !tr.selection && preview === value.preview && focused === value.focused) return value
+    return present(tr.newDoc,tr.docChanged ? parse(tr.newDoc) : value,preview,focused,tr.newSelection.main)
+  },
+  provide:field => EditorView.decorations.from(field,value => value.decorations)
+})
+
+window.createEditor = (parent, initial, onChange) => {
+  const extensions = [
+    history(), keymap.of([...historyKeymap,...defaultKeymap]), markdown(), syntaxHighlighting(colors),
+    EditorView.lineWrapping, placeholder('Markdown を入力してください'),
+    EditorView.contentAttributes.of({'aria-label':'Markdown エディター',spellcheck:'false'}),
+    live, EditorView.focusChangeEffect.of((state,focused) => focus.of(focused)),
+    EditorView.updateListener.of(update => { if (update.docChanged) onChange() })
+  ]
+  const state = doc => EditorState.create({doc,extensions})
+  const view = new EditorView({parent,state:state(initial)})
+  return {
+    get value() { return view.state.doc.toString() },
+    get headings() { return view.state.field(live).outline },
+    get preview() { return view.state.field(live).preview },
+    set preview(enabled) { view.dispatch({effects:toggle.of(enabled)}) },
+    set value(text) {
+      const enabled = this.preview
+      view.contentDOM.blur()
+      view.setState(state(text))
+      this.preview = enabled
+      view.scrollDOM.scrollTop = 0
+      if (!text) view.focus()
+    },
+    focus() { view.focus() },
+    jump(pos) { view.dispatch({effects:EditorView.scrollIntoView(pos,{y:'start',yMargin:24})}) },
+    get scroll() { return view.scrollDOM },
+    top() { return view.lineBlockAtHeight(view.scrollDOM.scrollTop + 28 - view.documentPadding.top).from }
+  }
+}

@@ -2,10 +2,19 @@
   "name": "markz",
   "private": true,
   "scripts": {
-    "package": "mkdir -p dist && zip -q -FS dist/MarkZ.zip manifest.json background.js files.js index.html app.js style.css landscape.svg icons/*.png vendor/*",
-    "test": "node --test"
+    "package": "npm run build && mkdir -p dist && zip -q -FS dist/MarkZ.zip manifest.json background.js files.js tree.js index.html app.js style.css landscape.svg icons/*.png vendor/*",
+    "test": "node --test",
+    "build": "esbuild editor.js --bundle --minify --outfile=vendor/editor.min.js"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
+    "@lezer/highlight": "1.2.5",
+    "esbuild": "0.28.2",
+    "highlight.js": "11.13.0",
     "markdown-it": "15.2.2"
   }
 }

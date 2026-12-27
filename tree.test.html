@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<script src="tree.js"></script>
+<header>テスト</header>
+<aside><div id="tree"></div></aside>
+<main></main>
+<script>
+const files=['サンプル/README.md','サンプル/資料/議事録.md','サンプル/資料/画像.png','サンプル/資料/下書き/メモ.txt'].map(path => {
+  const file = new File(['本文 '+path],path.split('/').pop())
+  Object.defineProperty(file,'webkitRelativePath',{value:path})
+  return file
+})
+const tree = createTree(document.querySelector('#tree'), async file => {
+  tree.clear()
+  document.querySelector('main').textContent = await file.text()
+  return true
+})
+tree.open(directoryFromFiles(files))
+</script>

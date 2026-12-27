@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/markdown-it.umd.min.js"></script>
 <script defer src="files.js"></script>
+<script defer src="vendor/editor.min.js"></script>
+<script defer src="tree.js"></script>
 <script defer src="app.js"></script>
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -28,12 +30,11 @@
 </defs>
 </svg>
 <header>
-<button id="toggle" title="目次の表示切替" aria-controls="sidebar"><svg><use href="#panel"/></svg></button>
+<button id="toggle" title="サイドバーの表示切替" aria-controls="sidebar"><svg><use href="#panel"/></svg></button>
 <strong class="brand"><svg viewBox="0 0 36 32"><path fill="#6950df" d="M1 28 6 4h6l6 12 11-12h6l-5 24h-7l3-13-10 11-6-11-3 13Z"/></svg>MarkZ</strong>
 <span id="filename"><svg><use href="#file"/></svg><span>Welcome.md</span></span>
 <div class="modes">
 <button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>
-<button id="source" aria-pressed="false" title="編集とライブプレビュー" aria-label="編集"><svg><use href="#code"/></svg><span>編集</span></button>
 </div>
 <button id="theme" title="ダークモード"><svg><use href="#moon"/></svg></button>
 <button id="new" title="新規作成"><svg><use href="#plus"/></svg></button>
@@ -43,18 +44,17 @@
 <button id="more" title="保存方法" popovertarget="options"><svg><use href="#down"/></svg></button>
 <div id="options" popover><button id="saveAs">名前を付けて保存</button></div>
 </div>
-<input type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
+<input id="picker" type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
 </header>
 <aside id="sidebar">
+<button id="folderOpen"><svg><use href="#folder"/></svg>フォルダを開く</button>
+<input id="directory" type="file" hidden webkitdirectory multiple>
+<div id="tree"></div>
 <h2><svg><use href="#list"/></svg>目次</h2>
 <nav></nav>
-<button class="drop"><svg><use href="#upload"/></svg>ファイルをドロップ<span>またはクリックして開く</span></button>
 </aside>
 <main>
-<div id="reader"><div class="page">
-<img src="landscape.svg" alt="">
-<article></article>
-</div></div>
+<div id="reader"></div>
 <textarea hidden aria-label="Markdown ソース" spellcheck="false" placeholder="Markdownを貼り付けてください"># MarkZ へようこそ
 
 MarkZ は、ブラウザで手軽に使える Markdown エディターです。
@@ -63,8 +63,9 @@ MarkZ は、ブラウザで手軽に使える Markdown エディターです。
 ## 使い方
 
 - **ファイルを開く** — 右上の「開く」から `.md` ファイルを選択します。
-- **ドラッグ＆ドロップ** — 画面のどこにでもファイルをドロップできます。
-- **テキストを貼り付ける** — 「編集」で Markdown を入力すると、プレビューがすぐに更新されます。
+- **フォルダを開く** — 左側のツリーでファイルを選択できます。
+- **編集する** — 本文をクリックすると、その部分の Markdown を編集できます。
+- **プレビュー** — オフにすると全文を Markdown で編集できます。
 
 > ファイルの内容はブラウザ内で処理され、外部に送信されません。
 
@@ -105,7 +106,7 @@ function greet(name) {
 | 操作 | Mac | Windows |
 | --- | --- | --- |
 | ファイルを開く | ⌘ O | Ctrl O |
-| プレビューと編集の切り替え | ⌘ Enter | Ctrl Enter |
+| プレビューのオン・オフ | ⌘ Enter | Ctrl Enter |
 | 保存 | ⌘ S | Ctrl S |
 | 名前を付けて保存 | ⌘ Shift S | Ctrl Shift S |
 
