@@ -1,5 +1,5 @@
 import pdf from 'pdfmake/build/pdfmake.js'
-import type {Alignment,ContentText,ContentTable,ContentStack,ContentPageReference,ContentOrderedList,
+import type {Alignment,ContentText,ContentTable,ContentStack,ContentColumns,ContentOrderedList,
   ContentUnorderedList,CustomTableLayout,TableCell,Style} from 'pdfmake/interfaces'
 
 type BlockContent = ContentText | ContentTable | ContentOrderedList | ContentUnorderedList
@@ -67,30 +67,37 @@ const underline:CustomTableLayout = {
   paddingLeft:() => 0, paddingRight:() => 0, paddingTop:() => 0, paddingBottom:() => 0
 }
 
+// The flexible column draws a leader only in the space left by the title.
+// Drawing the dots keeps them out of copied text and PDF searches.
+const leader:CustomTableLayout = {
+  ...underline,
+  hLineWidth:i => i === 0 ? 0.85 : 0,
+  hLineStyle:() => ({dash:{length:0.9,space:3.1}}),
+  hLineColor:() => '#b2b2b7'
+}
+
 function contents(nav:Element):ContentTable {
-  const rows:[ContentText,ContentText|ContentPageReference][] = [[
-    {text:'目次',font:'Japanese',fontSize:14,bold:true,color:heading},
-    {text:'ページ',font:'Japanese',fontSize:9,color:'#606060',alignment:'right',margin:[0,7,0,0]}
+  const rows:[ContentText | ContentColumns][] = [[
+    {text:'目次',font:'Japanese',fontSize:14,bold:true,color:heading,margin:[0,0,0,4]}
   ]]
   for (const target of nav.parentElement!.querySelectorAll(':scope > [id]')) {
-    const id = target.id
     const depth = Math.max(0,Number(target.tagName[1])-2)
-    const style = {bold:depth === 0,fontSize:depth ? 10 : 11,color:depth ? '#585b60' : heading}
-    rows.push([
-      {...style,text:textRuns(target.textContent ?? ""),linkToDestination:id,margin:[depth*16,0,8,0],wordBreak:'break-all'},
-      {...style,pageReference:id,alignment:'right'}
-    ])
+    const chapter = depth === 0
+    const fontSize = chapter ? 11 : 10
+    rows.push([{
+      margin:[depth*16,chapter ? 5 : 1,0,0],
+      columns:[
+        {width:'auto',text:textRuns(target.textContent ?? ''),linkToDestination:target.id,
+          fontSize,bold:chapter,color:chapter ? heading : '#585b60',wordBreak:'break-all'},
+        {width:'*',table:{widths:['*'],body:[['']]},fontSize:1,layout:leader,margin:[8,fontSize,0,0]},
+        {width:32,pageReference:target.id,fontSize,alignment:'right',bold:chapter,color:'#48484e'}
+      ]
+    }])
   }
   return {
-    table:{widths:['*',42],headerRows:1,keepWithHeaderRows:1,dontBreakRows:true,body:rows},
-    layout:{
-      ...underline,
-      hLineWidth:i => i === 1 ? 0.8 : i > 1 && (i === rows.length || rows[i][0].bold) ? 0.45 : 0,
-      hLineColor:i => i === 1 ? '#b8babc' : '#e1e2e3',
-      paddingTop:i => rows[i][0].bold ? 4 : 0,
-      paddingBottom:() => 4
-    },
-    margin:[0,2,0,16]
+    table:{widths:['*'],headerRows:1,keepWithHeaderRows:1,dontBreakRows:true,body:rows},
+    layout:{...underline,hLineWidth:() => 0},
+    margin:[0,4,0,22]
   }
 }
 
