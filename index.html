@@ -4,8 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>MarkZ</title>
+<link rel="icon" href="icons/32.png">
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/markdown-it.umd.min.js"></script>
+<script defer src="files.js"></script>
 <script defer src="app.js"></script>
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -20,6 +22,9 @@
 <path id="list" d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/>
 <path id="upload" d="M12 16V3M7 8l5-5 5 5M3 14v6h18v-6"/>
 <path id="lock" d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>
+<path id="saveIcon" d="M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8"/>
+<path id="plus" d="M12 4v16M4 12h16"/>
+<path id="down" d="m6 9 6 6 6-6"/>
 </defs>
 </svg>
 <header>
@@ -28,10 +33,16 @@
 <span id="filename"><svg><use href="#file"/></svg><span>Welcome.md</span></span>
 <div class="modes">
 <button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>
-<button id="source" aria-pressed="false" aria-label="ソース"><svg><use href="#code"/></svg><span>ソース</span></button>
+<button id="source" aria-pressed="false" title="編集とライブプレビュー" aria-label="編集"><svg><use href="#code"/></svg><span>編集</span></button>
 </div>
 <button id="theme" title="ダークモード"><svg><use href="#moon"/></svg></button>
-<button class="open" aria-label="ファイルを開く"><svg><use href="#folder"/></svg><span>ファイルを開く</span></button>
+<button id="new" title="新規作成"><svg><use href="#plus"/></svg></button>
+<button class="open" title="ファイルを開く"><svg><use href="#folder"/></svg><span>開く</span></button>
+<div class="saveGroup">
+<button id="save" title="保存 (⌘/Ctrl S)"><svg><use href="#saveIcon"/></svg><span>保存</span></button>
+<button id="more" title="保存方法" popovertarget="options"><svg><use href="#down"/></svg></button>
+<div id="options" popover><button id="saveAs">名前を付けて保存</button></div>
+</div>
 <input type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
 </header>
 <aside id="sidebar">
@@ -46,14 +57,14 @@
 </div></div>
 <textarea hidden aria-label="Markdown ソース" spellcheck="false" placeholder="Markdownを貼り付けてください"># MarkZ へようこそ
 
-MarkZ は、ブラウザで手軽に使える Markdown ビューアーです。
+MarkZ は、ブラウザで手軽に使える Markdown エディターです。
 ファイルを開くだけで、読みやすく整えた文書を表示します。
 
 ## 使い方
 
-- **ファイルを開く** — 右上のボタンから `.md` ファイルを選択します。
+- **ファイルを開く** — 右上の「開く」から `.md` ファイルを選択します。
 - **ドラッグ＆ドロップ** — 画面のどこにでもファイルをドロップできます。
-- **テキストを貼り付ける** — 「ソース」に切り替えて Markdown を入力します。
+- **テキストを貼り付ける** — 「編集」で Markdown を入力すると、プレビューがすぐに更新されます。
 
 > ファイルの内容はブラウザ内で処理され、外部に送信されません。
 
@@ -94,9 +105,11 @@ function greet(name) {
 | 操作 | Mac | Windows |
 | --- | --- | --- |
 | ファイルを開く | ⌘ O | Ctrl O |
-| プレビューとソースの切り替え | ⌘ Enter | Ctrl Enter |
+| プレビューと編集の切り替え | ⌘ Enter | Ctrl Enter |
+| 保存 | ⌘ S | Ctrl S |
+| 名前を付けて保存 | ⌘ Shift S | Ctrl Shift S |
 
-ソースで編集した内容は、元のファイルには書き込まれません。</textarea>
+元のファイルを残すには、保存ボタン横のメニューから「名前を付けて保存」を選びます。</textarea>
 </main>
-<footer><span id="stats"></span><span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
+<footer><span id="stats"></span><span role="status" id="message"></span><span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
 </body></html>

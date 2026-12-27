@@ -1,1 +1,11 @@
-{"name":"markz","private":true,"dependencies":{"markdown-it":"15.2.2"}}
+{
+  "name": "markz",
+  "private": true,
+  "scripts": {
+    "package": "mkdir -p dist && zip -q -FS dist/MarkZ.zip manifest.json background.js files.js index.html app.js style.css landscape.svg icons/*.png vendor/*",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "markdown-it": "15.2.2"
+  }
+}

@@ -11,6 +11,12 @@ const article = $('article')
 const nav = $('nav')
 const compact = matchMedia('(max-width: 900px)')
 let original = editor.value
+let raw = original
+let filename = 'Welcome.md'
+let handle = null
+let saving = false
+let pendingRender
+const message = $('#message')
 let sample = true
 let headings = []
 let active
@@ -55,6 +61,8 @@ reader.onscroll = () => {
 }
 
 function render() {
+  clearTimeout(pendingRender)
+  const scroll = reader.scrollTop
   $('img').hidden = !sample || editor.value !== original
   article.innerHTML = md.render(editor.value)
   headings = [...article.querySelectorAll('h1,h2,h3,h4,h5,h6')]
@@ -71,7 +79,6 @@ function render() {
     button.textContent = button.title = name
     button.style.paddingLeft = 12 + 15 * (Number(heading.tagName[1]) - 1) + 'px'
     button.onclick = () => {
-      preview()
       heading.scrollIntoView()
       highlight(index)
       if (compact.matches) sidebar(false)
@@ -79,8 +86,8 @@ function render() {
     nav.append(button)
   })
   if (!headings.length) nav.textContent = '見出しがありません'
-  reader.scrollTop = 0
-  highlight(0)
+  reader.scrollTop = scroll
+  reader.onscroll()
 }
 
 function stats() {
@@ -89,65 +96,124 @@ function stats() {
   $('#filename span').textContent = filename + (original !== text ? ' *' : '')
   document.title = $('#filename span').textContent + ' — MarkZ'
 }
-let filename = 'Welcome.md'
-let rendered
-function preview() {
-  editor.hidden = true
-  reader.hidden = false
-  $('#preview').setAttribute('aria-pressed', true)
-  $('#source').setAttribute('aria-pressed', false)
-  if (rendered !== editor.value) {
-    render()
-    rendered = editor.value
-  }
-}
-$('#preview').onclick = preview
-$('#source').onclick = () => {
-  reader.hidden = true
-  editor.hidden = false
-  $('#preview').setAttribute('aria-pressed', false)
-  $('#source').setAttribute('aria-pressed', true)
+function setEditing(editing) {
+  editor.hidden = !editing
+  $('main').classList.toggle('editing', editing)
+  $('#preview').setAttribute('aria-pressed', !editing)
+  $('#source').setAttribute('aria-pressed', editing)
   if (compact.matches) sidebar(false)
-  editor.focus()
-  if (sample && original === editor.value) editor.select()
+  if (editing) editor.focus()
+  render()
 }
+$('#preview').onclick = () => setEditing(false)
+$('#source').onclick = () => setEditing(true)
 editor.oninput = () => {
   stats()
-  nav.textContent = 'プレビューで目次を更新します'
-  rendered = undefined
+  if (!saving) message.textContent = editor.value === original ? '' : '未保存'
+  clearTimeout(pendingRender)
+  pendingRender = setTimeout(() => {
+    render()
+    followEditor()
+  }, 80)
 }
+
+function followEditor() {
+  const range = editor.scrollHeight - editor.clientHeight
+  if (range > 0) reader.scrollTop = editor.scrollTop / range * (reader.scrollHeight - reader.clientHeight)
+}
+editor.onscroll = followEditor
 $('#theme').onclick = () => {
   const dark = document.body.classList.toggle('dark')
   $('#theme use').setAttribute('href', dark ? '#sun' : '#moon')
   $('#theme').title = dark ? 'ライトモード' : 'ダークモード'
 }
 
-async function loadFile(file) {
+function replaceDocument(name, contents, nextHandle) {
+  if (saving || (editor.value !== original && !confirm('未保存の編集内容を破棄しますか？'))) return
+  filename = name
+  handle = nextHandle
+  sample = false
+  raw = contents
+  editor.value = raw.replace(/^\uFEFF/, '')
+  original = editor.value
+  editor.scrollTop = 0
+  message.textContent = ''
+  stats()
+  setEditing(!contents)
+  reader.scrollTop = 0
+}
+
+async function loadFile(file, nextHandle = null) {
   if (!file) return
-  let text
   try {
-    text = new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer())
-    if (text.includes('\0')) throw Error()
+    replaceDocument(file.name, await readMarkdown(file), nextHandle)
   } catch {
     alert('読み込めませんでした。UTF-8 のテキストファイルを選択してください。')
-    return
   }
-  if (editor.value !== original && !confirm('ソースの編集内容を破棄してファイルを開きますか？')) return
-  filename = file.name
-  sample = false
-  editor.value = text
-  original = editor.value
-  rendered = undefined
-  stats()
-  preview()
-  if (compact.matches) sidebar(false)
 }
+
 const picker = $('input')
-$('.open').onclick = $('.drop').onclick = () => picker.click()
+const types = [{description:'Markdown', accept:{'text/markdown':['.md','.markdown','.mdown','.txt']}}]
+$('.open').onclick = $('.drop').onclick = async () => {
+  if (saving) return
+  if (!window.showOpenFilePicker) return picker.click()
+  try {
+    const [selected] = await window.showOpenFilePicker({types})
+    await loadFile(await selected.getFile(), selected)
+  } catch (error) {
+    if (error.name !== 'AbortError') picker.click()
+  }
+}
 picker.onchange = () => {
   loadFile(picker.files[0])
   picker.value = ''
 }
+$('#new').onclick = () => replaceDocument('Untitled.md', '', null)
+
+async function save(asCopy) {
+  if (saving) return
+  const text = editor.value
+  const contents = serializeMarkdown(text, raw)
+  const suggestedName = sample ? 'Untitled.md' : filename
+  saving = true
+  message.textContent = '保存中…'
+  try {
+    let target = asCopy ? null : handle
+    if (!target && !window.showSaveFilePicker) {
+      const link = document.createElement('a')
+      link.download = suggestedName
+      link.href = URL.createObjectURL(new Blob([contents], {type:'text/markdown;charset=utf-8'}))
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+      message.textContent = 'ダウンロードを確認してください'
+      return
+    }
+    target ??= await window.showSaveFilePicker({suggestedName, types})
+    const same = handle && (target === handle || await target.isSameEntry(handle))
+    await writeMarkdown(target, contents, same ? raw : undefined)
+    handle = target
+    filename = target.name
+    raw = contents
+    original = text
+    sample = false
+    $('img').hidden = true
+    stats()
+    message.textContent = editor.value === original ? '保存しました' : '未保存'
+  } catch (error) {
+    message.textContent = editor.value === original ? '' : '未保存'
+    if (error.name !== 'AbortError') {
+      alert('保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。')
+    }
+  } finally {
+    saving = false
+  }
+}
+$('#save').onclick = () => save(false)
+$('#saveAs').onclick = () => {
+  $('#options').hidePopover()
+  save(true)
+}
+
 window.ondragover = event => {
   if (!event.dataTransfer.types.includes('Files')) return
   event.preventDefault()
@@ -156,30 +222,29 @@ window.ondragover = event => {
 window.ondragleave = event => {
   if (!event.relatedTarget) document.body.classList.remove('drag')
 }
-window.ondrop = event => {
+window.ondrop = async event => {
   document.body.classList.remove('drag')
-  if (!event.dataTransfer.files.length) return
+  const file = event.dataTransfer.files[0]
+  if (!file) return
   event.preventDefault()
-  loadFile(event.dataTransfer.files[0])
+  const item = [...event.dataTransfer.items].find(item => item.kind === 'file')
+  const dropped = await item?.getAsFileSystemHandle?.().catch(() => null)
+  loadFile(file, dropped?.kind === 'file' ? dropped : null)
 }
 window.onkeydown = event => {
   if (event.key === 'Escape' && compact.matches) sidebar(false)
   if (!event.metaKey && !event.ctrlKey) return
-  if (event.key.toLowerCase() === 'o') {
-    event.preventDefault()
-    picker.click()
-  }
-  if (event.key === 'Enter') {
-    event.preventDefault()
-    if (editor.hidden) $('#source').click()
-    else preview()
+  switch (event.key.toLowerCase()) {
+    case 'o': event.preventDefault(); $('.open').click(); break
+    case 's': event.preventDefault(); save(event.shiftKey); break
+    case 'enter': event.preventDefault(); setEditing(editor.hidden); break
   }
 }
 window.onbeforeunload = event => {
-  if (editor.value !== original) {
+  if (saving || editor.value !== original) {
     event.preventDefault()
     event.returnValue = true
   }
 }
 stats()
-preview()
+render()

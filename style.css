@@ -81,3 +81,43 @@ footer svg{width:14px;height:14px}
  header button span{display:inline}
  header{gap:8px}
 }
+header{gap:10px}
+header .open{background:var(--soft);color:var(--text);padding:9px 12px;border:1px solid var(--line)}
+header .open:hover{background:var(--tint)}
+.saveGroup{display:flex;background:#684bdd;border-radius:8px;color:white;position:relative}
+.saveGroup button{white-space:nowrap;font-size:13px}
+#save{padding:10px 12px}
+#more{border-left:1px solid #ffffff45;border-radius:0 8px 8px 0;padding:6px}
+#more svg{width:15px}
+#save:hover,#more:hover{background:#5339bc;color:white}
+#options{position:fixed;inset:58px 16px auto auto;margin:0;background:var(--bg);color:var(--ink);padding:5px;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 18px #16143022}
+#message{color:var(--accent)}
+main.editing{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr)}
+.editing textarea{order:-1;min-width:0;padding:26px 5%;border-right:1px solid var(--line);background:var(--soft)}
+.editing .page{padding:26px 6% 70px}
+.editing article{font-size:15px}
+.editing h1{font-size:26px}
+.editing h2{font-size:21px}
+.editing img{display:none}
+@media(max-width:980px){
+ header{gap:4px;padding:0 12px}
+ header button,header .open,#save{padding:8px}
+ main.editing{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr}
+ .editing textarea{border-right:none;border-bottom:1px solid var(--line);padding:16px 5%}
+ .editing .page{padding:18px 5% 40px}
+}
+@media(max-width:780px){
+ header .open span,.modes svg,#filename svg{display:none}
+ .modes span,#save span{display:inline}
+ .brand{font-size:18px;gap:3px}
+ .brand svg{width:24px}
+}
+@media(max-width:560px){
+ .brand,#save span,footer span:last-child{display:none}
+ header button,header .open,#save,#more,.modes button{padding:6px}
+ #filename{border:none;padding:0}
+ header{gap:2px;padding:0 6px}
+}
+@media(max-width:390px){
+ #filename{display:none}
+}
