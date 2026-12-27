@@ -164,16 +164,8 @@ zip と unzip コマンドのある環境で `dev/` から `npm run package` を
 
 実機確認では拡張アイコンから新規タブを開き、使い捨ての文書を作成します。入力中のプレビューと目次を確認し、保存後に開き直して照合します。さらに別名保存で元ファイルが残ること、別のアプリによる変更後は上書きを拒否することを確認します。
 
-## Web版の更新
+## リリース
 
-GitHub Pages は [tomy5/vleet](https://github.com/tomy5/vleet) の `develop` 直下を配信します。この開発リポジトリへの push では更新されません。
+`develop` で開発し、公開するときに `main` へマージします。[GitHub Actions](https://github.com/tomy5/vleet/actions/workflows/vleet.yml) が両ブランチへの push とプルリクエストで型チェック、ビルド、テストを実行します。
 
-ビルドとテストを済ませ、配信するコミットから次のコマンドで Web 版を取り出します。
-
-```sh
-out=$(mktemp -d)
-echo "$out"
-git archive HEAD:extension index.html assets vendor src/app.js src/documents.js src/files.js src/recent.js src/themes.js src/tree.js src/style.css | tar -x -C "$out"
-```
-
-配信リポジトリで `.nojekyll` を残し、上記のファイルとディレクトリを出力先の内容で置き換えます。差分を確認して `develop` にコミットし、push すると公開されます。
+`main` の検証に成功すると、同じビルドから [Web版](https://tomy5.github.io/vleet/) を更新し、拡張機能の `Vleet.zip` を実行結果の Artifacts に保存します。Web版には拡張機能のマニフェストとバックグラウンドスクリプトを含めません。再公開する場合は Actions の「Run workflow」で `main` を選びます。
