@@ -146,6 +146,7 @@ function setupShortcuts() {
     }
     if (event.altKey || !(mac ? event.metaKey : event.ctrlKey)) return
     const key = /^Key[A-Z]$/.test(event.code) ? event.code.slice(-1) : event.key.toUpperCase()
+    if (key === 'P' && !event.shiftKey && !home() && !document.querySelector('dialog[open]')) return
     if (browserKeys.has((event.shiftKey ? 'Shift+' : '') + key)) event.preventDefault()
   })
 }
