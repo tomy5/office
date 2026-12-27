@@ -8,17 +8,16 @@ for (const icon of document.querySelectorAll('svg:not([viewBox])')) {
 const compact = matchMedia('(max-width: 900px)')
 const nav = $('nav')
 const message = $('#message')
-const editor = createEditor($('#reader'), $('textarea').value, () => {
+const editor = createEditor($('#reader'), '', () => {
   stats()
   outline()
   if (!saving) message.textContent = editor.value === original ? '' : '未保存'
 })
 let original = editor.value
 let raw = original
-let filename = 'Welcome.md'
+let filename = 'Untitled.md'
 let handle = null
 let saving = false
-let sample = true
 let active
 
 function sidebar(show) {
@@ -85,7 +84,19 @@ $('#preview').onclick = togglePreview
 
 const tree = createTree($('#tree'), (file,item) => loadFile(file,item.createWritable ? item : null))
 const folderInput = $('#directory')
+const recent = createRecents(async item => {
+  if (item.kind === 'directory') showFolder(item)
+  else await loadFile(await item.getFile(), item)
+})
+function enterWorkspace() {
+  document.body.classList.remove('home')
+  document.title = filename + ' — MarkZ'
+}
 function showFolder(folder) {
+  if (document.body.classList.contains('home')) {
+    replaceDocument('Untitled.md','',null)
+  }
+  if (folder.isSameEntry) recent(folder)
   tree.open(folder)
   sidebar(true)
 }
@@ -100,7 +111,6 @@ folderInput.onchange = () => {
 }
 function stats() {
   const text = editor.value
-  $('#reader').classList.toggle('sample', sample && text === original)
   $('#stats').textContent = Array.from(text).length + ' 文字　 · 　 ' + text.split('\n').length + ' 行'
   $('#filename span').textContent = filename + (original !== text ? ' *' : '')
   document.title = $('#filename span').textContent + ' — MarkZ'
@@ -113,10 +123,11 @@ $('#theme').onclick = () => {
 
 function replaceDocument(name, contents, nextHandle) {
   if (saving || (editor.value !== original && !confirm('未保存の編集内容を破棄しますか？'))) return
+  enterWorkspace()
   editor.value = contents.replace(/^\uFEFF/, '')
   filename = name
   handle = nextHandle
-  sample = false
+  if (handle) recent(handle)
   raw = contents
   original = editor.value
   tree.clear()
@@ -158,7 +169,7 @@ async function save(asCopy) {
   if (saving) return
   const text = editor.value
   const contents = serializeMarkdown(text, raw)
-  const suggestedName = sample ? 'Untitled.md' : filename
+  const suggestedName = filename
   saving = true
   message.textContent = '保存中…'
   try {
@@ -179,7 +190,7 @@ async function save(asCopy) {
     filename = target.name
     raw = contents
     original = text
-    sample = false
+    recent(handle)
     if (!same) tree.clear()
     stats()
     message.textContent = editor.value === original ? '保存しました' : '未保存'
@@ -220,6 +231,7 @@ window.addEventListener('drop', async event => {
 window.addEventListener('keydown', event => {
   if (event.key === 'Escape' && compact.matches) sidebar(false)
   if (!event.metaKey && !event.ctrlKey) return
+  if (document.body.classList.contains('home') && event.key.toLowerCase() !== 'o') return
   if (!['o','s','enter'].includes(event.key.toLowerCase())) return
   event.preventDefault()
   event.stopPropagation()
@@ -235,5 +247,14 @@ window.onbeforeunload = event => {
     event.returnValue = true
   }
 }
-stats()
-outline()
+
+$('#startNew').onclick = () => $('#new').click()
+$('#startFile').onclick = $('#dropZone').onclick = () => $('.open').click()
+$('#startFolder').onclick = () => $('#folderOpen').click()
+$('.brand').onclick = () => {
+  if (!replaceDocument('Untitled.md','',null)) return
+  document.body.classList.add('home')
+  document.title = 'MarkZ'
+  recent()
+  $('#startNew').focus()
+}

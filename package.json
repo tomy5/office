@@ -2,7 +2,7 @@
   "name": "markz",
   "private": true,
   "scripts": {
-    "package": "npm run build && mkdir -p dist && zip -q -FS dist/MarkZ.zip manifest.json background.js files.js tree.js index.html app.js style.css landscape.svg icons/*.png vendor/*",
+    "package": "npm run build && mkdir -p dist && zip -q -FS dist/MarkZ.zip manifest.json background.js files.js tree.js recent.js index.html app.js style.css landscape.svg icons/*.png vendor/*",
     "test": "node --test",
     "build": "esbuild editor.js --bundle --minify --outfile=vendor/editor.min.js"
   },

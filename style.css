@@ -137,7 +137,6 @@ article>:first-child{margin-top:0}
 article pre{white-space:pre}
 article a{cursor:pointer}
 article :is(h2,h3){padding-top:9px}
-#reader.sample article:first-child:before{content:"";display:block;background:center/cover url(landscape.svg);height:clamp(112px,13vw,175px);border-radius:14px;margin-bottom:28px}
 #reader .hljs-keyword,#reader .hljs-built_in,.hljs-selector-tag{color:var(--accent);font-weight:600}
 #reader .hljs-string,.hljs-regexp,.hljs-attr{color:var(--green)}
 #reader .hljs-title,.hljs-name,.hljs-function,.hljs-type{color:var(--blue)}
@@ -163,3 +162,50 @@ aside h2{margin-bottom:8px}
 #preview:after{content:"OFF";font-size:10px;font-weight:700}
 #preview[aria-pressed=true]:after{content:"ON"}
 @media(max-width:560px){#preview{padding:7px}#preview span{display:none}#preview svg{display:block}}
+
+/* 起動画面 */
+.brand{font-weight:700;padding:4px}
+body.home{display:block}
+.home :is(aside,footer,#reader),.home header>:not(#theme),body:not(.home) #start{display:none}
+.home header{position:absolute;right:0;top:12px;padding:0 16px;background:none;border:none;z-index:2}
+.home #theme{border:1px solid var(--line);background:var(--bg);border-radius:50%}
+.home main{height:100%;overflow:auto;isolation:isolate}
+.home main:before{content:"";position:fixed;inset:auto 0 0;height:clamp(140px,20vw,360px);background:center bottom/cover url(landscape.svg);mask-image:linear-gradient(transparent,#000 95%);opacity:.42;z-index:-1;pointer-events:none}
+.dark.home main{background:linear-gradient(145deg,#241f42,#141828 65%,#1c2945)}
+.dark.home main:before{opacity:.24}
+.welcome{width:min(640px,90%);margin:auto;text-align:center;padding:clamp(44px,10vh,115px) 0 60px}
+.welcome h1,.welcome h2,.welcome small,.recentTitle{display:flex;align-items:center;justify-content:center;gap:9px}
+.welcome h1{margin:0;font-size:48px;letter-spacing:-2px;color:var(--ink)}
+.welcome h1 svg{width:56px;height:52px;stroke:none}
+.welcome>p{color:var(--muted);font-size:16px;margin:8px 0 32px}
+#dropZone{width:100%;flex-direction:column;gap:10px;padding:30px 10px;border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--bg));background:color-mix(in srgb,var(--bg) 78%,transparent);border-radius:20px}
+#dropZone:hover{background:var(--tint);border-color:var(--accent)}
+#dropZone svg{width:50px;height:50px;padding:12px;background:var(--tint);color:var(--accent);border-radius:16px;margin-bottom:4px}
+#dropZone strong{font-size:17px;color:var(--ink)}
+#dropZone span,#empty,#clearRecent,.recent time{font-size:13px;color:var(--muted)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 32px}
+.actions button,.recent{background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 10px #38267509}
+.actions button{padding:16px 4px;font-weight:600}
+.actions button:hover,.recent:hover{border-color:var(--accent);color:var(--accent)}
+#startNew{background:linear-gradient(115deg,#7540d9,#415ddd);color:white;border:0}
+#startNew:hover{filter:brightness(1.1)}
+#startFile svg,.recent svg{color:var(--blue)}
+#startFolder svg,.recent.directory svg{color:var(--orange);fill:#ffc55255}
+.recentTitle{justify-content:space-between}
+.recentTitle h2{margin:0;font-size:15px}
+.recentTitle svg{color:var(--accent)}
+#recent{display:grid;gap:6px;margin-top:10px}
+.recent{justify-content:flex-start;text-align:left;padding:12px 16px;width:100%;min-width:0}
+.recent span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.recent time{margin-left:auto;white-space:nowrap}
+#empty{margin:0;padding:18px 4px;background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:12px}
+.welcome small{margin:22px auto 0;width:fit-content;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--soft) 85%,transparent);color:var(--muted)}
+.welcome small svg{width:14px;height:14px}
+@media(max-width:560px){
+ .actions{gap:6px}
+ .actions button{flex-direction:column;font-size:12px}
+ .brand{display:flex;font-size:0;gap:0}
+ #dropZone strong{font-size:15px}
+ .welcome h1{font-size:39px}
+ .welcome h1 svg{width:46px}
+}

@@ -10,10 +10,12 @@
 <script defer src="files.js"></script>
 <script defer src="vendor/editor.min.js"></script>
 <script defer src="tree.js"></script>
+<script defer src="recent.js"></script>
 <script defer src="app.js"></script>
-<body>
+<body class="home">
 <svg hidden xmlns="http://www.w3.org/2000/svg">
 <defs>
+<g id="clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></g>
 <path id="panel" d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16"/>
 <path id="file" d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/>
 <g id="eye"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></g>
@@ -31,8 +33,8 @@
 </svg>
 <header>
 <button id="toggle" title="サイドバーの表示切替" aria-controls="sidebar"><svg><use href="#panel"/></svg></button>
-<strong class="brand"><svg viewBox="0 0 36 32"><path fill="#6950df" d="M1 28 6 4h6l6 12 11-12h6l-5 24h-7l3-13-10 11-6-11-3 13Z"/></svg>MarkZ</strong>
-<span id="filename"><svg><use href="#file"/></svg><span>Welcome.md</span></span>
+<button class="brand" title="起動画面に戻る"><svg viewBox="0 0 36 32"><path id="logo" fill="#6950df" d="M1 28 6 4h6l6 12 11-12h6l-5 24h-7l3-13-10 11-6-11-3 13Z"/></svg>MarkZ</button>
+<span id="filename"><svg><use href="#file"/></svg><span>Untitled.md</span></span>
 <div class="modes">
 <button id="preview" aria-pressed="true" aria-label="プレビュー"><svg><use href="#eye"/></svg><span>プレビュー</span></button>
 </div>
@@ -55,62 +57,26 @@
 </aside>
 <main>
 <div id="reader"></div>
-<textarea hidden aria-label="Markdown ソース" spellcheck="false" placeholder="Markdownを貼り付けてください"># MarkZ へようこそ
-
-MarkZ は、ブラウザで手軽に使える Markdown エディターです。
-ファイルを開くだけで、読みやすく整えた文書を表示します。
-
-## 使い方
-
-- **ファイルを開く** — 右上の「開く」から `.md` ファイルを選択します。
-- **フォルダを開く** — 左側のツリーでファイルを選択できます。
-- **編集する** — 本文をクリックすると、その部分の Markdown を編集できます。
-- **プレビュー** — オフにすると全文を Markdown で編集できます。
-
-> ファイルの内容はブラウザ内で処理され、外部に送信されません。
-
-## Markdown の書き方
-
-### テキスト装飾
-
-**太字**、*斜体*、~~取り消し線~~、`インラインコード` を組み合わせて、文章にメリハリをつけられます。
-
-### リスト
-
-1. コーヒーを淹れる
-2. 好きな本を選ぶ
-3. 窓辺でゆっくり読む
-
-### コードブロック
-
-```javascript
-function greet(name) {
-  return "こんにちは、" + name + "さん！";
-}
-```
-
-### テーブル
-
-| 書き方 | 表示 |
-| --- | --- |
-| `**強調**` | **強調** |
-| `~~削除~~` | ~~削除~~ |
-| `*斜体*` | *斜体* |
-
-### 引用
-
-> 行の先頭に `>` を置くと、引用文として表示されます。
-
-## ショートカット
-
-| 操作 | Mac | Windows |
-| --- | --- | --- |
-| ファイルを開く | ⌘ O | Ctrl O |
-| プレビューのオン・オフ | ⌘ Enter | Ctrl Enter |
-| 保存 | ⌘ S | Ctrl S |
-| 名前を付けて保存 | ⌘ Shift S | Ctrl Shift S |
-
-元のファイルを残すには、保存ボタン横のメニューから「名前を付けて保存」を選びます。</textarea>
+<section id="start" aria-label="起動画面">
+<div class="welcome">
+<h1><svg viewBox="0 0 36 32"><use href="#logo"/></svg>MarkZ</h1>
+<p>Markdownを、もっと手軽に。</p>
+<button id="dropZone">
+<svg><use href="#upload"/></svg>
+<strong>ファイルまたはフォルダをドロップ</strong>
+<span>クリックしてファイルを選択</span>
+</button>
+<div class="actions">
+<button id="startNew"><svg><use href="#plus"/></svg>新規作成</button>
+<button id="startFile"><svg><use href="#file"/></svg>ファイルを開く</button>
+<button id="startFolder"><svg><use href="#folder"/></svg>フォルダを開く</button>
+</div>
+<div class="recentTitle"><h2><svg><use href="#clock"/></svg>最近開いた項目</h2><button id="clearRecent" hidden>履歴を消去</button></div>
+<div id="recent"></div>
+<p id="empty">開いたファイルやフォルダがここに表示されます。</p>
+<small><svg><use href="#lock"/></svg>履歴はこのブラウザ内に保存されます</small>
+</div>
+</section>
 </main>
 <footer><span id="stats"></span><span role="status" id="message"></span><span><svg><use href="#lock"/></svg>ローカル処理</span></footer>
 </body></html>
