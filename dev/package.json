@@ -5,7 +5,7 @@
   "scripts": {
     "package": "npm run build && mkdir -p ../dist && cd ../extension && zip -q -FS ../dist/Vleet.zip manifest.json index.html src/background.js src/files.js src/tree.js src/recent.js src/documents.js src/themes.js src/app.js src/style.css assets/landscape.svg assets/icons/*.png vendor/* && unzip -oq ../dist/Vleet.zip -d ../dist/Vleet",
     "test": "node --import tsx --test",
-    "build": "npm run typecheck && esbuild src/ui/*.ts --outdir=../extension/src --charset=utf8 && tsx scripts/copy-fonts.ts && esbuild samples/index.ts --bundle --loader:.md=text --global-name=VleetSamples --outfile=../extension/vendor/samples.js && esbuild src/editor.ts --bundle --minify --outfile=../extension/vendor/editor.min.js && tsx scripts/build-exports.ts",
+    "build": "npm run typecheck && tsx scripts/icons.ts && esbuild src/ui/*.ts --outdir=../extension/src --charset=utf8 && tsx scripts/copy-fonts.ts && esbuild samples/index.ts --bundle --loader:.md=text --global-name=VleetSamples --outfile=../extension/vendor/samples.js && esbuild src/editor.ts --bundle --minify --outfile=../extension/vendor/editor.min.js && tsx scripts/build-exports.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@lezer/common": "1.5.7",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/chrome": "0.3.10",
     "@types/node": "26.6.12",
     "@types/pdfmake": "0.3.6",

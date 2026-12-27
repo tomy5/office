@@ -141,7 +141,7 @@ npm test
 
 アプリ本体とビルド処理は TypeScript で記述しています。`npm run typecheck` で strict モードの型チェックだけを実行できます。
 
-`npm run build` は型チェック後に esbuild で JavaScript を生成します。`extension/src/*.js` の変更は `dev/src/ui/` の原本に加えて再ビルドしてください。HTML と CSS は `extension/` 内で直接編集します。
+`npm run build` は型チェック後に esbuild で JavaScript を生成します。`extension/src/*.js` の変更は `dev/src/ui/` の原本に加えて再ビルドしてください。アイコンは `dev/icon.svg` を編集すると、ビルド時に 16・32・48・128px の PNG が生成されます。HTML と CSS は `extension/` 内で直接編集します。
 
 ビルド時にCodeMirror と highlight.js を含む `extension/vendor/editor.min.js` を再生成し、Fontsource の WOFF2 ファイルと各ライセンスも同じフォルダにコピーします。依存ライブラリ更新時は `extension/vendor/EDITOR-LICENSES.txt` も同期します。
 

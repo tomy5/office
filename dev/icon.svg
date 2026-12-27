@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vleet" viewBox="0 0 128 128">
+  <title>Vleet</title>
+  <linearGradient id="graphite" x2="1" y2="1">
+    <stop stop-color="#797983"/>
+    <stop offset="0.55" stop-color="#52525B"/>
+    <stop offset="1" stop-color="#303038"/>
+  </linearGradient>
+  <rect width="128" height="128" rx="29" fill="url(#graphite)"/>
+  <path fill="#D0D0DB" d="M86 22H107L78 89H113L106 106H50Z"/>
+  <path fill="white" d="M15 22H36L64 89H78L71 106H50Z"/>
+</svg>
