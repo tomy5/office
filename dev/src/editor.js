@@ -1,3 +1,4 @@
+import {repeatHandlers} from './repeat.mjs'
 import {formatContext, formatTransaction} from './format.mjs'
 import {canSetTitle, styleLines, styleTransaction} from './heading-style.mjs'
 import {EditorState, StateField, StateEffect} from '@codemirror/state'
@@ -206,6 +207,7 @@ window.createEditor = (parent, initial, onChange, onStyle) => {
       canSetTitle(targets,outline), formatContext(state,blocks))
   }
   const extensions = [
+    EditorView.domEventObservers(repeatHandlers()),
     history(), keymap.of([...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage}), syntaxHighlighting(colors),
     EditorView.lineWrapping, placeholder('Markdown を入力してください'),
     EditorView.contentAttributes.of({'aria-label':'Markdown エディター',spellcheck:'false'}),

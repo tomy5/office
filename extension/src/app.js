@@ -267,36 +267,36 @@ function exportName() {
   return filename.replace(/\.(md|mdown|markdown|txt)$/i,'') || 'Untitled'
 }
 
-// Load the Word converter only on the first export, including when opened via file://.
-function loadWord() {
-  if (window.LeetWord) return Promise.resolve(window.LeetWord)
+// Load converters on demand, including when the editor is opened via file://.
+function loadConverter(format) {
+  const key = 'Leet'+format
+  if (window[key]) return Promise.resolve(window[key])
   return new Promise((resolve,reject) => {
     const script = document.createElement('script')
-    script.src = 'vendor/word.min.js'
-    script.onload = () => resolve(window.LeetWord)
+    script.src = 'vendor/'+format.toLowerCase()+'.min.js'
+    script.onload = () => resolve(window[key])
     script.onerror = reject
     document.head.append(script)
   })
 }
 
-$('#word').onclick = async () => {
-  $('#options').hidePopover()
-  const name = exportName()
-  $('#word').disabled = true
-  try {
-    const html = editor.html
-    const word = await loadWord()
-    download(name+'.docx',await word.createWord(html,name))
-  } catch {
-    alert('Word ファイルを作成できませんでした。編集内容は残っています。')
-  } finally {
-    $('#word').disabled = false
+for (const [format,extension] of [['Word','docx'],['PDF','pdf']]) {
+  const button = $('#'+format.toLowerCase())
+  button.onclick = async () => {
+    $('#options').hidePopover()
+    const name = exportName()
+    button.disabled = true
+    try {
+      const html = editor.html
+      const converter = await loadConverter(format)
+      const file = await converter['create'+format](html,name)
+      download(name+'.'+extension,file)
+    } catch {
+      alert(format+' ファイルを作成できませんでした。編集内容は残っています。')
+    } finally {
+      button.disabled = false
+    }
   }
-}
-
-$('#pdf').onclick = () => {
-  $('#options').hidePopover()
-  window.print()
 }
 
 // CodeMirror renders only the viewport. Print the entire Markdown snapshot.
