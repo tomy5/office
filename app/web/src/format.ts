@@ -1,3 +1,4 @@
+import type {SyntaxNode} from '@lezer/common'
 import type {EditorState, ChangeSpec} from '@codemirror/state'
 import type {MarkdownBlock} from './model.ts'
 import {EditorSelection} from '@codemirror/state'
@@ -27,11 +28,50 @@ function transaction(state:EditorState, edits:ChangeSpec, selection?:EditorSelec
 }
 
 function enclosing(state:EditorState, type:string, from:number, to:number) {
-  let node:import("@lezer/common").SyntaxNode | null = syntaxTree(state).resolveInner(from,1)
+  let node:SyntaxNode | null = syntaxTree(state).resolveInner(from,1)
   while (node) {
     if (node.name === type && node.to >= to) return node
     node = node.parent
   }
+}
+
+// Close the outer style at the selection, keeping nested styles on both
+// sides. Whitespace must remain outside Markdown delimiters.
+function removeInline(state:EditorState,node:SyntaxNode,from:number,to:number) {
+  const left = node.firstChild!.to, right = node.lastChild!.from
+  const strip = [{from:node.from,to:left},{from:right,to:node.to}]
+  if (from===to || from<left || to>right || node.name==='InlineCode') return strip
+  const edits:ChangeSpec[] = []
+  for (const start of [true,false]) {
+    const pos = start ? from : to
+    let open = '', close = ''
+    let inner = syntaxTree(state).resolveInner(pos,start ? 1 : -1)
+    while (inner.from>node.from || inner.to<node.to) {
+      if (inner.firstChild && inner.lastChild && Object.values(marks).some(([type])=>type===inner.name)
+          && inner.firstChild.to<=pos && pos<=inner.lastChild.from) {
+        open = state.sliceDoc(inner.from,inner.firstChild.to)+open
+        close += state.sliceDoc(inner.lastChild.from,inner.to)
+      }
+      if (!inner.parent) break
+      inner = inner.parent
+    }
+    if (start) {
+      const prefix = state.sliceDoc(left,from)
+      if (prefix===open) edits.push(strip[0])
+      else {
+        const gap = prefix.match(/\s*$/)![0]
+        edits.push({from:from-gap.length,to:from,insert:close+state.sliceDoc(right,node.to)+gap+open})
+      }
+    } else {
+      const suffix = state.sliceDoc(to,right)
+      if (suffix===close) edits.push(strip[1])
+      else {
+        const gap = suffix.match(/^\s*/)![0]
+        edits.push({from:to,to:to+gap.length,insert:close+gap+state.sliceDoc(node.from,left)+open})
+      }
+    }
+  }
+  return edits
 }
 
 function inlineEdit(state:EditorState, key:keyof typeof marks, from:number, to:number) {
@@ -39,10 +79,7 @@ function inlineEdit(state:EditorState, key:keyof typeof marks, from:number, to:n
   const {doc} = state
   const node = enclosing(state,type,from,to)
   if (node && node.firstChild && node.lastChild) {
-    const left = node.firstChild.to, right = node.lastChild.from
-    if (from === to || (from === left && to === right) || (from === node.from && to === node.to)) {
-      return {remove:true as const, edits:[{from:node.from,to:left},{from:right,to:node.to}]}
-    }
+    return {remove:true as const, edits:removeInline(state,node,from,to)}
   }
   if (key !== 'inline' && enclosing(state,'InlineCode',from,to)) return null
   const value = doc.sliceString(from,to)
@@ -84,7 +121,12 @@ function inlineTransaction(state:EditorState, key:keyof typeof marks, ctx:Return
   if (ctx.code || (ctx.empty && !ctx.active.has(key))) return
   const {from,to,empty,anchor,head} = state.selection.main
   const parts = []
-  for (const {line} of ctx.lines) {
+  // An enclosing style can span several soft line breaks. Split it once.
+  if (ctx.active.has(key)) {
+    const part = inlineEdit(state,key,from,to)
+    if (part) parts.push(part)
+  }
+  for (const {line} of ctx.active.has(key) ? [] : ctx.lines) {
     let start = Math.max(from,line.from), end = Math.min(to,line.to)
     if (!empty) {
       const prefix = line.text.match(/^[ \t]*(?:(?:#{1,6}|[-+*]|\d+[.)]|>)[ \t]+)*/)![0]
@@ -108,7 +150,7 @@ function inlineTransaction(state:EditorState, key:keyof typeof marks, ctx:Return
   }
   // Preserve the entire selection for repeated multi-line commands.
   const changes = state.changes(edits)
-  const a = changes.mapPos(from,-1), b = changes.mapPos(to,1)
+  const a = changes.mapPos(from,remove ? 1 : -1), b = changes.mapPos(to,remove ? -1 : 1)
   return transaction(state,edits,anchor <= head ? EditorSelection.single(a,b) : EditorSelection.single(b,a))
 }
 
