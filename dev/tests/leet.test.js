@@ -63,3 +63,20 @@ test('別フォルダの同名ファイルを区別して開ける', async () =>
   assert.equal(root.items.get('下書き').items.get('README.md').getFile(),files[0])
   assert.equal(root.items.get('README.md').getFile(),files[1])
 })
+
+test('配布用サンプルは原文と一致し、開き直すたびに独立したファイルを返す', async () => {
+  const context = {File}
+  vm.runInNewContext(readExtension('vendor/samples.js'),context)
+  const {first,folder} = context.LeetSamples
+  const items = [...folder.values()]
+  assert.equal(first.name,'Markdown入門.md')
+  assert.ok(items.includes(first))
+  assert.deepEqual(items.map(item => item.name).sort(),fs.readdirSync('samples').filter(name => name.endsWith('.md')).sort())
+  for (const item of items) {
+    const file = await item.getFile()
+    assert.notEqual(file,await item.getFile())
+    assert.equal(file.name,item.name)
+    assert.equal(await file.text(),fs.readFileSync('samples/'+item.name,'utf8'))
+    assert.equal(item.createWritable,undefined)
+  }
+})

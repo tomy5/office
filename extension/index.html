@@ -12,6 +12,7 @@
 <script defer src="src/tree.js"></script>
 <script defer src="src/recent.js"></script>
 <script defer src="src/documents.js"></script>
+<script defer src="vendor/samples.js"></script>
 <script defer src="src/app.js"></script>
 <body class="home">
 <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -28,6 +29,7 @@
 <path id="upload" d="M12 16V3M7 8l5-5 5 5M3 14v6h18v-6"/>
 <path id="lock" d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>
 <path id="saveIcon" d="M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8"/>
+<path id="book" d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
 <path id="plus" d="M12 4v16M4 12h16"/>
 <path id="down" d="m6 9 6 6 6-6"/>
 </defs>
@@ -87,6 +89,7 @@
 <button id="startFile"><svg><use href="#file"/></svg>ファイルを開く</button>
 <button id="startFolder"><svg><use href="#folder"/></svg>フォルダを開く</button>
 </div>
+<button id="startSample"><svg><use href="#book"/></svg>サンプルを開く</button>
 <section id="library" hidden>
 <div class="recentTitle"><h2><svg><use href="#saveIcon"/></svg>ブラウザに保存した文書</h2></div>
 <div id="savedDocuments"></div>

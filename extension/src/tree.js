@@ -13,7 +13,7 @@ function createTree(root, openFile) {
     span.textContent = element.title = name
     element.append(svg,span)
   }
-  function directory(handle) {
+  function directory(handle,current) {
     const node = document.createElement('details')
     const summary = document.createElement('summary')
     const children = document.createElement('div')
@@ -37,6 +37,10 @@ function createTree(root, openFile) {
           }
           const button = document.createElement('button')
           label(button,'file',item.name)
+          if (item === current) {
+            selected = button
+            button.setAttribute('aria-current','true')
+          }
           button.onclick = async () => {
             try {
               if (await openFile(await item.getFile(),item)) {
@@ -54,8 +58,8 @@ function createTree(root, openFile) {
   }
   return {
     clear() { selected?.removeAttribute('aria-current') },
-    open(handle) {
-      const node = directory(handle)
+    open(handle,current) {
+      const node = directory(handle,current)
       root.replaceChildren(node)
       node.open = true
     }

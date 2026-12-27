@@ -421,6 +421,12 @@ window.onbeforeunload = event => {
   }
 }
 
+$('#startSample').onclick = () => {
+  const {folder,first} = LeetSamples
+  if (!replaceDocument(first.name,first.text,null)) return
+  tree.open(folder,first)
+  if (!compact.matches) sidebar(true)
+}
 $('#startNew').onclick = () => $('#new').click()
 $('#startFile').onclick = $('#dropZone').onclick = () => $('.open').click()
 $('#startFolder').onclick = () => $('#folderOpen').click()
