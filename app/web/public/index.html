@@ -17,6 +17,7 @@
 <script defer src="src/documents.js"></script>
 <script defer src="vendor/samples.js"></script>
 <script defer src="src/themes.js"></script>
+<script defer src="src/search.js"></script>
 <script defer src="src/app.js"></script>
 <script defer src="src/shortcuts.js"></script>
 <script defer src="src/pwa.js"></script>
@@ -47,6 +48,7 @@
 <div id="tabStrip"><div id="tabs" role="tablist" aria-label="開いている文書"></div>
 <button id="new" aria-label="タブを追加"><svg><use href="#plus"/></svg></button>
 <div class="historyButtons" role="group" aria-label="編集履歴">
+<button id="find" aria-label="検索と置換" aria-expanded="false" aria-controls="search"><svg><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button>
 <button id="undo" aria-label="元に戻す" disabled><svg><use href="#undoIcon"/></svg></button>
 <button id="redo" aria-label="やり直す" disabled><svg><use href="#undoIcon"/></svg></button>
 </div></div>
@@ -89,6 +91,16 @@
 <nav></nav>
 </aside>
 <main>
+<section id="search" role="search" aria-label="検索と置換" hidden>
+<div><input id="query" type="text" placeholder="検索" aria-label="検索する文字" autocomplete="off">
+<output id="matches" aria-live="polite"></output>
+<button id="previousMatch" aria-label="前の一致" title="前へ（Shift + Enter）">↑</button>
+<button id="nextMatch" aria-label="次の一致" title="次へ（Enter）">↓</button>
+<button id="endSearch" aria-label="検索を閉じる" title="閉じる（Esc）">×</button></div>
+<div><input id="replacement" type="text" placeholder="置換後の文字" aria-label="置換後の文字" autocomplete="off">
+<label><input id="caseSensitive" type="checkbox">大文字・小文字を区別</label>
+<button id="replaceOne">置換</button><button id="replaceAll">すべて置換</button></div>
+</section>
 <div id="reader" role="tabpanel"></div>
 <section id="start" aria-label="起動画面">
 <div class="welcome">

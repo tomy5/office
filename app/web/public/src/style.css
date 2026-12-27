@@ -395,3 +395,17 @@ footer button{padding:4px}
 body:not(.home) #installApp{display:none}
 #settings #offlineStatus{border-bottom:1px solid var(--line);padding-bottom:14px}
 @media(max-width:560px){.home .welcome{padding-top:76px}}
+
+body:not(.home) main{display:flex;flex-direction:column;min-height:0}
+#reader{flex:1}
+#search{background:var(--soft);padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
+#search>div{display:flex;align-items:center;gap:5px;max-width:740px;margin:auto;flex-wrap:wrap}
+#search>div+div{margin-top:6px}
+#search input[type=text]{flex:1;min-width:85px;padding:6px 9px;background:var(--paper);border:1px solid var(--line);border-radius:6px;color:inherit;font:inherit}
+#search label{display:flex;align-items:center;gap:3px}
+#search button{padding:5px 8px;border:1px solid var(--line);background:var(--bg)}
+#search button:hover{background:var(--tint)}
+#search button:disabled{opacity:.45;cursor:default}
+#matches{font-variant-numeric:tabular-nums}
+#reader .searchHit{background:#ffe09a;color:#24232a;box-shadow:0 0 0 1px #ba882f;border-radius:2px}
+@media print{#search{display:none}}

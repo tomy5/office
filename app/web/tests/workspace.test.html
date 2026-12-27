@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vleet 検索・復元</title>
+<pre id="result"></pre>
+<iframe width="1150" height="650" src="../dist/index.html"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const output = document.querySelector('#result')
+function check(ok,name) {
+  if (!ok) throw Error(name)
+  output.textContent+='PASS '+name+'\n'
+}
+async function until(test) {
+  for (let n=0;n<150;n++) {
+    if (await test()) return
+    await new Promise(resolve=>setTimeout(resolve,30))
+  }
+  throw Error(String(test))
+}
+frame.onload = async () => {
+  const win = frame.contentWindow, doc = win.document
+  const find = s=>doc.querySelector(s)
+  const click = s=>find(s).click()
+  const write = (s,text)=>{
+    find(s).value = text
+    find(s).dispatchEvent(new win.Event('input',{bubbles:true}))
+  }
+  const mod = /Mac/.test(win.navigator.platform) ? {metaKey:true} : {ctrlKey:true}
+  const key = (code,options={})=>win.dispatchEvent(new win.KeyboardEvent('keydown',{key:code,code,cancelable:true,...options}))
+  try {
+    const data = new DataTransfer()
+    data.items.add(new File(['# Book\n\n**book** and Book'],'memo.md'))
+    find('#picker').files=data.files
+    find('#picker').dispatchEvent(new Event('change'))
+    await until(()=>find('#reader h1'))
+    key('KeyF',mod)
+    write('#query','Book')
+    check(find('#matches').textContent==='1 / 3' && find('.searchHit').textContent==='Book','プレビューの見出しに移動')
+    click('#nextMatch')
+    check(find('.searchHit').textContent==='book','太字の中に移動')
+    click('#previousMatch')
+    click('#caseSensitive')
+    check(find('#matches').textContent==='1 / 2','大文字・小文字を区別')
+    write('#replacement','本')
+    click('#replaceOne')
+    check(find('#matches').textContent==='1 / 1','一件だけ置換')
+    click('#caseSensitive')
+    win.confirm = ()=>false
+    click('#replaceAll')
+    check(find('#matches').textContent==='1 / 2','一括置換をキャンセル')
+    win.confirm = ()=>true
+    click('#replaceAll')
+    check(find('#matches').textContent==='0 件','すべて置換')
+    key('Escape')
+    click('#undo')
+    click('#preview')
+    const content = ()=>find('.cm-content').textContent
+    check(content().includes('**book** and Book') && content().includes('# 本'),'一括置換だけをUndo')
+    output.textContent+='DONE'
+  } catch (error) { output.textContent+='FAIL '+error.stack }
+}
+</script>

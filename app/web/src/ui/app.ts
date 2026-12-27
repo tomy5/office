@@ -86,6 +86,7 @@ function updateHistoryButtons() {
 }
 const editor = createEditor($('#reader'), '', () => {
   updateHistoryButtons()
+  searchPanel.changed()
   const changed = updateCounts()
   if (changed) updateLabel()
   outline()
@@ -95,6 +96,7 @@ const editor = createEditor($('#reader'), '', () => {
 for (const button of [undoButton,redoButton]) button.onmousedown = event => event.preventDefault()
 undoButton.onclick = () => editor.undo()
 redoButton.onclick = () => editor.redo()
+const searchPanel = setupSearch()
 const exportFonts = setupFonts()
 interface FileTab {
   filename:string
@@ -262,6 +264,7 @@ function updateLabel() {
 
 function showHome() {
   if (saving) return
+  searchPanel.close()
   document.body.classList.add('home')
   document.title = 'Vleet'
   $('#resume').hidden = !tabs.length
@@ -274,6 +277,7 @@ $('#resume').onclick = () => activate(current)
 
 function activate(tab:FileTab) {
   if (saving || browserDialog.open || !tabs.includes(tab)) return false
+  searchPanel.close()
   document.body.classList.remove('home')
   if (current !== tab) {
     if (tabs.includes(current)) {
@@ -315,6 +319,7 @@ function removeTab(tab:FileTab) {
 function closeTab(tab:FileTab) {
   if (saving || browserDialog.open || !tabs.includes(tab)) return
   if (tab.dirty && !confirm('「'+tab.filename+'」の未保存の編集内容を破棄して閉じますか？')) return
+  if (tab===current) searchPanel.close()
   const index = removeTab(tab)
   if (tab !== current) return
   if (tabs.length) activate(tabs[index] ?? tabs[index-1])

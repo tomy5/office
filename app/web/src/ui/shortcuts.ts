@@ -58,6 +58,7 @@ function setupShortcuts() {
     editor.focus()
   }
   group('編集')
+  bind('Mod+F','検索と置換','#find')
   bind('Mod+Z','元に戻す','#undo')
   bind(mac ? 'Mod+Shift+Z' : 'Mod+Y Mod+Shift+Z','やり直す','#redo')
   group('タブ')
@@ -112,6 +113,14 @@ function setupShortcuts() {
   window.addEventListener('keydown',event => {
     if (event.isComposing || event.keyCode === 229 || event.defaultPrevented || event.getModifierState('AltGraph')) return
     if (document.querySelector('dialog[open]')) return
+    if (event.key === 'Escape' && !$('#search').hidden) {
+      event.preventDefault()
+      event.stopPropagation()
+      $('#endSearch').click()
+      return
+    }
+    if (event.target instanceof HTMLInputElement && event.target.closest('#search') &&
+        ['z','y','b','i'].includes(event.key.toLowerCase())) return
     if (event.key === 'Escape') {
       if (narrow.matches) showStyles(false)
       if (compact.matches) sidebar(false)
