@@ -4,7 +4,7 @@ Leet は、Markdown を読みながら同じ画面で書き直せる Chrome 向�
 
 ## 編集画面
 
-![左に目次、中央に開発メモ、右にスタイルが並び、最後の行の一部を太字にした画面](assets/screenshots/editor.jpg)
+![左に目次、中央に開発メモ、右にスタイルが並び、最後の行の一部を太字にした画面](docs/screenshots/editor.jpg)
 
 **文字を選択して、右の「スタイル」で B を押すと、選んだ部分だけが太字になります。** 上の例では「次に試すことを決める。」のうち「次に試すこと」だけを選択しています。
 
@@ -19,13 +19,13 @@ Leet は、Markdown を読みながら同じ画面で書き直せる Chrome 向�
 
 | 起動画面 | 原文表示（ダークモード） |
 | --- | --- |
-| ![新規作成とファイル・フォルダの選択ができる起動画面](assets/screenshots/home.jpg) | ![プレビューをオフにして、同じ開発メモの見出しやコードの記法を表示した画面](assets/screenshots/source.jpg) |
+| ![新規作成とファイル・フォルダの選択ができる起動画面](docs/screenshots/home.jpg) | ![プレビューをオフにして、同じ開発メモの見出しやコードの記法を表示した画面](docs/screenshots/source.jpg) |
 
 ## Chrome への追加
 
-拡張機能をインストールせずに試す場合は、フォルダ内の `index.html` をブラウザで開きます。
+拡張機能をインストールせずに試す場合は、`extension/index.html` をブラウザで開きます。
 
-1. 配布用の Leet.zip を展開し、フォルダを保管します。ソースから使う場合は、このリポジトリのルートも選択できます。
+1. 配布用の Leet.zip を展開し、フォルダを保管します。ソースから使う場合は、`extension/` を選びます。
 2. Chrome で `chrome://extensions/` を開き、デベロッパーモードをオンにします。
 3. 「パッケージ化されていない拡張機能を読み込む」で `manifest.json` のあるフォルダを選びます。
 4. 拡張機能メニューから Leet を選ぶと、新しいタブで開きます。
@@ -68,35 +68,35 @@ HTML は文字として表示し、画像は説明文のみ表示します。外
 
 ## フォルダ構成
 
-起動用の `index.html` と Chrome 拡張用の `manifest.json` はプロジェクト直下に置いています。
-
 | フォルダ | 内容 |
 | --- | --- |
-| `src/` | エディター、ファイル操作、拡張機能の処理、スタイル |
-| `assets/` | アイコン、背景画像、README 用の画面写真 |
-| `vendor/` | 同梱ライブラリ、フォント、ライセンス |
-| `scripts/` | ビルド用スクリプト |
-| `tests/` | 自動テストとブラウザ確認用ページ |
-| `dist/` | 配布用の拡張機能と ZIP |
+| `extension/` | Chrome に読み込む拡張機能本体。画面、スクリプト、画像、フォント、ライブラリとライセンスを含みます。 |
+| `dev/` | エディターのビルド前のソース、npm の設定、ビルド用スクリプト、テスト |
+| `docs/screenshots/` | README 用の画面写真 |
+| `dist/` | 配布用の拡張機能と ZIP（生成物） |
 
 ## 開発
 
-`npm run build` は `scripts/copy-fonts.js` を使って Fontsource の WOFF2 ファイルと各ライセンスを `vendor/` にコピーします。
-
-Markdown の解析には markdown-it のブラウザ版を同梱しています。更新時は依存バージョンとロックファイルを更新し、以下の手順で配布物とライセンスを同期します。
+Node.js 22 以降を使います。リポジトリ直下から次の手順でテストとビルドを実行します。
 
 ```sh
+cd dev
 npm ci --ignore-scripts
-cp node_modules/markdown-it/dist/browser/markdown-it.umd.min.js vendor/
-cp node_modules/markdown-it/LICENSE vendor/
+npm test
 npm run build
-node --check src/app.js
 ```
 
-`src/editor.js`、`src/format.mjs` または `src/heading-style.mjs` を変更したら `npm run build` で CodeMirror と highlight.js を含む vendor/editor.min.js を再生成します。依存ライブラリ更新時は vendor/EDITOR-LICENSES.txt も同期します。
+`dev/src/` を変更したら、`dev/` で `npm run build` を実行します。CodeMirror と highlight.js を含む `extension/vendor/editor.min.js` を再生成し、Fontsource の WOFF2 ファイルと各ライセンスも同じフォルダにコピーします。依存ライブラリ更新時は `extension/vendor/EDITOR-LICENSES.txt` も同期します。
 
-`tests/tree.test.html` を開くと、サンプルの階層でツリーの展開と文書の切り替えを確認できます。
+Markdown の解析には markdown-it のブラウザ版を同梱しています。更新時は依存バージョンとロックファイルを更新し、`dev/` で以下を実行します。
 
-Node.js 22 以降で `npm test` を実行します。配布用 ZIP は zip と unzip コマンドのある環境で `npm run package` により dist/Leet.zip に生成し、dist/Leet/ に展開します。
+```sh
+cp node_modules/markdown-it/dist/browser/markdown-it.umd.min.js ../extension/vendor/
+cp node_modules/markdown-it/LICENSE ../extension/vendor/
+```
+
+`dev/tests/tree.test.html` を開くと、サンプルの階層でツリーの展開と文書の切り替えを確認できます。
+
+zip と unzip コマンドのある環境で `dev/` から `npm run package` を実行すると、リポジトリ直下の `dist/Leet.zip` に配布用 ZIP を生成し、`dist/Leet/` に展開します。
 
 実機確認では拡張アイコンから新規タブを開き、使い捨ての文書を作成します。入力中のプレビューと目次を確認し、保存後に開き直して照合します。さらに別名保存で元ファイルが残ること、別のアプリによる変更後は上書きを拒否することを確認します。

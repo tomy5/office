@@ -9,9 +9,9 @@ const families = {
 for (const [pkg, faces] of Object.entries(families)) {
   const name = pkg.split('/')[1]
   const dir = 'node_modules/' + pkg
-  copyFileSync(dir + '/LICENSE', 'vendor/' + name + '-LICENSE.txt')
+  copyFileSync(dir + '/LICENSE', '../extension/vendor/' + name + '-LICENSE.txt')
   for (const face of faces) {
     const file = name + '-' + face + '.woff2'
-    copyFileSync(dir + '/files/' + file, 'vendor/' + file)
+    copyFileSync(dir + '/files/' + file, '../extension/vendor/' + file)
   }
 }

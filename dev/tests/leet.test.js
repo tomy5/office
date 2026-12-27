@@ -2,18 +2,19 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
+const readExtension = path => fs.readFileSync(require('node:path').resolve(__dirname,'../../extension',path),'utf8')
 const files = {TextDecoder}
-vm.runInNewContext(fs.readFileSync('src/files.js','utf8'), files)
+vm.runInNewContext(readExtension('src/files.js'), files)
 
 test('ツールバーから拡張内のタブを作成する', () => {
-  const manifest = require('../manifest.json')
+  const manifest = require('../../extension/manifest.json')
   let click, opened
   const chrome = {
     action:{onClicked:{addListener(fn){click = fn}}},
     runtime:{getURL:path => 'chrome-extension://test/' + path},
     tabs:{create:({url}) => {opened = url}}
   }
-  vm.runInNewContext(fs.readFileSync(manifest.background.service_worker,'utf8'), {chrome})
+  vm.runInNewContext(readExtension(manifest.background.service_worker), {chrome})
   click()
   assert.equal(opened, 'chrome-extension://test/index.html')
 })
@@ -54,7 +55,7 @@ test('書き込みの確定失敗を呼び出し元に伝える', async () => {
 
 test('別フォルダの同名ファイルを区別して開ける', async () => {
   const context = {}
-  vm.runInNewContext(fs.readFileSync('src/tree.js','utf8'), context)
+  vm.runInNewContext(readExtension('src/tree.js'), context)
   const files = ['資料/下書き/README.md','資料/README.md'].map(webkitRelativePath =>
     ({name:'README.md',webkitRelativePath}))
   const root = context.directoryFromFiles(files)
