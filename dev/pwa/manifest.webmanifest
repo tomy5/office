@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Vleet",
+  "short_name": "Vleet",
+  "description": "Markdownをライブプレビューしながら編集し、PDFやWordにも保存できるエディター",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f9f9fa",
+  "theme_color": "#e5e5ea",
+  "icons": [
+    {"src":"assets/icons/192.png","sizes":"192x192","type":"image/png"},
+    {"src":"assets/icons/512.png","sizes":"512x512","type":"image/png"},
+    {"src":"assets/icons/maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "file_handlers": [
+    {"action":"./","accept":{"text/markdown":[".md",".markdown",".mdown"]}}
+  ],
+  "launch_handler": {"client_mode":"navigate-new"}
+}

@@ -35,17 +35,10 @@ jobs:
           path: dist/Vleet.zip
           archive: false
           if-no-files-found: error
-      - name: Prepare web editor
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: |
-          mkdir -p site/src
-          cd dist/Vleet
-          cp -R index.html assets vendor ../../site/
-          cp src/{app,documents,files,recent,shortcuts,themes,tree}.js src/style.css ../../site/src/
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
-          path: site
+          path: dist/site
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
