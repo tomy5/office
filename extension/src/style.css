@@ -1,3 +1,4 @@
+@font-face{font-family:"Outfit";font-style:normal;font-weight:700;font-display:swap;src:url("../vendor/outfit-latin-700-normal.woff2") format("woff2")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("../vendor/inter-latin-wght-normal.woff2") format("woff2")}
 @font-face{font-family:"Inter";font-style:italic;font-weight:100 900;font-display:swap;src:url("../vendor/inter-latin-wght-italic.woff2") format("woff2")}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url("../vendor/jetbrains-mono-latin-wght-normal.woff2") format("woff2")}
@@ -54,7 +55,8 @@ svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.8;fill:n
 button{background:none;border:none;font:inherit;font-weight:500;color:inherit;border-radius:8px;cursor:pointer;padding:9px;justify-content:center}
 button:hover{background:var(--tint);color:var(--accent)}
 #toggle{margin-left:-8px}
-.brand{font-size:23px;color:var(--ink);letter-spacing:-1px}
+.brand,.welcome h1{font-family:Outfit,var(--ui);font-weight:700;letter-spacing:-.0167em}
+.brand{font-size:23px;color:var(--ink)}
 .brand img{width:30px;height:auto}
 #filename{border-left:1px solid var(--line);padding-left:22px;margin-left:6px;height:24px;min-width:0}
 #filename span,nav button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -194,7 +196,7 @@ aside h2{margin-bottom:8px}
 @media(max-width:560px){#preview{padding:7px}#preview span{display:none}#preview svg{display:block}}
 
 /* 起動画面 */
-.brand{font-weight:700;padding:4px}
+.brand{padding:4px}
 body.home{display:block}
 .home :is(aside,footer,#reader),.home header>:not(#theme),body:not(.home) #start{display:none}
 .home header{position:absolute;right:0;top:12px;padding:0 16px;background:none;border:none;z-index:2}
@@ -205,7 +207,7 @@ body.home{display:block}
 .dark.home main:before{opacity:.23}
 .welcome{width:min(640px,90%);margin:auto;text-align:center;padding:clamp(44px,10vh,115px) 0 60px}
 .welcome h1,.welcome h2,.welcome small,.recentTitle{display:flex;align-items:center;justify-content:center;gap:9px}
-.welcome h1{margin:0 0 32px;line-height:1.2;font-size:48px;letter-spacing:-2px;color:var(--ink)}
+.welcome h1{margin:0 0 32px;line-height:1.2;font-size:48px;color:var(--ink)}
 .welcome h1 img{width:48px;height:auto}
 #dropZone{width:100%;flex-direction:column;gap:10px;padding:30px 10px;border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--bg));background:color-mix(in srgb,var(--bg) 78%,transparent);border-radius:20px}
 #dropZone:hover{background:var(--tint);border-color:var(--accent)}

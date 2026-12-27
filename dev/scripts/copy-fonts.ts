@@ -1,6 +1,7 @@
 // Copy only the WOFF2 faces used by style.css, with each family's license.
 import {copyFileSync} from 'node:fs'
 const families = {
+  '@fontsource/outfit': ['latin-700-normal'],
   '@fontsource-variable/inter': ['latin-wght-normal', 'latin-wght-italic'],
   '@fontsource-variable/jetbrains-mono': ['latin-wght-normal', 'latin-wght-italic'],
   '@fontsource-variable/noto-sans-jp': ['japanese-wght-normal'],
