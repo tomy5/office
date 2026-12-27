@@ -90,7 +90,7 @@ const recent = createRecents(async item => {
 })
 function enterWorkspace() {
   document.body.classList.remove('home')
-  document.title = filename + ' — MarkZ'
+  document.title = filename + ' — Leet'
 }
 function showFolder(folder) {
   if (document.body.classList.contains('home')) {
@@ -113,7 +113,7 @@ function stats() {
   const text = editor.value
   $('#stats').textContent = Array.from(text).length + ' 文字　 · 　 ' + text.split('\n').length + ' 行'
   $('#filename span').textContent = filename + (original !== text ? ' *' : '')
-  document.title = $('#filename span').textContent + ' — MarkZ'
+  document.title = $('#filename span').textContent + ' — Leet'
 }
 $('#theme').onclick = () => {
   const dark = document.body.classList.toggle('dark')
@@ -254,7 +254,7 @@ $('#startFolder').onclick = () => $('#folderOpen').click()
 $('.brand').onclick = () => {
   if (!replaceDocument('Untitled.md','',null)) return
   document.body.classList.add('home')
-  document.title = 'MarkZ'
+  document.title = 'Leet'
   recent()
   $('#startNew').focus()
 }

@@ -7,6 +7,7 @@ function createRecents(reopen) {
   const clear = document.querySelector('#clearRecent')
   const note = document.querySelector('.welcome small')
   const database = new Promise((resolve,reject) => {
+    // 既存の履歴を引き継ぐため、データベース名は変更しない。
     const request = indexedDB.open('MarkZ',1)
     request.onupgradeneeded = () => request.result.createObjectStore('history')
     request.onsuccess = () => resolve(request.result)

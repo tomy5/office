@@ -40,7 +40,7 @@ button{background:none;border:none;font:inherit;font-weight:500;color:inherit;bo
 button:hover{background:var(--tint);color:var(--accent)}
 #toggle{margin-left:-8px}
 .brand{font-size:23px;color:var(--ink);letter-spacing:-1px}
-.brand svg{width:32px;height:32px;stroke:none}
+.brand img{width:30px;height:auto}
 #filename{border-left:1px solid var(--line);padding-left:22px;margin-left:6px;height:24px;min-width:0}
 #filename span,nav button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #filename svg,#tree button svg{color:var(--blue)}
@@ -101,7 +101,7 @@ footer svg{width:14px;height:14px}
  header button span,#filename svg{display:none}
  #filename{font-size:12px;margin:0}
  .brand{font-size:18px;gap:4px}
- .brand svg{width:25px}
+ .brand img{width:25px}
  header{gap:4px;padding:0 10px}
  header button,.open,.modes button{padding:7px}
  article{font-size:15px}
@@ -131,7 +131,7 @@ header .open:hover{background:var(--tint)}
  header .open span,.modes svg,#filename svg{display:none}
  .modes span,#save span{display:inline}
  .brand{font-size:18px;gap:3px}
- .brand svg{width:24px}
+ .brand img{width:24px}
 }
 @media(max-width:560px){
  .brand,#save span,footer span:last-child{display:none}
@@ -181,7 +181,6 @@ aside h2{margin-bottom:8px}
 @media(max-width:560px){#preview{padding:7px}#preview span{display:none}#preview svg{display:block}}
 
 /* 起動画面 */
-#logo{fill:var(--accent)}
 .brand{font-weight:700;padding:4px}
 body.home{display:block}
 .home :is(aside,footer,#reader),.home header>:not(#theme),body:not(.home) #start{display:none}
@@ -193,9 +192,8 @@ body.home{display:block}
 .dark.home main:before{opacity:.23}
 .welcome{width:min(640px,90%);margin:auto;text-align:center;padding:clamp(44px,10vh,115px) 0 60px}
 .welcome h1,.welcome h2,.welcome small,.recentTitle{display:flex;align-items:center;justify-content:center;gap:9px}
-.welcome h1{margin:0;line-height:1.2;font-size:48px;letter-spacing:-2px;color:var(--ink)}
-.welcome h1 svg{width:56px;height:52px;stroke:none}
-.welcome>p{color:var(--muted);font-size:16px;margin:8px 0 32px}
+.welcome h1{margin:0 0 32px;line-height:1.2;font-size:48px;letter-spacing:-2px;color:var(--ink)}
+.welcome h1 img{width:48px;height:auto}
 #dropZone{width:100%;flex-direction:column;gap:10px;padding:30px 10px;border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--bg));background:color-mix(in srgb,var(--bg) 78%,transparent);border-radius:20px}
 #dropZone:hover{background:var(--tint);border-color:var(--accent)}
 #dropZone svg{width:50px;height:50px;padding:12px;background:var(--tint);color:var(--accent);border-radius:16px;margin-bottom:4px}
@@ -224,5 +222,5 @@ body.home{display:block}
  .brand{display:flex;font-size:0;gap:0}
  #dropZone strong{font-size:15px}
  .welcome h1{font-size:39px}
- .welcome h1 svg{width:46px}
+ .welcome h1 img{width:46px}
 }
