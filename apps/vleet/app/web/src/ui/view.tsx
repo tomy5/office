@@ -1,3 +1,5 @@
+import {Confirmation} from './Confirmation'
+export {ask,notify} from './Confirmation'
 import {GitHistory} from './GitHistory'
 import {PanelResizer} from '@office/core/panels'
 import {formatShortcut} from '@office/core/keyboard'
@@ -5,7 +7,7 @@ import {Palette} from '@office/core/palette'
 import type {Command} from '@office/core/commands'
 import {Icons} from '@office/icons/vleet'
 import {glyphs} from '@office/icons/common'
-import {SettingRow, PanelButton, DialogActions, OfficeButton, ShortcutHint} from '@office/core/controls'
+import {PanelButton, DialogActions, OfficeButton, ShortcutHint} from '@office/core/controls'
 export {getPreference, setPreference} from '@office/core/preferences'
 import {useState, useLayoutEffect} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -65,7 +67,7 @@ async function installApp() {
   try {
     await prompt?.prompt()
   } catch {
-    alert('ブラウザのメニューからインストールしてください。')
+    await VleetUI.notify('ブラウザのメニューからインストールしてください。','インストール方法')
   }
 }
 
@@ -94,7 +96,7 @@ function Header() {
           <use href="#panel" />
         </svg>
       </PanelButton>
-      <button className="brand" onClick={() => showHome()} title="起動画面に戻る">
+      <button className="brand" onClick={() => showHome()} data-hint="起動画面に戻る">
         <img src="assets/icons/128.png" alt="" />
         Vleet
       </button>
@@ -142,11 +144,11 @@ function Header() {
         ブラウザ内
       </small>
       <div className="modes">
-        <button id="preview" onClick={() => togglePreview()} aria-pressed={live} aria-label="プレビュー">
+        <button id="preview" onClick={() => togglePreview()} aria-pressed={live} aria-label={live?'通常モード（ソースに切り替え）':'ソースモード（通常に切り替え）'}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <use href="#eye" />
           </svg>
-          <span>プレビュー</span>
+          <span>{live?'通常':'ソース'}</span>
         </button>
       </div>
       <button id="installApp" onClick={() => installApp()} hidden={!prompt}>
@@ -163,7 +165,7 @@ function Header() {
           <use href={dark ? '#sun' : '#moon'} />
         </svg>
       </button>
-      <button className="open" onClick={() => openFiles()} title="ファイルを開く">
+      <button className="open" onClick={() => openFiles()} data-hint="ファイルを開く">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <use href="#folder" />
         </svg>
@@ -176,7 +178,7 @@ function Header() {
           </svg>
           <span>保存</span>
         </button>
-        <button id="more" title="保存方法" popoverTarget="options">
+        <button id="more" aria-label="保存方法" data-hint="保存方法" popoverTarget="options">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <use href="#down" />
           </svg>
@@ -252,7 +254,7 @@ function Tabs() {
           aria-controls="reader"
           aria-selected={active}
           tabIndex={active ? 0 : -1}
-          title={tab.filename + (tab.dirty ? ' *' : '')}
+          data-hint={tab.filename + (tab.dirty ? ' *' : '')}
           aria-label={tab.filename + (tab.dirty ? ' 未保存' : '')}
           onClick={() => activate(tab)}
           onKeyDown={(event) => tabKey(tab, event.nativeEvent)}
@@ -261,8 +263,7 @@ function Tabs() {
         </button>
         <button
           className="closeTab"
-          title={active ? undefined : '閉じる'}
-          data-hint="現在のタブを閉じる"
+          data-hint={active ? '現在のタブを閉じる' : '閉じる'}
           data-keys={active ? formatShortcut(closeShortcut) : undefined}
           tabIndex={-1}
           aria-label={tab.filename + ' を閉じる'}
@@ -305,10 +306,10 @@ function BrowserDialog() {
       id="browserDialog"
       aria-labelledby="browserHeading"
     >
-      <form onSubmit={(e) => submitBrowser(e.nativeEvent)} id="browserForm">
+      <form noValidate onSubmit={(e) => submitBrowser(e.nativeEvent)} id="browserForm">
         <h2 id="browserHeading">ブラウザに保存</h2>
         <label htmlFor="browserName">文書名</label>
-        <input id="browserName" disabled={busy} required maxLength={180} autoComplete="off" />
+        <input id="browserName" disabled={busy} aria-describedby="browserWarning" aria-invalid={!!warning} required maxLength={180} autoComplete="off" />
         <p>このブラウザの起動画面から開けます。サイトデータを消去すると、保存した文書も消えることがあります。</p>
         <p id="browserWarning" role="alert">
           {warning}
@@ -364,14 +365,47 @@ function Sidebar() {
 function Outline() {
   const headings = outlineState.useValue()
   const active = currentHeading.useValue()
+  const [drag,setDrag]=useState<{source:number,doc:typeof editor.doc}>()
+  const [line,setLine]=useState<number>()
+  function clear() {
+    setDrag(undefined)
+    setLine(undefined)
+  }
+  function destination(event:React.DragEvent<HTMLButtonElement>,target:number) {
+    if(!drag || drag.doc!==editor.doc) return
+    const rect=event.currentTarget.getBoundingClientRect()
+    const after=event.clientY>=rect.top+rect.height/2
+    const plan=editor.headingPlacement(drag.source,target,after)
+    if(!plan) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect='move'
+    return {...plan,after}
+  }
   return (
-    <nav>
+    <nav aria-label="目次" onDragLeave={e=>{
+      if(!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) setLine(undefined)
+    }}>
       {headings.length
         ? headings.map(({name, level}, i) => (
             <button
               key={i}
-              title={name}
+              data-hint={name+'（ドラッグで同じレベルの見出しの前後に移動）'}
               data-level={level}
+              draggable
+              data-moving={drag?.source===i || undefined}
+              data-insert={line===i?'before':line===headings.length && i===line-1?'after':undefined}
+              onDragStart={e=>{
+                e.dataTransfer.effectAllowed='move'
+                e.dataTransfer.setData('application/x-vleet-section',String(i))
+                setDrag({source:i,doc:editor.doc})
+              }}
+              onDragOver={e=>setLine(destination(e,i)?.dest)}
+              onDragEnd={clear}
+              onDrop={e=>{
+                const plan=destination(e,i)
+                if(plan && drag) reorderHeading(drag.source,i,plan.after)
+                clear()
+              }}
               style={{paddingLeft: 9 + 10 * (level - 1)}}
               aria-current={i === active || undefined}
               onClick={() => jumpToHeading(i)}
@@ -474,6 +508,18 @@ function Styles() {
   )
 }
 
+function FontOptions({id,label}:{id:string,label:string}) {
+  return <div className="font-row" role="radiogroup" aria-label={label} id={id}>
+    <span>{label}</span>
+    <div>{['ゴシック体','明朝体'].map(name=>
+      <label key={name}>
+        <input type="radio" name={id} value={name} />
+        <span>{name}</span>
+      </label>
+    )}</div>
+  </div>
+}
+
 function Settings() {
   return (
     <dialog onChange={() => fontSettings.changed()} id="settings" aria-labelledby="settingsTitle">
@@ -483,20 +529,8 @@ function Settings() {
       </p>
       <h3>フォント</h3>
       <p>すべてのタブと、PDF・Wordの書き出しに適用されます。</p>
-      <SettingRow>
-        見出し
-        <select id="headingFont">
-          <option>ゴシック体</option>
-          <option>明朝体</option>
-        </select>
-      </SettingRow>
-      <SettingRow>
-        本文
-        <select id="bodyFont">
-          <option>ゴシック体</option>
-          <option>明朝体</option>
-        </select>
-      </SettingRow>
+      <FontOptions id="headingFont" label="見出し" />
+      <FontOptions id="bodyFont" label="本文" />
       <a
         className="handbook"
         href="docs/index.html"
@@ -565,7 +599,7 @@ function Footer() {
       <button
         id="openSettings"
         onClick={() => fontSettings.open()}
-        title="設定"
+        data-hint="設定"
         aria-label="設定"
         aria-haspopup="dialog"
         aria-controls="settings"
@@ -595,6 +629,7 @@ export function App() {
       <Icons />
       <Header />
       <BrowserDialog />
+      <Confirmation />
       <Sidebar />
       <PanelEdge side="left" />
       <main>
@@ -608,7 +643,7 @@ export function App() {
       <Keys />
       <article id="printDocument" />
       <Footer />
-      <ShortcutHint id="shortcutHint" />
+      <ShortcutHint includeHints id="shortcutHint" />
     </>
   )
 }

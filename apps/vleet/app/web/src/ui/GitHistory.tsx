@@ -1,4 +1,6 @@
+import {Choice} from './Choice'
 import {useRef,useState} from 'react'
+import {ask} from './Confirmation'
 import {glyphs} from '@office/icons/common'
 import {folder} from './FolderTree'
 import type {History,Revision,repository,differences} from './git'
@@ -123,7 +125,8 @@ export function GitHistory() {
   }
   async function write(s:Session) {
     const count=amount
-    if(count>1 && !confirm('最新の '+count+' 件を 1 件にまとめてブランチの履歴を書き換えます。元の履歴は退避ブランチに残します。共有済みの履歴には使用しないでください。続けますか？')) return
+    if(count>1 && !await ask({title:'記録をまとめますか？',action:'まとめる',danger:true,
+      message:'最新の '+count+' 件を 1 件にまとめ、履歴を書き換えます。元の履歴は退避ブランチに残ります。共有済みの履歴には使用しないでください。'})) return
     if(!s.browser && s.root.requestPermission && await s.root.requestPermission({mode:'readwrite'})!=='granted') throw Error('フォルダの書き込み権限が必要です。')
     await navigator.locks.request('vleet-local-git',async()=>{
       active(s)
@@ -148,7 +151,9 @@ export function GitHistory() {
   async function restore(s:Session,item:Revision) {
     const raw=await s.repo.text(item.blob)
     active(s)
-    if(!confirm('「'+label(item)+'」を編集画面に復元します。保存するまでファイルは変わりません。'+(current.dirty?' 未保存の編集は「元に戻す」で戻せます。':''))) return
+    if(!await ask({title:'この記録を復元しますか？',action:'復元',
+      message:'「'+label(item)+'」を編集画面に復元します。保存するまで文書は変わりません。'+(current.dirty?' 今の編集は「元に戻す」で戻せます。':'')})) return
+    active(s)
     dialog.current!.close()
     editor.replace(0,editor.doc.length,raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'))
     editor.focus()
@@ -181,7 +186,9 @@ export function GitHistory() {
       }
       await navigator.locks.request('vleet-local-git',{signal:abort.signal},async()=>{
         active(s)
-        const result=await s.repo.sync(expected,connection,direction,summary=>confirm(summary),guard)
+        const result=await s.repo.sync(expected,connection,direction,summary=>ask(direction==='push'
+          ? {title:'GitHub に送信しますか？',message:summary,action:'Push'}
+          : {title:'GitHub から取り込みますか？',message:summary,action:'Pull'}),guard)
         if(!result) return
         setNotice(result)
         if(direction==='pull' && s.browser) await refresh(s)
@@ -239,10 +246,10 @@ export function GitHistory() {
         </div>}
         {!session.path && <p>このフォルダに GitHub から Pull できます。文書ごとの履歴を見るには、左のツリーで文書を開いてください。</p>}
         {session.path && <><form className="git-form" onSubmit={e=>{e.preventDefault(); if(enabled&&description.trim()) void run(()=>write(session))}}>
-          <select aria-label="記録の操作" value={amount} disabled={!enabled} onChange={e=>setAmount(Number(e.target.value))}>
-            <option value="1">新しい記録</option>
-            {Array.from({length:Math.max(0,log.combinable-1)},(_,i)=><option key={i} value={i+2}>最新 {i+2} 件をまとめる</option>)}
-          </select>
+          <Choice label="記録の操作" value={String(amount)} disabled={!enabled} onChange={value=>setAmount(Number(value))}
+            options={Array.from({length:Math.max(1,log.combinable)},(_,i)=>({
+              value:String(i+1),label:i===0?'新しい記録':'最新 '+(i+1)+' 件をまとめる'
+            }))}/>
           <input placeholder={amount>1?'まとめた記録の説明':'変更の説明'} aria-label="記録の説明" value={description}
             onChange={e=>setDescription(e.target.value)} disabled={!enabled} maxLength={240}/>
           <button className="git-primary" disabled={!enabled||!description.trim()}>{amount>1?'まとめる':session.tab.dirty?'保存して記録':'変更を記録'}</button>
@@ -262,14 +269,14 @@ export function GitHistory() {
           </div>
           <div className="git-comparison">
             <div className="git-target">
-              <span title={left?.message}>{left?left.oid.slice(0,7):'空の文書'} →</span>
-              <select aria-label="比較先" value={right?.oid??''} disabled={busy||!left} onChange={e=>{
-                const target=log.entries.find(item=>item.oid===e.target.value)
-                void run(()=>compare(session,left,target))
-              }}>
-                <option value="">現在の編集内容</option>
-                {log.entries.map(item=><option key={item.oid} value={item.oid} disabled={item===left}>{label(item)}</option>)}
-              </select>
+              <span data-hint={left?.message}>{left?left.oid.slice(0,7):'空の文書'} →</span>
+              <Choice label="比較先" value={right?.oid??''} disabled={busy||!left}
+                options={[{value:'',label:'現在の編集内容'},...log.entries.map(item=>({
+                  value:item.oid,label:label(item),disabled:item===left
+                }))]} onChange={value=>{
+                  const target=log.entries.find(item=>item.oid===value)
+                  void run(()=>compare(session,left,target))
+                }}/>
               {left && <button disabled={busy} onClick={()=>run(()=>restore(session,left))}>選択した記録を復元</button>}
             </div>
             <Diff changes={changes}/>

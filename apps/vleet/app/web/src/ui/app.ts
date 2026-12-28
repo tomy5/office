@@ -6,7 +6,6 @@ function $<T extends HTMLElement = HTMLElement>(selector:string):T {
 }
 function setHint(button:HTMLElement,label:string) {
   button.dataset.hint = label
-  button.removeAttribute('title')
 }
 
 const compact = matchMedia('(max-width: 900px)')
@@ -93,6 +92,14 @@ function toggleSidebar() {
 function highlight(index:number) {
   VleetUI.currentHeading.set(index)
 }
+function reorderHeading(source:number,target:number,after:boolean) {
+  const moved=editor.moveHeading(source,target,after)
+  if(moved===undefined) {
+    message.set('移動できません。見出しやコードブロックの区切りを確認してください。')
+    return
+  }
+  jumpToHeading(moved)
+}
 function jumpToHeading(index:number) {
   editor.jump(editor.headings[index].from)
   highlight(index)
@@ -131,15 +138,15 @@ $('#reader').onclick = event => {
         if (href === id || href === encodeURI(id)) return editor.jump(from)
       }
     }
-    alert('リンク先の見出しが見つかりません。')
+    void VleetUI.notify('リンク先の見出しが見つかりません。','リンクを開けません')
   } else if (/^(https?:\/\/|mailto:)/i.test(href)) window.open(href,'_blank','noopener,noreferrer')
-  else alert('相対パスやローカルファイルへのリンクは開けません。')
+  else void VleetUI.notify('相対パスやローカルファイルへのリンクは開けません。','リンクを開けません')
 }
 
 function togglePreview() {
   editor.preview = !editor.preview
   VleetUI.preview.set(editor.preview)
-  if (!editor.preview) editor.focus()
+  editor.focus()
 }
 
 const tree = createTree(loadFile)
@@ -291,9 +298,14 @@ function restoredCopyName(name:string) {
   return copy
 }
 
-function closeTab(tab:FileTab) {
+async function closeTab(tab:FileTab) {
   if (saving || browserDialog.open || !tabs.includes(tab)) return
-  if (tab.dirty && !confirm('「'+tab.filename+'」を保存せずに閉じますか？ 下書きは削除されますが、この画面では最近閉じたタブを復元できます。')) return
+  if (tab.dirty) {
+    const original=tab.original
+    if (!await VleetUI.ask({title:'変更を保存せずに閉じますか？',action:'保存せずに閉じる',danger:true,
+      message:'「'+tab.filename+'」の下書きは削除されます。この画面を開いている間は「閉じたタブを復元」から戻せます。'})) return
+    if (saving || !tabs.includes(tab) || original!==tab.original) return
+  }
   if (tab===current) {
     searchPanel.close()
     tab.snapshot = editor.snapshot()
@@ -344,13 +356,18 @@ async function findOpenFile(source:TreeFile) {
     if (tab.handle && 'isSameEntry' in source && await source.isSameEntry(tab.handle)) return tab
   }
 }
-function reopenDocument(tab:FileTab,raw:string,revision?:string) {
+async function reopenDocument(tab:FileTab,raw:string,revision?:string) {
   if (!activate(tab)) return false
   if (tab.raw===raw) {
     tab.browserRevision = revision
     return true
   }
-  if (tab.dirty && !confirm('「'+tab.filename+'」が外部で更新されました。\nOK で未保存の編集を破棄して最新の内容を読み込みます。\nキャンセルで編集内容を残します。')) return true
+  if (tab.dirty) {
+    const doc=editor.doc
+    if (!await VleetUI.ask({title:'最新の内容を読み込みますか？',action:'最新版を読み込む',cancel:'編集を残す',danger:true,
+      message:'「'+tab.filename+'」が外部で更新されました。最新版を読み込むと、未保存の編集は失われます。'})) return true
+    if (saving || tab!==current || editor.doc!==doc || !tabs.includes(tab)) return false
+  }
   tab.draft.clear()
   editor.value = raw.replace(/^\uFEFF/,'')
   tab.original = editor.doc
@@ -373,7 +390,7 @@ async function loadFile(file:File|undefined, source?:TreeFile) {
     }
     return openDocument(file.name, await readMarkdown(file),source)
   } catch {
-    alert('読み込めませんでした。UTF-8 のテキストファイルを選択してください。')
+    await VleetUI.notify('読み込めませんでした。UTF-8 のテキストファイルを選択してください。','文書を開けません')
   }
 }
 
@@ -420,7 +437,8 @@ function submitBrowser(event:Event) {
   event.preventDefault()
   const name = browserName.value.trim()
   if (!name || /[/\\]/.test(name)) {
-    VleetUI.browserSave.set({busy:false,warning:'文書名を入力してください。スラッシュとバックスラッシュは使えません。'})
+    VleetUI.browserSave.set({busy:false,warning:name?'スラッシュとバックスラッシュは使えません。':'文書名を入力してください。'})
+    browserName.focus()
     return
   }
   saveBrowser(/\.(md|markdown|mdown|txt)$/i.test(name) ? name : name+'.md')
@@ -450,7 +468,7 @@ async function saveBrowser(name:string,revision?:string) {
   } catch (error) {
     message.set(current.dirty ? '未保存' : '')
     if (browserDialog.open) VleetUI.browserSave.set({busy:false,warning:browserError(error)})
-    else alert(browserError(error)+' 編集内容は残っています。別名で保存してください。')
+    else await VleetUI.notify(browserError(error)+' 編集内容は残っています。別名で保存してください。','保存時の問題')
   } finally {
     saving = false
     VleetUI.browserSave.set({...VleetUI.browserSave.get(),busy:false})
@@ -484,10 +502,10 @@ async function save(asCopy:boolean) {
       try {
         if (other.raw && (await target.getFile()).size === 0) {
           await writeMarkdown(target,other.raw,'')
-          alert(warning+' 別タブで最後に読み込んだ、または保存した内容を復元しました。外部での変更は復元できない場合があります。')
-        } else alert(warning)
+          await VleetUI.notify(warning+' 別タブで最後に読み込んだ、または保存した内容を復元しました。外部での変更は復元できない場合があります。','保存時の問題')
+        } else await VleetUI.notify(warning,'保存時の問題')
       } catch {
-        alert(warning+' 保存先を復元できませんでした。空になっている可能性があります。別タブの内容を別名で保存してください。')
+        await VleetUI.notify(warning+' 保存先を復元できませんでした。空になっている可能性があります。別タブの内容を別名で保存してください。','保存時の問題')
       }
       return
     }
@@ -509,9 +527,9 @@ async function save(asCopy:boolean) {
   } catch (error) {
     message.set(current.dirty ? '未保存' : '')
     if (!(error instanceof DOMException && error.name === 'AbortError')) {
-      alert(picked
+      await VleetUI.notify(picked
         ? '保存できませんでした。選択したファイルが空になっている可能性があります。編集内容は残っています。別名で保存してください。'
-        : '保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。')
+        : '保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。','保存時の問題')
     }
   } finally {
     saving = false
@@ -556,7 +574,7 @@ async function exportFile(format:ExportFormat,extension:string) {
     const file = await converter(html,name,fonts)
     if (file) download(name+'.'+extension,file)
   } catch {
-    alert(format+' ファイルを作成できませんでした。編集内容は残っています。')
+    await VleetUI.notify(format+' ファイルを作成できませんでした。編集内容は残っています。','書き出しエラー')
   }
 }
 

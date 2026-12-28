@@ -22,7 +22,7 @@ function createRecents(reopen:(handle:RecentHandle)=>Promise<void>) {
           if (await handle.requestPermission({mode:'read'}) !== 'granted') return
           await reopen(handle)
         } catch {
-          alert('開けませんでした。ファイルまたはフォルダを選び直してください。')
+          await VleetUI.notify('開けませんでした。ファイルまたはフォルダを選び直してください。','最近開いた項目')
         }
       }
     }))})

@@ -1,3 +1,4 @@
+import {ask} from './Confirmation'
 import {channel} from './channel'
 
 function list<T>() {
@@ -34,8 +35,9 @@ export function Home({workspace}: {workspace: typeof import('./view').workspace}
                   </button>
                   <button
                     className="remove"
-                    onClick={() => {
-                      if (confirm('「' + item.name + '」の下書きを破棄しますか？')) drafts.take(item, false)
+                    onClick={async () => {
+                      if (await ask({title:'下書きを破棄しますか？',action:'破棄',danger:true,
+                        message:'「'+item.name+'」の未保存の内容を削除します。この操作は取り消せません。'})) drafts.take(item, false)
                     }}
                   >
                     破棄
@@ -71,7 +73,7 @@ export function Home({workspace}: {workspace: typeof import('./view').workspace}
             フォルダを開く
           </button>
         </div>
-        <button id="resume" onClick={() => activate(current)} title="編集に戻る" hidden={!items.length}>
+        <button id="resume" onClick={() => activate(current)} data-hint="編集に戻る" hidden={!items.length}>
           {items.length ? '編集に戻る（' + items.length + ' タブ）' : ''}
         </button>
         <button id="startReopen" onClick={() => reopenTab()} disabled={!canReopen} hidden={!canReopen}>

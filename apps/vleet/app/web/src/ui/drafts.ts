@@ -69,11 +69,11 @@ function setupDrafts() {
         }
         return request
       })
-      if (actual?.revision!==item.revision) alert('この下書きは別の画面で更新または復元されました。')
+      if (actual?.revision!==item.revision) await VleetUI.notify('この下書きは別の画面で更新または復元されました。','下書きの確認')
       else if (restore && !openDocument(item.name,item.contents,undefined,undefined,false,next)) {
         await transaction('readwrite',s=>s.put({...next,owner:item.owner}))
       }
-    } catch { alert('下書きを処理できませんでした。もう一度お試しください。') }
+    } catch { await VleetUI.notify('下書きを処理できませんでした。もう一度お試しください。','下書きの確認') }
     refresh()
   }
   return {track,refresh,take}

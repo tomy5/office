@@ -52,9 +52,8 @@ async function run() {
   check(toc.checked,'目次の初期状態はオン')
   const setFonts = (heading,body) => {
     find('#openSettings').click()
-    find('#headingFont').value = heading
-    find('#bodyFont').value = body
-    find('#bodyFont').dispatchEvent(new win.Event('change',{bubbles:true}))
+    find('#headingFont input[value="'+heading+'"]').click()
+    find('#bodyFont input[value="'+body+'"]').click()
     if (find('#applySettings').disabled) find('#cancelSettings').click()
     else find('#applySettings').click()
   }
@@ -84,14 +83,14 @@ async function run() {
   const family = win.VleetFontData['zen-kaku-gothic-new']
   const fonts = {heading:family,body:family}
   const probe = '<p>① ② ※ → ← ⇒ ■ □ △ ○ ★ ℃ ㎡ ㈱ ～ 髙 﨑 α β Д ☑ ✓ 𠮷</p><pre>├── A\n│   └── B</pre>'
-  const original = win.confirm
-  let warning = ''
-  win.confirm = text => { warning = text; return false }
-  const canceled = await win.VleetPDF.createPDF(probe+'<p>😀😀</p>','確認',fonts)
+  const attempt = win.VleetPDF.createPDF(probe+'<p>😀😀</p>','確認',fonts)
+  const warning = find('#confirmationText').textContent
+  find('#confirmCancel').click()
+  const canceled = await attempt
   check(!canceled && warning.match(/😀/gu)?.length===1 && warning.match(/U\+/g)?.length===1,'未対応文字だけを列挙してキャンセル')
-  win.confirm = () => true
-  check((await win.VleetPDF.createPDF(probe+'<p>😀</p>','確認',fonts)).size>0,'警告後もPDFの作成を選べる')
-  win.confirm = original
+  const accepted = win.VleetPDF.createPDF(probe+'<p>😀</p>','確認',fonts)
+  find('#confirmAccept').click()
+  check((await accepted).size>0,'警告後もPDFの作成を選べる')
   // Record the actual HTML passed to both converters without starting a download.
   for (const [button,key,method] of [['#word','VleetWord','createWord'],['#pdf','VleetPDF','createPDF']]) {
     const converter = win[key]

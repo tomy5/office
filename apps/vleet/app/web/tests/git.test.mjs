@@ -183,7 +183,7 @@ test('GitHub に新しいブランチを作成し、別フォルダと双方向�
   const a=await setup(t), b=await setup(t)
   await a.record('一')
   await a.record('二')
-  await sync(a.repo,'push',()=>false)
+  await sync(a.repo,'push',async()=>false)
   assert.ok(!remote.calls.some(([method])=>method!=='GET'))
   await sync(a.repo,'push')
   assert.equal(remote.refs.get('notes'),a.git('rev-parse','HEAD'))
@@ -193,7 +193,7 @@ test('GitHub に新しいブランチを作成し、別フォルダと双方向�
   assert.equal(b.git('status','--porcelain'),'')
   await b.record('三')
   await sync(b.repo,'push')
-  await sync(a.repo,'pull',()=>false)
+  await sync(a.repo,'pull',async()=>false)
   assert.equal(await readFile(join(a.dir,a.path),'utf8'),'二')
   await a.repo.sync(await a.repo.inspect(),target,'pull',()=>true,async(deleted,paths)=>{
     assert.deepEqual(deleted,[])

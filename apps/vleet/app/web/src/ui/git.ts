@@ -179,7 +179,7 @@ export function repository(folder:FileSystemDirectoryHandle,filepath:string,docu
     return backup
   }
   async function sync(expected:Tip,connection:Connection,direction:'push'|'pull',
-    approve:(summary:string)=>boolean,guard:(deleted:string[],paths:string[])=>Promise<void>) {
+    approve:(summary:string)=>boolean|Promise<boolean>,guard:(deleted:string[],paths:string[])=>Promise<void>) {
     const client=github(connection)
     await check(expected)
     if(direction==='push') {
@@ -233,7 +233,7 @@ export function repository(folder:FileSystemDirectoryHandle,filepath:string,docu
     }
     await verify()
     const changes=paths.map(p=>(deleted.includes(p)?'削除　':files.get(p)!.before?'更新　':'追加　')+p)
-    if(!approve(where+'\n'+count+' 件の記録を Pull します。対象文書 '+paths.length+' 件\n'+changes.slice(0,20).join('\n')+
+    if(!await approve(where+'\n'+count+' 件の記録を Pull します。対象文書 '+paths.length+' 件\n'+changes.slice(0,20).join('\n')+
       (paths.length>20?'\nほか '+(paths.length-20)+' 件':'')+'\n削除 '+deleted.length+' 件を含む変更を反映しますか？')) return ''
     const applied:string[]=[]
     let installed:Buffer|undefined

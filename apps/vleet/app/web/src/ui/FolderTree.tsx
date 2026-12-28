@@ -43,7 +43,7 @@ function Directory({handle, openFile, root = false}: Omit<Folder, 'version'> & {
     try {
       if (await openFile(await item.getFile(), item)) selectedFile.set(item)
     } catch {
-      alert('ファイルを開けません。フォルダを開き直してください。')
+      await VleetUI.notify('ファイルを開けません。フォルダを開き直してください。','ファイルを開けません')
     }
   }
   return (
@@ -53,7 +53,7 @@ function Directory({handle, openFile, root = false}: Omit<Folder, 'version'> & {
         if (event.currentTarget.open) void load()
       }}
     >
-      <summary title={handle.name}>
+      <summary data-hint={handle.name}>
         <Label item={handle} />
       </summary>
       <div>
@@ -64,7 +64,7 @@ function Directory({handle, openFile, root = false}: Omit<Folder, 'version'> & {
               ) : (
                 <button
                   key={item.name}
-                  title={item.name}
+                  data-hint={item.name}
                   aria-current={item === selected || undefined}
                   onClick={() => open(item)}
                 >

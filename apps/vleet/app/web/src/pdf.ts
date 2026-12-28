@@ -204,7 +204,7 @@ function blocks(root:Element,headingFont:string):BlockContent[] {
   return result
 }
 
-export function createPDF(html:string,title:string,fonts:ExportFonts) {
+export async function createPDF(html:string,title:string,fonts:ExportFonts) {
   register(fonts.heading)
   register(fonts.body)
   const root = document.createElement('article')
@@ -212,7 +212,8 @@ export function createPDF(html:string,title:string,fonts:ExportFonts) {
   const missing = missingCharacters(root,fonts)
   if (missing.length) {
     const list = missing.map(c=>c+' (U+'+c.codePointAt(0)!.toString(16).toUpperCase()+')').join('、')
-    if (!confirm('PDF で表示できない文字があります。\n'+list+'\nこのまま書き出しますか？')) return
+    if (!await VleetUI.ask({title:'PDF に表示できない文字があります',action:'このまま書き出す',
+      message:'次の文字は PDF に表示されません。\n'+list})) return
   }
   return pdf.createPdf({
     info:{title,author:'Vleet'}, pageSize:'A4',pageMargins:[50,48,50,52],

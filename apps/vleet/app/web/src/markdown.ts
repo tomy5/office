@@ -4,7 +4,7 @@ import type {Heading,MarkdownBlock} from './model.ts'
 
 // Keep the Markdown document as the only editable value. Widgets only change its presentation.
 export function parse(md:MarkdownIt,doc:CMText) {
-  const env = {}
+  const env:{references?:MarkdownBlock['references']} = {}
   const tokens = md.parse(doc.toString(), env)
   const blocks:MarkdownBlock[] = [], outline:Heading[] = []
   for (let i = 0; i < tokens.length; i++) {
@@ -32,7 +32,7 @@ export function parse(md:MarkdownIt,doc:CMText) {
     const html = md.renderer.render(tokens.slice(i,end),md.options,env)
     const heading = token.type === 'heading_open' && token.markup.startsWith('#')
     const stylable = heading || token.type === 'paragraph_open'
-    blocks.push({from,to,html,type:token.type,fence:token.type === 'fence',stylable,heading:heading && token.tag})
+    blocks.push({from,to,html,references:env.references,type:token.type,fence:token.type === 'fence',stylable,heading:heading && token.tag})
   }
   return {blocks,outline,plainEdit:false}
 }
@@ -77,7 +77,7 @@ export function updateMarkdown(md:MarkdownIt, previous:Parsed, tr:Transaction):P
     if (!delta) next.push(b)
     else if (b.html == null) next.push({from:b.from+delta,to:b.to+delta,type:b.type,stylable:b.stylable})
     else next.push({from:b.from+delta,to:b.to+delta,type:b.type,stylable:b.stylable,
-      html:b.html,heading:b.heading,fence:b.fence})
+      html:b.html,references:b.references,heading:b.heading,fence:b.fence})
   }
   const headings = outline.filter(h => h.from < block.from)
   for (const h of local.outline) headings.push({...h,from:h.from+block.from})

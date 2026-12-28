@@ -17,7 +17,7 @@ npm test
 
 ### ローカルで確認する
 
-`apps/vleet/` で `python3 -m http.server 47917 --bind 127.0.0.1 --directory app/web/dist` を実行し、[ローカル版](http://127.0.0.1:47917/) を開きます。公開時は HTTPS を使います。
+`apps/vleet/` で `npm run dev` を実行し、[開発用の画面](http://127.0.0.1:47917/dev/) を開きます。再ビルド後に文書を保存して再読み込みすると、オフライン用のキャッシュを使わずに最新の表示を確認できます。PWA の更新やオフライン動作は[通常の配信先](http://127.0.0.1:47917/) で確認します。両方の画面でブラウザ保存の文書を共有します。公開時は HTTPS を使います。
 
 ブラウザテストは `apps/vleet/` を別のローカル HTTP サーバーで配信し、`app/web/tests/` の HTML を開きます。ローカル Git のブラウザ内テストは `git.test.html`、フォルダの展開は `tree.test.html`、検索・置換と閉じたタブの復元は `workspace.test.html`、複数画面での下書きの自動退避と復元は `drafts.test.html`、タブの切り替えと保存先は `tabs.test.html`、設定とキー操作は `shortcuts.test.html`、ブラウザ保存と OPFS の Git 履歴は `documents.test.html`、PDF・Word の書き出しは `export.test.html` で確認できます。再ビルド後はテスト用タブを閉じて開き直し、サービスワーカーの更新を反映してください。
 

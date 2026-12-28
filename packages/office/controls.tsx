@@ -17,7 +17,7 @@ export function OfficeButton({ blocked, ...props }: React.ComponentProps<"button
 }
 
 // 表示中のタブなど、説明が変わるボタンにも対応するため表示時に属性を読む。
-export function ShortcutHint({ id }: { id?: string }) {
+export function ShortcutHint({ id, includeHints = false }: { id?: string; includeHints?: boolean }) {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     const tip = ref.current;
@@ -33,7 +33,7 @@ export function ShortcutHint({ id }: { id?: string }) {
     };
     const enter = (event: PointerEvent | FocusEvent) => {
       if ("pointerType" in event && event.pointerType === "touch") return;
-      const button = event.target instanceof Element && event.target.closest<HTMLElement>("button[data-keys]");
+      const button = event.target instanceof Element && event.target.closest<HTMLElement>(includeHints ? "[data-hint],button[data-keys]" : "button[data-keys]");
       if (!button || anchor === button) return;
       // title がある操作のマウス表示はブラウザに任せ、二重に表示しない。
       if (event.type === "pointerover" && button.title) return;
@@ -41,9 +41,11 @@ export function ShortcutHint({ id }: { id?: string }) {
       hide();
       anchor = button;
       timer = window.setTimeout(() => {
-        if (!button.dataset.keys || !button.getClientRects().length) return;
+        if ((!button.dataset.keys && !(includeHints && button.dataset.hint)) || !button.getClientRects().length) return;
         tip.querySelector("span")!.textContent = button.dataset.hint ?? button.getAttribute("aria-label");
-        tip.querySelector("kbd")!.textContent = button.dataset.keys;
+        const keys = tip.querySelector("kbd")!;
+        keys.hidden = !button.dataset.keys;
+        keys.textContent = button.dataset.keys ?? "";
         const box = button.getBoundingClientRect();
         tip.showPopover();
         const x = box.left + (box.width - tip.offsetWidth) / 2;
@@ -63,7 +65,7 @@ export function ShortcutHint({ id }: { id?: string }) {
       window.addEventListener(name, hide, { capture: true, signal });
     }
     return () => { controller.abort(); hide(); };
-  }, []);
+  }, [includeHints]);
   return <div className="office-hint" id={id} ref={ref} role="tooltip" popover="manual"><span /><kbd /></div>;
 }
 

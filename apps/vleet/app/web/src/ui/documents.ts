@@ -100,12 +100,13 @@ function browserLibrary(documents:ReturnType<typeof browserDocuments>,onOpen:(en
             const entry = await documents.get(item.name)
             if (!entry) throw new Error('この文書は削除されました。')
             onOpen(entry)
-          } catch (error) { alert(browserError(error)); refresh() }
+          } catch (error) { await VleetUI.notify(browserError(error),'ブラウザ保存の文書'); refresh() }
         },
         async remove() {
-          if (!confirm('「'+item.name+'」をこのブラウザから変更履歴ごと削除しますか？ この操作は取り消せません。')) return
+          if (!await VleetUI.ask({title:'文書を削除しますか？',action:'削除',danger:true,
+            message:'「'+item.name+'」とその変更履歴をこのブラウザから削除します。この操作は取り消せません。'})) return
           try { await documents.remove(item) }
-          catch (error) { alert(browserError(error)) }
+          catch (error) { await VleetUI.notify(browserError(error),'ブラウザ保存の文書') }
           refresh()
         }
       }))})

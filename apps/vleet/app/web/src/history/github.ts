@@ -67,7 +67,7 @@ function person(p:git.CommitObject['author']) {
 }
 
 // Only upload objects reachable from the selected branch. Never force-update a ref.
-export async function push(opts:Options,client:Client,local:string,confirm:(summary:string)=>boolean,check:()=>Promise<void>) {
+export async function push(opts:Options,client:Client,local:string,approve:(summary:string)=>boolean|Promise<boolean>,check:()=>Promise<void>) {
   if(!local) throw Error('最初に文書の変更を記録してください。')
   const {remote,where}=await client.info()
   if(remote===local) return 'GitHub と同じ状態です。'
@@ -80,7 +80,7 @@ export async function push(opts:Options,client:Client,local:string,confirm:(summ
     commits.push(item)
     cursor=item.commit.parent[0]??''
   }
-  if(!confirm(where+'\n'+(remote?'':'新規ブランチを作成します。\n')+commits.length+' 件の記録を Push します。\nこのブランチの他のファイル、過去に削除した内容、作成者情報も GitHub に送信されます。続けますか？')) return ''
+  if(!await approve(where+'\n'+(remote?'':'新規ブランチを作成します。\n')+commits.length+' 件の記録を Push します。\nこのブランチの他のファイル、過去に削除した内容、作成者情報も GitHub に送信されます。続けますか？')) return ''
   await check()
   const known=new Set<string>()
   const cache={}

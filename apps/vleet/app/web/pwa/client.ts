@@ -26,7 +26,7 @@ function setupWebApp() {
   onLaunchFiles(async files => {
     for (const handle of files) {
       try { await loadFile(await handle.getFile(),handle) }
-      catch { alert('「'+handle.name+'」を開けませんでした。') }
+      catch { await VleetUI.notify('「'+handle.name+'」を開けませんでした。','ファイルを開けません') }
     }
   })
 }

@@ -32,7 +32,7 @@ function setupShortcuts() {
     for (const control of controls) {
       control.dataset.keys = hint
       control.setAttribute('aria-keyshortcuts',aria.join(' '))
-      const name = control.dataset.hint || control.title || label
+      const name = control.dataset.hint || label
       if (!control.textContent?.trim() && !control.hasAttribute('aria-label')) control.setAttribute('aria-label',name)
       setHint(control,name)
     }
@@ -76,7 +76,7 @@ function setupShortcuts() {
   group('表示')
   bind(office.toggleSidebar,'左パネル（ファイル・目次）','#toggle')
   bind(office.togglePanel,'右パネル（スタイル）','#styleToggle')
-  bind(preview,'プレビュー','#preview')
+  bind(preview,'通常（プレビュー）・ソース切り替え','#preview')
   bind([office.toggleTheme,{keys:['KeyL'],ctrl:true,shift:true}],'ライト・ダーク切替','#theme',true)
   bind({keys:['KeyM'],mod:true,alt:true,shift:true},'起動画面と編集画面の切替',() => {
     if (!home()) showHome()
