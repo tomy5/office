@@ -10,9 +10,9 @@ export const RUNTIME_LICENSES = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Cla
 /** 開発だけで使ってよいライセンス（配るものには入らないので、ファイル単位のコピーレフトの MPL-2.0 も含める） */
 export const DEV_LICENSES = [...RUNTIME_LICENSES, "MPL-2.0", "BlueOak-1.0.0", "CC0-1.0", "CC-BY-4.0", "Python-2.0"];
 
-export function dependencies(lock: { packages: Record<string, { version?: string; license?: string; dev?: boolean }> }): Dependency[] {
+export function dependencies(lock: { packages: Record<string, { version?: string; license?: string; dev?: boolean; link?: boolean }> }): Dependency[] {
   return Object.entries(lock.packages)
-    .filter(([path]) => path.startsWith("node_modules/"))
+    .filter(([path, info]) => path.startsWith("node_modules/") && !info.link)
     .map(([path, info]) => ({
       name: path.slice(path.lastIndexOf("node_modules/") + "node_modules/".length),
       version: info.version ?? "",

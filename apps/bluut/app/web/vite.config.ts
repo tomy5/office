@@ -191,10 +191,10 @@ function contentSecurityPolicy(): Plugin {
  */
 function licensesText(): string {
   const lock = JSON.parse(readFileSync("package-lock.json", "utf-8")) as {
-    packages: Record<string, { version?: string; license?: string; dev?: boolean }>;
+    packages: Record<string, { version?: string; license?: string; dev?: boolean; link?: boolean }>;
   };
   const sections = Object.entries(lock.packages)
-    .filter(([path, info]) => path.startsWith("node_modules/") && !info.dev)
+    .filter(([path, info]) => path.startsWith("node_modules/") && !info.dev && !info.link)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([path, info]) => {
       const files = readdirSync(path)
