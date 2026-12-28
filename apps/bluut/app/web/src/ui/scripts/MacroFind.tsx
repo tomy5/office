@@ -48,8 +48,8 @@ export function MacroFind({ source, input, query, change, cursor, mark }: Props)
         }
       }} />
     <span>{query && t.count(offsets.includes(cursor) ? String(offsets.indexOf(cursor) + 1) : null, String(offsets.length), false)}</span>
-    <button className="btn" disabled={!offsets.length} aria-label={t.previous} title={t.previous} onClick={() => jump(true)}><ArrowUpIcon /></button>
-    <button className="btn" disabled={!offsets.length} aria-label={t.next} title={t.next} onClick={() => jump(false)}><ArrowDownIcon /></button>
-    <button className="btn" aria-label={t.close} title={t.close} onClick={close}><CloseIcon size={14}/></button>
+    <button className="btn" disabled={!offsets.length} aria-label={t.previous} data-hint={t.previous} onClick={() => jump(true)}><ArrowUpIcon /></button>
+    <button className="btn" disabled={!offsets.length} aria-label={t.next} data-hint={t.next} onClick={() => jump(false)}><ArrowDownIcon /></button>
+    <button className="btn" aria-label={t.close} data-hint={t.close} onClick={close}><CloseIcon size={14}/></button>
   </div>;
 }

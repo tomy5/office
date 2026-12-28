@@ -129,7 +129,7 @@ export function GroupDialog({ source, initial, activeColumnId, engine, onApply, 
               return <label key={id}>
                 <input type="checkbox" checked={checked} disabled={full && !checked}
                   onChange={() => update({ keys: checked ? keys.filter(k => k !== id) : [...keys, id] })} />
-                <span title={name}>{name}</span>
+                <span data-hint={name}>{name}</span>
               </label>;
             })}
           </div>
@@ -148,7 +148,7 @@ export function GroupDialog({ source, initial, activeColumnId, engine, onApply, 
               const selected = metrics.filter(m => m.columnId === col.id && others.includes(m.kind));
               return <div key={col.id}>
                 <div className="group-methods">
-                  <button type="button" aria-expanded={open} title={col.name} onClick={() => {
+                  <button type="button" aria-expanded={open} data-hint={col.name} onClick={() => {
                     const next = new Set(expanded);
                     if (open) next.delete(col.id);
                     else next.add(col.id);
@@ -179,13 +179,13 @@ export function GroupDialog({ source, initial, activeColumnId, engine, onApply, 
               {metrics.map((m, i) => <th key={i} className="numeric">
                 <div className="group-name">
                   <span aria-hidden="true">{m.name}</span>
-                  <input aria-label={g.name} title={m.name} value={m.name} disabled={saving}
+                  <input aria-label={g.name} data-hint={m.name} value={m.name} disabled={saving}
                     onChange={e => changeMetric(i, { ...m, name: e.target.value })} />
                 </div>
               </th>)}
             </tr></thead>
             {preview?.ok && <tbody>{preview.rows.map((row, i) => <tr key={i}>{row.map((v, j) =>
-              <td key={j} className={numeric[j] ? "numeric" : undefined} title={v}>{v}</td>)}</tr>)}</tbody>}
+              <td key={j} className={numeric[j] ? "numeric" : undefined} data-hint={v}>{v}</td>)}</tr>)}</tbody>}
           </table>
         </div>
       </section>

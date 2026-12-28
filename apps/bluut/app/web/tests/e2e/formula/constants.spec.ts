@@ -59,7 +59,7 @@ test("値が空の定数は名前だけを表示し、0 は表示する", async 
   await expect(item).toHaveText("定数1");
   await expect(status).toHaveAttribute("data-status", "saved");
   await expect(constantPanel(page)).not.toContainText("{定数1}");
-  await expect(item).toHaveAttribute("title", "定数1\n数式では {定数1} と書きます");
+  await expect(item).toHaveAttribute("data-hint", "定数1\n数式では {定数1} と書きます");
   const value = field(page, "value");
   await expect(field(page, "percent")).toHaveAccessibleName("パーセント表記");
   await expect(value).not.toHaveAttribute("placeholder");
@@ -76,7 +76,7 @@ test("値が空の定数は名前だけを表示し、0 は表示する", async 
 test("定数を足して数式で {名前} と使う。{ で候補が出て、値を変えると計算し直し、元に戻せる", async ({ page }) => {
   await addConstant(page, "税率", "0.1");
   // マウスを当てると、省略されていても名前と値の全文が読め、数式での書き方も分かる
-  await expect(page.locator(".constant-item", { hasText: "税率" })).toHaveAttribute("title", "税率：0.1\n数式では {税率} と書きます");
+  await expect(page.locator(".constant-item", { hasText: "税率" })).toHaveAttribute("data-hint", "税率：0.1\n数式では {税率} と書きます");
   await grid(page).focus();
   await grid(page).press("ArrowRight");
   await startFormulaColumn(page);
@@ -172,5 +172,5 @@ test("既存の定数のメモは値を変更して保存し直しても一覧�
   const saved = await saveBook(page);
   const tab = await newBookTab(page);
   await openSaved(tab, saved);
-  await expect(tab.locator(".constant-item")).toHaveAttribute("title", /2026年の消費税/);
+  await expect(tab.locator(".constant-item")).toHaveAttribute("data-hint", /2026年の消費税/);
 });

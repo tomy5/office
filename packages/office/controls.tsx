@@ -17,7 +17,7 @@ export function OfficeButton({ blocked, ...props }: React.ComponentProps<"button
 }
 
 // 表示中のタブなど、説明が変わるボタンにも対応するため表示時に属性を読む。
-export function ShortcutHint({ id, includeHints = false }: { id?: string; includeHints?: boolean }) {
+export function ShortcutHint({ id }: { id?: string }) {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     const tip = ref.current;
@@ -33,31 +33,39 @@ export function ShortcutHint({ id, includeHints = false }: { id?: string; includ
     };
     const enter = (event: PointerEvent | FocusEvent) => {
       if ("pointerType" in event && event.pointerType === "touch") return;
-      const button = event.target instanceof Element && event.target.closest<HTMLElement>(includeHints ? "[data-hint],button[data-keys]" : "button[data-keys]");
+      const button = event.target instanceof Element && event.target.closest<HTMLElement>("[data-hint],button[data-keys]");
+      const canvas = event.target instanceof HTMLCanvasElement && "clientX" in event;
+      if (canvas) hide();
       if (!button || anchor === button) return;
-      // title がある操作のマウス表示はブラウザに任せ、二重に表示しない。
-      if (event.type === "pointerover" && button.title) return;
       if (event.type === "focusin" && !button.matches(":focus-visible")) return;
       hide();
       anchor = button;
       timer = window.setTimeout(() => {
-        if ((!button.dataset.keys && !(includeHints && button.dataset.hint)) || !button.getClientRects().length) return;
-        tip.querySelector("span")!.textContent = button.dataset.hint ?? button.getAttribute("aria-label");
+        if ((!button.dataset.keys && !button.dataset.hint) || !button.getClientRects().length) return;
+        const hint = button.dataset.hint;
+        const shortcut = button.dataset.keys;
+        tip.querySelector("span")!.textContent = shortcut && hint?.includes(shortcut)
+          ? button.getAttribute("aria-label") ?? button.textContent?.trim() ?? ""
+          : hint ?? button.getAttribute("aria-label");
         const keys = tip.querySelector("kbd")!;
         keys.hidden = !button.dataset.keys;
         keys.textContent = button.dataset.keys ?? "";
         const box = button.getBoundingClientRect();
         tip.showPopover();
-        const x = box.left + (box.width - tip.offsetWidth) / 2;
-        const below = box.bottom + 7;
+        const x = canvas ? event.clientX + 10 : box.left + (box.width - tip.offsetWidth) / 2;
+        const below = canvas ? event.clientY + 18 : box.bottom + 7;
         tip.style.left = Math.max(6, Math.min(x, innerWidth - tip.offsetWidth - 6)) + "px";
-        tip.style.top = (below + tip.offsetHeight + 6 <= innerHeight ? below : Math.max(6, box.top - tip.offsetHeight - 7)) + "px";
+        tip.style.top = (below + tip.offsetHeight + 6 <= innerHeight ? below : Math.max(6, (canvas ? event.clientY : box.top) - tip.offsetHeight - 7)) + "px";
       }, 250);
     };
     function leave(event: MouseEvent | FocusEvent) {
       if (anchor && !(event.relatedTarget instanceof Node && anchor.contains(event.relatedTarget))) hide();
     }
     document.addEventListener("pointerover", enter, { signal });
+    // 同じ canvas の中でも、指している列やボタンによって説明が変わる。
+    document.addEventListener("pointermove", event => {
+      if (event.target instanceof HTMLCanvasElement && !event.buttons) enter(event);
+    }, { signal });
     document.addEventListener("focusin", enter, { signal });
     document.addEventListener("pointerout", leave, { signal });
     document.addEventListener("focusout", leave, { signal });
@@ -65,7 +73,7 @@ export function ShortcutHint({ id, includeHints = false }: { id?: string; includ
       window.addEventListener(name, hide, { capture: true, signal });
     }
     return () => { controller.abort(); hide(); };
-  }, [includeHints]);
+  }, []);
   return <div className="office-hint" id={id} ref={ref} role="tooltip" popover="manual"><span /><kbd /></div>;
 }
 
@@ -73,7 +81,7 @@ export function PanelButton({ open, label, ...props }: React.ComponentProps<type
   open: boolean;
   label: string;
 }) {
-  return <OfficeButton {...props} aria-expanded={open} aria-label={label} data-hint={label} />;
+  return <OfficeButton data-hint={label} {...props} aria-expanded={open} aria-label={label} />;
 }
 
 /** 下のボタン（「キャンセル」「削除する」など）のあいだを ←→ で移る。端では止まる */
@@ -89,4 +97,40 @@ function moveAmongButtons(e: React.KeyboardEvent<HTMLDivElement>) {
 
 export function DialogActions({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={"office-actions " + className} onKeyDown={moveAmongButtons}>{children}</div>;
+}
+
+export { Choice, OfficeSelect } from "./Choice";
+
+type ConfirmationProps = {
+  title: string;
+  message: React.ReactNode;
+  action: string;
+  cancel?: string | undefined;
+  danger?: boolean | undefined;
+  busy?: boolean;
+  onAnswer: (accepted: boolean) => void;
+};
+
+// キャンセルを先頭に置き、確定操作にフォーカスした状態で開かない。
+export function Confirmation({ title, message, action, cancel, danger, busy, onAnswer }: ConfirmationProps) {
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  React.useLayoutEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  }, []);
+  return (
+    <dialog ref={dialog} id="confirmation" role="dialog" className="modal"
+      aria-labelledby="confirmationTitle" aria-describedby="confirmationText"
+      onCancel={event => { event.preventDefault(); if (!busy) onAnswer(false); }}>
+      <h2 className="modal-title" id="confirmationTitle">{title}</h2>
+      <div className="modal-body" id="confirmationText">{message}</div>
+      <DialogActions className="modal-footer">
+        {cancel && <OfficeButton id="confirmCancel" className="btn" disabled={busy}
+          onClick={() => onAnswer(false)}>{cancel}</OfficeButton>}
+        <OfficeButton id="confirmAccept" className={`btn primary${danger ? " danger" : ""}`}
+          data-danger={danger} disabled={busy} onClick={() => onAnswer(true)}>{action}</OfficeButton>
+      </DialogActions>
+    </dialog>
+  );
 }

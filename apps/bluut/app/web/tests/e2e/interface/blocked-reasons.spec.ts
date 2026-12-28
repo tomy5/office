@@ -67,7 +67,7 @@ test("右クリックのメニューは使える項目から始まり、↑↓ �
   const down = menu.getByRole("menuitem", { name: "下へ移動" });
   await expect(down).toBeDisabled();
   const key = await page.evaluate(() => /Mac/.test(navigator.platform) ? "⇧⌥⌘↓" : "Ctrl+Alt+Shift+↓");
-  await expect(down).toHaveAttribute("title", key);
+  await expect(down).toHaveAttribute("data-hint", key);
   await expect(down).toHaveAttribute("aria-description", "一番下のテーブルです");
   for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowDown");
   await expect(down).toBeFocused();
@@ -84,7 +84,7 @@ test("「操作を探す」の使えない操作も、押すか Enter で選ぶ�
   await page.keyboard.type("桁区切りを付ける");
   const option = palette.getByRole("option", { name: /桁区切りを付ける/ });
   await expect(option).toBeDisabled();
-  await expect(option).toHaveAttribute("title", /^(⌥⌘5|Ctrl\+Alt\+5)$/);
+  await expect(option).toHaveAttribute("data-hint", /^(⌥⌘5|Ctrl\+Alt\+5)$/);
   await expect(option).toHaveAttribute("aria-description", /^桁区切りは数値の列で切り替えられます/);
   await option.click({ force: true });
   await expect(palette).toHaveCount(0);
@@ -104,7 +104,7 @@ test("「操作を探す」の使えない操作も、押すか Enter で選ぶ�
 test("右下の拡大は、一番大きくすると理由を出す", async ({ page }) => {
   const zoomIn = page.getByRole("group", { name: "表示倍率" }).getByRole("button", { name: "拡大" });
   for (let i = 0; i < 10; i++) await zoomIn.click();
-  await expect(zoomIn).toHaveAttribute("title", /^拡大（(⌘\+|Ctrl\+=)）\nこれ以上は拡大できません$/);
+  await expect(zoomIn).toHaveAttribute("data-hint", /^拡大（(⌘\+|Ctrl\+=)）\nこれ以上は拡大できません$/);
   await zoomIn.click({ force: true });
   await expect(notice(page)).toHaveText("拡大：これ以上は拡大できません");
   await expect(page.getByTestId("zoom-value")).toHaveText("200%");

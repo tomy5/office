@@ -643,7 +643,7 @@ export function App() {
       <Keys />
       <article id="printDocument" />
       <Footer />
-      <ShortcutHint includeHints id="shortcutHint" />
+      <ShortcutHint id="shortcutHint" />
     </>
   )
 }

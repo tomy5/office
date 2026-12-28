@@ -31,7 +31,7 @@ test("集計行はいつも表の下に出ている。集計を選んでいな�
   const r1 = (await page.evaluate(() => window.__bluut!.grid!.summaryScreenRect(1)))!;
   await page.mouse.move((r1.left + r1.right) / 2, (r1.top + r1.bottom) / 2);
   await expect.poll(hint).toBe(1);
-  await expect(page.locator("canvas").first()).toHaveAttribute("title", /押すと「金額」の集計を選べます/);
+  await expect(page.locator("canvas").first()).toHaveAttribute("data-hint", /押すと「金額」の集計を選べます/);
   await page.mouse.move(r1.left - 200, r1.top - 200);
   await expect.poll(hint).toBe(-1);
 
@@ -95,7 +95,7 @@ test("絞り込み中は見えている行だけを集計し、マウスを乗�
 
   const rect = await page.evaluate(() => window.__bluut!.grid!.summaryScreenRect(1));
   await page.mouse.move((rect!.left + rect!.right) / 2, (rect!.top + rect!.bottom) / 2);
-  await expect(page.locator("canvas").first()).toHaveAttribute("title", /絞り込み中：見えている 2 行だけを集計しています/);
+  await expect(page.locator("canvas").first()).toHaveAttribute("data-hint", /絞り込み中：見えている 2 行だけを集計しています/);
 });
 
 test("計算列の計算できない行は除き、印と理由を出す", async ({ page }) => {
@@ -115,7 +115,7 @@ test("計算列の計算できない行は除き、印と理由を出す", async
   await expect.poll(() => summaryCell(page, 3)).toEqual({ label: "件数", text: "3", excluded: 1 });
   const rect = await page.evaluate(() => window.__bluut!.grid!.summaryScreenRect(3));
   await page.mouse.move((rect!.left + rect!.right) / 2, (rect!.top + rect!.bottom) / 2);
-  await expect(page.locator("canvas").first()).toHaveAttribute("title", /1行は計算できないため除いています/);
+  await expect(page.locator("canvas").first()).toHaveAttribute("data-hint", /1行は計算できないため除いています/);
 });
 
 test("行と列を入れ替えた表示では集計行を出さない", async ({ page }) => {
@@ -164,7 +164,7 @@ test("集計を「式で書く…」を選ぶと、列の設定の「集計の�
   await expect.poll(() => summaryCell(page, 0)).toMatchObject({ label: "式", text: "", error: "SUM の中で計算できない行があります。2行目：0 で割ることはできません" });
   const rect = await page.evaluate(() => window.__bluut!.grid!.summaryScreenRect(0));
   await page.mouse.move((rect!.left + rect!.right) / 2, (rect!.top + rect!.bottom) / 2);
-  await expect(page.locator("canvas").first()).toHaveAttribute("title", /0 で割ることはできません/);
+  await expect(page.locator("canvas").first()).toHaveAttribute("data-hint", /0 で割ることはできません/);
   // 式をやめると集計なし
   await panel.getByRole("button", { name: "式をやめる" }).click();
   await expect.poll(() => summaryCell(page, 0)).toBeNull();

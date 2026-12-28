@@ -57,7 +57,7 @@ test.beforeEach(async ({ page }) => {
 test("新しいブックは、初めの保存で保存先を選び、次からはそのファイルに上書きする。ダウンロードは出ない", async ({ page }) => {
   await page.getByRole("tab", { name: "ファイル" }).click();
   await expect(page.getByRole("banner").getByRole("button", { name: "ダウンロード" })).toHaveCount(0);
-  await expect(await ribbonButton(page, "名前を付けて保存")).toHaveAttribute("title", /^(⇧⌘S|Ctrl\+Shift\+S)$/);
+  await expect(await ribbonButton(page, "名前を付けて保存")).toHaveAttribute("data-hint", /^(⇧⌘S|Ctrl\+Shift\+S)$/);
   await expect(page.getByTestId("save-target")).toHaveCount(0);
 
   await typeFirstCell(page, "1200");

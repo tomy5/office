@@ -29,7 +29,7 @@ test("ヘッダーの「テーマ」のスイッチでライトとダークを�
   await expect(button).toHaveAttribute("role", "switch");
   await expect(button).toHaveAttribute("aria-checked", "false");
   // マウスを当てると、名前とショートカットキーを出す（ヘッダーではマークだけで、名前を書いていないので）
-  await expect(button).toHaveAttribute("title", /^テーマ（(⇧⌥⌘D|Ctrl\+Alt\+Shift\+D)）$/);
+  await expect(button).toHaveAttribute("data-hint", /^テーマ（(⇧⌥⌘D|Ctrl\+Alt\+Shift\+D)）$/);
 
   // 押すとダーク：画面も表も暗くなる
   await button.click();

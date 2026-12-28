@@ -50,8 +50,8 @@ for (const [lang, html, actions, left, right, view] of [
     await expect(page.getByTestId("panel-collapse")).toHaveAccessibleName(right);
     await page.getByRole("tab", { name: view, exact: true }).click();
     const prefix = await page.evaluate(() => /Mac/.test(navigator.platform) ? "⌥⌘" : "Ctrl+Alt+");
-    await expect(page.locator('#ribbon-panel [data-command-id="rowStripes"]')).toHaveAttribute("title", prefix + "3");
-    await expect(page.locator('#ribbon-panel [data-command-id="columnStripes"]')).toHaveAttribute("title", prefix + "4");
+    await expect(page.locator('#ribbon-panel [data-command-id="rowStripes"]')).toHaveAttribute("data-hint", prefix + "3");
+    await expect(page.locator('#ribbon-panel [data-command-id="columnStripes"]')).toHaveAttribute("data-hint", prefix + "4");
   });
 }
 

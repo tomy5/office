@@ -119,7 +119,7 @@ export function Ribbon({
           className="ribbon-collapse"
           aria-label={toggleLabel}
           aria-expanded={!collapsed}
-          title={withShortcut(toggleLabel, "toggleRibbon")}
+          data-hint={withShortcut(toggleLabel, "toggleRibbon")}
           onClick={onToggleCollapsed}
         >
           {collapsed ? <ChevronDownIcon size={16} /> : <ChevronUpIcon size={16} />}

@@ -19,7 +19,7 @@ export function UpdateButton() {
   const label = msg.app.update[update.kind];
   return (
     <button type="button" className="palette-button update-button" data-testid="desktop-update"
-      title={label + " · Bluut " + update.version} disabled={update.kind === "downloading"}
+      data-hint={label + " · Bluut " + update.version} disabled={update.kind === "downloading"}
       onClick={async () => {
         setBlocked(false);
         const ok = await window.bluutUpdates?.apply().catch(() => false);

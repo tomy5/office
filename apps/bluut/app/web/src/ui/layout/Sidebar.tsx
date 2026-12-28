@@ -92,7 +92,7 @@ export function TableList({
           reason={createReason}
           className="btn icon add-table"
           aria-label={msg.commands.newTable}
-          title={shortcutTip("newTable")}
+          data-hint={shortcutTip("newTable")}
           aria-description={createReason ?? undefined}
           onClick={() => { setExpanded(true); void createTable(); }}
         >
@@ -160,7 +160,7 @@ export function TableList({
                 }}
                 onDoubleClick={() => startTableRename(t.id)}
                 // 名前は幅に入りきらないと省略されるので、全文を先に出す
-                title={`${t.name}\n${msg.app.tableItemHint(IS_MAC ? "⌘" : "Ctrl", IS_MAC)}`}
+                data-hint={`${t.name}\n${msg.app.tableItemHint(IS_MAC ? "⌘" : "Ctrl", IS_MAC)}`}
                 onContextMenu={(e) => {
                   e.preventDefault();
                   setTableMenu({ tableId: t.id, x: e.clientX, y: e.clientY });
@@ -213,11 +213,11 @@ export function TableList({
               >
                 <span className="table-name">{t.name}</span>
                 {t.group ? (
-                  <span className="table-lock" title={t.groupStale ? msg.group.stale : msg.grid.summaryRow} data-testid={t.groupStale ? "group-stale" : "group-current"}>
+                  <span className="table-lock" data-hint={t.groupStale ? msg.group.stale : msg.grid.summaryRow} data-testid={t.groupStale ? "group-stale" : "group-current"}>
                     {t.groupStale ? <GroupRefreshIcon size={16} /> : <GroupTableIcon size={15} />}
                   </span>
                 ) : t.readOnly && (
-                  <span className="table-lock" title={msg.app.readOnlyLock} aria-label={msg.app.readOnly} data-testid="table-lock">
+                  <span className="table-lock" data-hint={msg.app.readOnlyLock} aria-label={msg.app.readOnly} data-testid="table-lock">
                     <LockIcon size={12} />
                   </span>
                 )}
@@ -258,7 +258,7 @@ export function ConstantList({
           reason={createReason}
           className="btn icon add-constant"
           aria-label={msg.app.newConstant}
-          title={shortcutTip("newConstant")}
+          data-hint={shortcutTip("newConstant")}
           aria-description={createReason ?? msg.app.newConstantTitle}
           onClick={() => { setExpanded(true); onAdd(); }}
         >
@@ -271,7 +271,7 @@ export function ConstantList({
           type="button"
           data-constant-id={c.id}
           className={`constant-item${openedId === c.id ? " active" : ""}`}
-          title={[c.display ? msg.app.labeled(c.name, c.display) : c.name, msg.app.constantHint(c.name), c.memo].filter(Boolean).join("\n")}
+          data-hint={[c.display ? msg.app.labeled(c.name, c.display) : c.name, msg.app.constantHint(c.name), c.memo].filter(Boolean).join("\n")}
           onClick={() => onOpen(c.id)}
         >
           <span className="constant-name">{c.name}</span>

@@ -80,6 +80,7 @@ test("開いているブックは削除できず、他のブックは確認し�
   await old.check();
   await remove.click();
   const confirm = page.getByRole("dialog").filter({ hasText: "「旧版」を削除" });
+  await expect(confirm.getByRole("button", { name: "キャンセル" })).toBeFocused();
   await confirm.getByRole("button", { name: "キャンセル" }).click();
   await expect(old).toBeVisible();
   await old.check();

@@ -358,7 +358,7 @@ export class GridView {
   /** 画面の言語を変えたあと：読み上げの名前を入れ直し、描き直す */
   applyLabels(): void {
     this.container.setAttribute("aria-label", this.layout.transposed ? msg.grid.tableTransposed : msg.grid.table);
-    this.canvas.removeAttribute("title");
+    this.canvas.removeAttribute("data-hint");
     this.editor.applyLabels();
     this.speech.update();
     this.invalidate();
@@ -377,7 +377,7 @@ export class GridView {
     this.view.drag = null;
     this.view.hoverCol = -1;
     this.view.hoverButton = null;
-    this.canvas.removeAttribute("title");
+    this.canvas.removeAttribute("data-hint");
     this.canvas.style.cursor = "default";
     this.container.setAttribute("aria-label", on ? msg.grid.tableTransposed : msg.grid.table);
     if (this.table) {
@@ -1209,7 +1209,7 @@ export class GridView {
         if (this.view.hoverButton !== null || this.view.hoverCol !== -1) this.setHover({ kind: "none" });
         const title = msg.grid.fillHandle;
         this.hoverLink = title;
-        this.canvas.title = title;
+        this.canvas.dataset.hint = title;
         this.canvas.style.cursor = "crosshair";
         return;
       }
@@ -1219,7 +1219,7 @@ export class GridView {
         if (this.view.hoverButton !== null || this.view.hoverCol !== -1) this.setHover({ kind: "none" });
         const title = this.summaryTitle(hit.col);
         this.hoverLink = title;
-        this.canvas.title = title;
+        this.canvas.dataset.hint = title;
         this.canvas.style.cursor = hit.col >= 0 ? "pointer" : "default";
         return;
       }
@@ -1351,7 +1351,7 @@ export class GridView {
     if (title === null) {
       if (this.hoverLink !== null) {
         this.hoverLink = null;
-        this.canvas.removeAttribute("title");
+        this.canvas.removeAttribute("data-hint");
         this.canvas.style.cursor = "default";
       }
       return false;
@@ -1359,7 +1359,7 @@ export class GridView {
     if (this.view.hoverButton !== null || this.view.hoverCol !== -1) this.setHover({ kind: "none" });
     if (title !== this.hoverLink) {
       this.hoverLink = title;
-      this.canvas.title = title;
+      this.canvas.dataset.hint = title;
     }
     this.canvas.style.cursor = target && (event.ctrlKey || event.metaKey) ? "pointer" : "default";
     return true;
@@ -1385,7 +1385,7 @@ export class GridView {
     const button = issue ? "issue" : hit.kind === "filterButton" ? "filter" : hit.kind === "typeIcon" ? "type" : null;
     if (issue) {
       const check = msg.dataCheck;
-      this.canvas.title = { menu: check.name, duplicate: check.duplicateHint, empty: check.emptyHint, edgeSpace: check.edgeHint,
+      this.canvas.dataset.hint = { menu: check.name, duplicate: check.duplicateHint, empty: check.emptyHint, edgeSpace: check.edgeHint,
         formula: check.formulaHint, validation: check.validationHint }[issue];
     }
     if (col === this.view.hoverCol && button === this.view.hoverButton) return;
@@ -1398,12 +1398,12 @@ export class GridView {
     }
     if (meta && button === "type") {
       const reason = meta.type === "choice" && !meta.formula && meta.choiceInference;
-      this.canvas.title = msg.grid.typeButton(reason
+      this.canvas.dataset.hint = msg.grid.typeButton(reason
         ? msg.columnPanel.inferredChoice + "\n" + msg.columnPanel.inferenceCount(reason.count, reason.distinct)
         : this.typeIconTitle(col));
     } else if (meta && button === "filter") {
-      this.canvas.title = isFiltered(this.view, col) ? msg.grid.filterChange(meta.name) : msg.grid.filterBy(meta.name);
-    } else this.canvas.removeAttribute("title");
+      this.canvas.dataset.hint = isFiltered(this.view, col) ? msg.grid.filterChange(meta.name) : msg.grid.filterBy(meta.name);
+    } else this.canvas.removeAttribute("data-hint");
     this.invalidate();
   }
 

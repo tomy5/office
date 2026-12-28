@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 // 右の「定数の設定」：名前・型・通貨・値・使っている計算列・削除。
 // 定数はブックに1つずつの値で、どのテーブルの数式からも {名前} で使える。名前を変えると、使っている数式も書き換わる（エンジンで行う）。
 
@@ -59,7 +60,7 @@ export function ConstantPanel({
         <section className="panel-section">
           <label className="field">
             <span>{msg.constant.currency}</span>
-            <select
+            <OfficeSelect
               value={constant.currency}
               onChange={(e) => void ops.update(constant.id, { currency: e.target.value as CurrencyCode })}
             >
@@ -68,7 +69,7 @@ export function ConstantPanel({
                   {CURRENCIES[code].label}
                 </option>
               ))}
-            </select>
+            </OfficeSelect>
           </label>
         </section>
       )}
@@ -89,7 +90,7 @@ export function ConstantPanel({
         <section className="panel-section">
           <label className="field">
             <span>{msg.constant.value}</span>
-            <select
+            <OfficeSelect
               data-field="value"
               value={constant.value}
               onChange={(e) => void ops.update(constant.id, { value: e.target.value })}
@@ -97,7 +98,7 @@ export function ConstantPanel({
               <option value="" aria-label={msg.constant.unset}>—</option>
               <option value="TRUE">TRUE</option>
               <option value="FALSE">FALSE</option>
-            </select>
+            </OfficeSelect>
           </label>
         </section>
       ) : (

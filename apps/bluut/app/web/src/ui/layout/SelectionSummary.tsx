@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { useEffect, useState } from "react";
 import { msg } from "../../shared/i18n";
 import type { CellRange, EngineResultMap, TableInfo } from "../../shared/protocol";
@@ -18,10 +19,10 @@ export function SelectionSummary({ engine, table, range }: {
   return (
     <span className="selection-summary" data-testid="selection-summary">
       {columns.length > 1 && (
-        <select aria-label={msg.commands.reasons.summarySelect} value={column.id} title={column.name}
+        <OfficeSelect aria-label={msg.commands.reasons.summarySelect} value={column.id} data-hint={column.name}
           onChange={e => setChosen(e.target.value)}>
           {columns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+        </OfficeSelect>
       )}
       <Values
         key={JSON.stringify([table.revision, column.id, range.rowStart, range.rowEnd])}

@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { useState } from "react";
 import type { SortKey } from "../../shared/sortKeys";
 import { Modal } from "../components/Modal";
@@ -66,7 +67,7 @@ export function SortDialog({
         {keys.map((key, i) => (
           <li key={key.uid} className="sort-key">
             <span className="sort-key-label">{i === 0 ? msg.sortDialog.first : msg.sortDialog.then}</span>
-            <select
+            <OfficeSelect
               aria-label={msg.sortDialog.column(i + 1)}
               value={key.columnId}
               data-autofocus={i === 0 ? true : undefined}
@@ -79,23 +80,23 @@ export function SortDialog({
                     {c.name}
                   </option>
                 ))}
-            </select>
-            <select
+            </OfficeSelect>
+            <OfficeSelect
               aria-label={msg.sortDialog.direction(i + 1)}
               value={key.direction}
               onChange={(e) => update(i, { direction: e.target.value as SortKey["direction"] })}
             >
               <option value="asc">{msg.sortDialog.asc}</option>
               <option value="desc">{msg.sortDialog.desc}</option>
-            </select>
-            <button type="button" className="btn icon small" aria-label={msg.sortDialog.up} title={msg.sortDialog.up} disabled={i === 0} onClick={() => move(i, -1)}>
+            </OfficeSelect>
+            <button type="button" className="btn icon small" aria-label={msg.sortDialog.up} data-hint={msg.sortDialog.up} disabled={i === 0} onClick={() => move(i, -1)}>
               <ArrowUpIcon />
             </button>
             <button
               type="button"
               className="btn icon small"
               aria-label={msg.sortDialog.down}
-              title={msg.sortDialog.down}
+              data-hint={msg.sortDialog.down}
               disabled={i === keys.length - 1}
               onClick={() => move(i, 1)}
             >
@@ -105,7 +106,7 @@ export function SortDialog({
               type="button"
               className="btn icon small"
               aria-label={msg.sortDialog.remove}
-              title={msg.sortDialog.remove}
+              data-hint={msg.sortDialog.remove}
               disabled={keys.length === 1}
               onClick={() => setKeys((ks) => ks.filter((_, j) => j !== i))}
             >
@@ -118,7 +119,7 @@ export function SortDialog({
         type="button"
         className="btn small sort-key-add"
         disabled={unused.length === 0}
-        title={unused.length === 0 ? msg.sortDialog.allUsed : undefined}
+        data-hint={unused.length === 0 ? msg.sortDialog.allUsed : undefined}
         onClick={() => setKeys((ks) => [...ks, { columnId: unused[0]!.id, direction: "asc", uid: nextUid++ }])}
       >
         <PlusIcon />

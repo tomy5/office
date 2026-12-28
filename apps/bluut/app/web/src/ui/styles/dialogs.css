@@ -20,6 +20,15 @@
   box-shadow: 0 12px 32px var(--shadow-strong);
 }
 
+dialog.modal {
+  padding: 0;
+  border: none;
+  color: var(--text);
+  margin: auto;
+}
+
+dialog.modal::backdrop { background: var(--backdrop); }
+
 .modal.wide {
   width: min(760px, calc(100vw - 32px));
 }

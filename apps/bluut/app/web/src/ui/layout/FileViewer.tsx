@@ -62,7 +62,7 @@ function FolderView({ folder, onOpen, onDragFile, current, path, depth = 0 }: Pr
 
   return (
     <>
-      <button type="button" className="file-entry" aria-expanded={expanded} tabIndex={depth === 0 ? 0 : -1} title={folder.name}
+      <button type="button" className="file-entry" aria-expanded={expanded} tabIndex={depth === 0 ? 0 : -1} data-hint={folder.name}
         style={{ paddingLeft: Math.min(depth, 5) * 12 + 4 }}
         onClick={event => {
           event.currentTarget.focus();
@@ -85,7 +85,7 @@ function FolderView({ folder, onOpen, onDragFile, current, path, depth = 0 }: Pr
           const hint = canImport ? msg.app.fileOpenHint : msg.app.bookOpenHint;
           return (
             <button key={key} type="button" className="file-entry" tabIndex={-1}
-              title={entry.name + "\n" + hint} aria-description={hint} aria-current={key === current || undefined}
+              data-hint={entry.name + "\n" + hint} aria-description={hint} aria-current={key === current || undefined}
               style={{ paddingLeft: Math.min(depth + 1, 6) * 12 + 4 }}
               draggable={canImport}
               onDragStart={(event) => {
@@ -165,7 +165,7 @@ export const FileViewer = memo(function FileViewer({ onOpen, onDragFile, current
         <SectionToggle expanded={expanded} onToggle={() => setExpanded(!expanded)}>
           <FileIcon />{msg.ribbon.tabs.file}
         </SectionToggle>
-        <button type="button" className="btn icon" title={msg.app.chooseFolder}
+        <button type="button" className="btn icon" data-hint={msg.app.chooseFolder}
           aria-label={msg.app.chooseFolder} onClick={choose}>
           <OpenIcon size={16} />
         </button>

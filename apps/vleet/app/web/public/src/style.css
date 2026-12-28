@@ -499,10 +499,6 @@ body>.sidebar-resizer{grid-column:1;justify-self:end}
 .choice{max-width:100%;justify-content:space-between;gap:15px}
 .choice span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .choice:after{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
-.choice-list{position:fixed;inset:auto;margin:0;padding:4px;border:1px solid var(--line);border-radius:10px;color:var(--text);background:var(--bg);box-shadow:0 6px 24px #0002;overscroll-behavior:contain}
-#gitHistory .choice-list button{width:100%;border:none;text-align:left;justify-content:flex-start;overflow-wrap:anywhere}
-#gitHistory .choice-list button[aria-selected=true]:before{content:"✓"}
-#gitHistory .choice-list button:focus{background:var(--tint);outline:1px solid var(--accent);outline-offset:-1px}
 .git-body{display:grid;grid-template-columns:26% minmax(0,1fr);border:1px solid var(--line);border-radius:9px;height:min(52vh,580px);overflow:hidden}
 .git-list{border-right:1px solid var(--line);overflow:auto;padding:8px}
 #gitHistory .git-list button{width:100%;display:grid;justify-content:stretch;text-align:left;gap:3px;border-color:transparent;overflow-wrap:anywhere}

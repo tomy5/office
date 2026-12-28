@@ -16,7 +16,7 @@ export function PanelToggle({ side, open, onToggle }: Props) {
       data-testid={left ? "sidebar-toggle" : open ? "panel-collapse" : "panel-expand"}
       open={open}
       label={label}
-      title={withShortcut(label, left ? "toggleSidebar" : "togglePanelCollapsed")}
+      data-hint={withShortcut(label, left ? "toggleSidebar" : "togglePanelCollapsed")}
       onClick={onToggle}
     >
       <PanelToggleIcon pointLeft={left ? open : !open} size={16} />

@@ -60,7 +60,7 @@ export function MacroWindow({ title, children, footer, toolbar, explorer, bottom
 
   const zoom = max ? d.unzoom : d.maximize;
   return <>
-    {minimized && <button type="button" className="btn primary macro-restore" aria-label={d.restore} title={d.restore} onClick={restore}>
+    {minimized && <button type="button" className="btn primary macro-restore" aria-label={d.restore} data-hint={d.restore} onClick={restore}>
       <MacrosIcon /> {title}{dirty ? " •" : ""}{name && <span>{name}</span>}
     </button>}
     <section ref={panel} className="macro-panel" data-draft={dirty || undefined} hidden={minimized} aria-label={title}
@@ -82,15 +82,15 @@ export function MacroWindow({ title, children, footer, toolbar, explorer, bottom
       }}>
       <header className="macro-title" onPointerDown={e => start(e)}
         onDoubleClick={e => { if (!(e.target as Element).closest("button")) setMax(!max); }}>
-        <MacrosIcon size={18} /><h2 title={msg.scripts.macroHint}>{title}</h2>
+        <MacrosIcon size={18} /><h2 data-hint={msg.scripts.macroHint}>{title}</h2>
         {dirty && <span className="macro-draft">{d.draft}</span>}
-        <button className="btn" disabled={busy || confirming} title={d.minimize} aria-label={d.minimize} onClick={minimize}><MinusIcon /></button>
-        <button className="btn" title={zoom} aria-label={zoom} onClick={() => setMax(!max)}>
+        <button className="btn" disabled={busy || confirming} data-hint={d.minimize} aria-label={d.minimize} onClick={minimize}><MinusIcon /></button>
+        <button className="btn" data-hint={zoom} aria-label={zoom} onClick={() => setMax(!max)}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
             <path d={max ? "M5 5V2h9v9h-3M2 5h9v9H2z" : "M2.5 2.5h11v11h-11z"}/>
           </svg>
         </button>
-        <button className="btn" disabled={busy} title={msg.common.close} aria-label={msg.common.close} onClick={onClose}><CloseIcon /></button>
+        <button className="btn" disabled={busy} data-hint={msg.common.close} aria-label={msg.common.close} onClick={onClose}><CloseIcon /></button>
       </header>
       {toolbar}
       <div className="macro-workspace">

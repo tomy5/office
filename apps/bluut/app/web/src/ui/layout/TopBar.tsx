@@ -86,23 +86,23 @@ export function TopBar({
       {actions}
       <div className="book-info">
         {book.named && !fileTarget?.browser && (
-          <span className="book-title" data-testid="book-name" title={`${book.name}\n${msg.app.bookName}`}>
+          <span className="book-title" data-testid="book-name" data-hint={`${book.name}\n${msg.app.bookName}`}>
             {book.name}
           </span>
         )}
         {ready && (
           <>
             {fileTarget?.browser && (
-              <span className="save-target" data-testid="save-target" title={fileTarget.browser.name}>
+              <span className="save-target" data-testid="save-target" data-hint={fileTarget.browser.name}>
                 {msg.browserBooks.target} · <bdi>{fileTarget.browser.name}</bdi>
               </span>
             )}
             {canWriteInPlace && fileTarget?.handle && (
-              <span className="save-target" data-testid="save-target" title={msg.app.saveTarget(fileTarget.name)}>
+              <span className="save-target" data-testid="save-target" data-hint={msg.app.saveTarget(fileTarget.name)}>
                 {fileTarget.name}
               </span>
             )}
-            <span key={saveBlocked?.attempt} className={`save-status ${state}`} title={state === "blocked" ? saveBlocked?.reason : undefined} data-testid="save-status" data-status={state} role={state === "blocked" ? "alert" : undefined}>
+            <span key={saveBlocked?.attempt} className={`save-status ${state}`} data-hint={state === "blocked" ? saveBlocked?.reason : undefined} data-testid="save-status" data-status={state} role={state === "blocked" ? "alert" : undefined}>
               {/* 保存先のファイルがなく、まだ保存（ダウンロード）していないブックで、変更がなければ何も出さない */}
               {headerTask
                 ? headerTask.label + (headerTask.total > 0 && headerTask.loaded < headerTask.total ? ` ${Math.floor((headerTask.loaded / headerTask.total) * 100)}%` : "")
@@ -132,7 +132,7 @@ export function TopBar({
           aria-label={msg.app.theme}
           data-keys={formatShortcut(SHORTCUTS.toggleTheme)}
           data-theme-value={colorScheme}
-          title={withShortcut(msg.app.theme, "toggleTheme")}
+          data-hint={withShortcut(msg.app.theme, "toggleTheme")}
           onClick={() => {
             onToggleColorScheme();
             focusGrid();
@@ -173,7 +173,7 @@ export function TopBar({
         />
       )}
       <button type="button" className="header-menu-button settings-button" aria-haspopup="dialog"
-        aria-label={msg.ribbon.settings} title={msg.ribbon.settings} onClick={onSettings}>
+        aria-label={msg.ribbon.settings} data-hint={msg.ribbon.settings} onClick={onSettings}>
         <GearIcon size={18} />
       </button>
     </div>

@@ -62,8 +62,8 @@ test("行と列の縞をキーで別々に切り替え、リボンとヘルプ�
   const prefix = await page.evaluate(() => /Mac/.test(navigator.platform) ? "⌥⌘" : "Ctrl+Alt+");
   const rows = await ribbonButton(page, "行の縞");
   const columns = await ribbonButton(page, "列の縞");
-  await expect(rows).toHaveAttribute("title", prefix + "3");
-  await expect(columns).toHaveAttribute("title", prefix + "4");
+  await expect(rows).toHaveAttribute("data-hint", prefix + "3");
+  await expect(columns).toHaveAttribute("data-hint", prefix + "4");
   await clickCell(page, 0, 0, W);
   for (const [digit, row, column] of [
     [3, true, false],

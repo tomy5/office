@@ -1,4 +1,4 @@
-import {Choice} from './Choice'
+import {Choice} from '@office/core/controls'
 import {useRef,useState} from 'react'
 import {ask} from './Confirmation'
 import {glyphs} from '@office/icons/common'
@@ -91,6 +91,8 @@ export function GitHistory() {
   }
   function open() {
     if(busy) return
+    // close イベントは次の描画まで届かないことがある。前の文書の候補を残さない。
+    clear()
     setDescription('')
     dialog.current!.showModal()
     void run(async()=>{
@@ -219,7 +221,7 @@ export function GitHistory() {
   }
   return <>
     <button id="gitOpen" onClick={open}><svg viewBox="0 0 24 24" aria-hidden="true">{glyphs.history}</svg>変更履歴</button>
-    <dialog aria-busy={busy} onClose={clear} ref={dialog} id="gitHistory" aria-labelledby="gitTitle" onCancel={e=>{if(busy)e.preventDefault()}}>
+    <dialog aria-busy={busy} onClose={()=>{if(!dialog.current?.open) clear()}} ref={dialog} id="gitHistory" aria-labelledby="gitTitle" onCancel={e=>{if(busy)e.preventDefault()}}>
       <div className="git-top"><div><h2 id="gitTitle">変更履歴</h2>
         <small>{session?.browser && "ブラウザ内 · "}{session?.path||session?.root.name} {log && ' · '+(log.ref.replace('refs/heads/','')||'読み取り専用')}</small></div>
         <div className="git-tools">

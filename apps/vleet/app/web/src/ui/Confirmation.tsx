@@ -1,5 +1,4 @@
-import {useLayoutEffect, useRef} from 'react'
-import {DialogActions, OfficeButton} from '@office/core/controls'
+import {Confirmation as OfficeConfirmation} from '@office/core/controls'
 import {channel} from './channel'
 
 type Question = {
@@ -29,27 +28,16 @@ export function ask(question:Question):Promise<boolean> {
 
 export function Confirmation() {
   const question = pending.useValue()
-  const dialog = useRef<HTMLDialogElement>(null)
-  useLayoutEffect(() => {
-    if (question) dialog.current!.showModal()
-  },[question])
   if (!question) return null
 
   function finish(accepted:boolean) {
     if (!question || pending.get()!==question) return
-    dialog.current!.close()
     pending.set(notices.shift() ?? null)
     question.resolve(accepted)
   }
   return (
-    <dialog ref={dialog} id="confirmation" aria-labelledby="confirmationTitle" aria-describedby="confirmationText"
-      onCancel={event=>{event.preventDefault(); finish(false)}}>
-      <h2 id="confirmationTitle">{question.title}</h2>
-      <p id="confirmationText">{question.message}</p>
-      <DialogActions>
-        {!question.notice && <OfficeButton id="confirmCancel" onClick={()=>finish(false)}>{question.cancel ?? 'キャンセル'}</OfficeButton>}
-        <OfficeButton id="confirmAccept" data-danger={question.danger} onClick={()=>finish(true)}>{question.action}</OfficeButton>
-      </DialogActions>
-    </dialog>
+    <OfficeConfirmation title={question.title} message={question.message} action={question.action}
+      cancel={question.notice ? undefined : question.cancel ?? 'キャンセル'} danger={question.danger}
+      onAnswer={finish} />
   )
 }

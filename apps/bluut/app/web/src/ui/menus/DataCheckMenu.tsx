@@ -88,7 +88,7 @@ export function DataCheckMenu({ anchor, column, check, onFilter, onTrim, onClose
         return (
           <div key={c.key} className="data-check-row">
             <button className="menu-item" type="button" aria-label={all ? undefined : label}
-              title={c.key === "edgeSpace" ? msg.dataCheck.edgeSpaceHint : label}
+              data-hint={c.key === "edgeSpace" ? msg.dataCheck.edgeSpaceHint : label}
               data-testid={`data-check-${c.key}-${column.id}`}
               onClick={() => {
                 if (data.filtered) return setReason(msg.dataCheck.columnFiltered(column.name));
@@ -99,7 +99,7 @@ export function DataCheckMenu({ anchor, column, check, onFilter, onTrim, onClose
             </button>
             {c.key === "edgeSpace" && onTrim && column.formula === undefined && (
               <button className="btn small" type="button" aria-label={msg.dataCheck.trimLabel(column.name, count)}
-                title={msg.dataCheck.trimLabel(column.name, count)}
+                data-hint={msg.dataCheck.trimLabel(column.name, count)}
                 onClick={() => { onClose(); onTrim(column.id); }}>{msg.dataCheck.trim}</button>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { useState } from "react";
 import { CSV_ENCODINGS, type CsvFileEncoding } from "../../shared/protocol";
 import { msg } from "../../shared/i18n";
@@ -21,9 +22,9 @@ export function CsvEncodingDialog({ name, error, previous, resolve }: EncodingRe
       </>
     }>
       {error ? <p role="alert">{previous && CSV_ENCODINGS[previous] + " — "}{error}</p> : <p>{name} — {msg.io.inferredShiftJis}</p>}
-      <select aria-label={msg.io.chooseEncoding} value={encoding} onChange={e => setEncoding(e.target.value as CsvFileEncoding)}>
+      <OfficeSelect aria-label={msg.io.chooseEncoding} value={encoding} onChange={e => setEncoding(e.target.value as CsvFileEncoding)}>
         {Object.entries(CSV_ENCODINGS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-      </select>
+      </OfficeSelect>
     </Modal>
   );
 }

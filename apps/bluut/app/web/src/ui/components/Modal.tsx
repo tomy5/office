@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { DialogActions, OfficeButton } from "@office/core/controls";
+import { Confirmation, DialogActions } from "@office/core/controls";
 import { msg } from "../../shared/i18n";
 
 type ModalProps = {
@@ -84,32 +84,13 @@ export type ConfirmRequest = {
 };
 
 export function ConfirmDialog({ request, onClose }: { request: ConfirmRequest; onClose: () => void }) {
-  const cancel = () => {
-    onClose();
-    request.onCancel?.();
-  };
   return (
-    <Modal
-      title={request.title}
-      onClose={cancel}
-      footer={
-        <>
-          <OfficeButton className="btn" onClick={cancel}>
-            {msg.common.cancel}
-          </OfficeButton>
-          <OfficeButton
-            className={`btn primary${request.danger ? " danger" : ""}`}
-            onClick={() => {
-              onClose();
-              request.onConfirm();
-            }}
-          >
-            {request.confirmLabel}
-          </OfficeButton>
-        </>
-      }
-    >
-      {request.message}
-    </Modal>
+    <Confirmation title={request.title} message={request.message} action={request.confirmLabel}
+      cancel={msg.common.cancel} danger={request.danger}
+      onAnswer={accepted => {
+        onClose();
+        if (accepted) request.onConfirm();
+        else request.onCancel?.();
+      }} />
   );
 }

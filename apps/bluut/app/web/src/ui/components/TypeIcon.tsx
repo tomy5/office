@@ -153,7 +153,7 @@ export function TypeChoices({
               aria-checked={kind === current}
               className={`type-choice${kind === current ? " current" : ""}`}
               disabled={disabled}
-              title={locked ? msg.typeChange.formulaReason : undefined}
+              data-hint={locked ? msg.typeChange.formulaReason : undefined}
               tabIndex={kind === current ? 0 : -1}
               onClick={() => {
                 if (kind === "auto" || kind === current) return;

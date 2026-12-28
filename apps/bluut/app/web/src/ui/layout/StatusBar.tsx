@@ -60,7 +60,7 @@ export function StatusBar({
   return (
     <footer className="statusbar">
       {tableName !== null && (
-        <span className="statusbar-table" title={tableName} data-testid="statusbar-table">
+        <span className="statusbar-table" data-hint={tableName} data-testid="statusbar-table">
           {msg.app.currentTable(tableName)}
         </span>
       )}
@@ -68,7 +68,7 @@ export function StatusBar({
         (activeTable.filter ? (
           <span className="statusbar-filter" data-testid="table-size">
             <button className="statusbar-link filter-summary" onClick={onEditFilter}
-              title={filterSummary(activeTable, activeTable.filter.conditions, activeTable.filter.groups ?? [])}>
+              data-hint={filterSummary(activeTable, activeTable.filter.conditions, activeTable.filter.groups ?? [])}>
               <FilterIcon size={13} />
               <span>{activeTable.filter.name ?? msg.filter.conditionCount(activeTable.filter.conditions.length +
                 (activeTable.filter.groups ?? []).reduce((n, group) => n + group.length, 0))}</span>
@@ -117,10 +117,10 @@ export function StatusBar({
       {/* エラーは知らせと同じ並びに出す（表の上に帯を出すと、表が下へずれるため）。閉じるまで残す */}
       {error && (
         <span className="statusbar-error" role="alert" data-testid="error">
-          <span className="statusbar-error-text" title={error}>
+          <span className="statusbar-error-text" data-hint={error}>
             {error}
           </span>
-          <button type="button" className="statusbar-error-close" aria-label={msg.app.closeError} title={msg.app.closeError} onClick={onCloseError}>
+          <button type="button" className="statusbar-error-close" aria-label={msg.app.closeError} data-hint={msg.app.closeError} onClick={onCloseError}>
             <CloseIcon size={12} />
           </button>
         </span>
@@ -156,7 +156,7 @@ function StatusNotice({ text, blocked }: { text: string | null; blocked: { text:
   return (
     <>
       {text && (
-        <span className="notice" role={blocked ? undefined : "status"} aria-hidden={blocked ? true : undefined} data-testid="notice" title={text}>
+        <span className="notice" role={blocked ? undefined : "status"} aria-hidden={blocked ? true : undefined} data-testid="notice" data-hint={text}>
           {text}
         </span>
       )}

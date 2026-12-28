@@ -50,7 +50,7 @@ export function GroupDetailsDialog({ tableId, row, engine, onClose }: {
               <tbody>{data.rows.map(r => (
                 <tr key={r.number}>
                   <th scope="row">{r.number}</th>
-                  {r.values.map((text, col) => <td key={col} title={text}>{text}</td>)}
+                  {r.values.map((text, col) => <td key={col} data-hint={text}>{text}</td>)}
                 </tr>
               ))}</tbody>
             </table>

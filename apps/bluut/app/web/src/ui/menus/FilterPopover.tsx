@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 // 列ヘッダーから並べ替えと絞り込みを選ぶ。並べ替えは入力途中の条件を適用しない。
 //
 // 「絞り込む」（Enter）で決め、「条件を消す」でこの列の条件だけを消す。Esc で閉じる。
@@ -195,7 +196,7 @@ export function FilterPopover({ column, current, anchor, loadValues, apply, sort
             key={command}
             className="menu-item"
             disabled={applying || sortBlocked !== null}
-            title={formatShortcut(SHORTCUTS[command])}
+            data-hint={formatShortcut(SHORTCUTS[command])}
             aria-description={sortBlocked ?? undefined}
             onClick={() => onSort(direction)}
           >
@@ -208,13 +209,13 @@ export function FilterPopover({ column, current, anchor, loadValues, apply, sort
       <div className="filter-title">{msg.filter.title(column.name)}</div>
       <label className="filter-row">
         <span className="filter-label">{msg.filter.condition}</span>
-        <select value={kind} data-testid="filter-kind" title={kind === "edgeSpace" ? msg.dataCheck.edgeSpaceHint : undefined} onChange={(e) => setKind(e.target.value as Kind)}>
+        <OfficeSelect value={kind} data-testid="filter-kind" data-hint={kind === "edgeSpace" ? msg.dataCheck.edgeSpaceHint : undefined} onChange={(e) => setKind(e.target.value as Kind)}>
           {kinds.map((k) => (
-            <option key={k} value={k} title={k === "edgeSpace" ? msg.dataCheck.edgeSpaceHint : undefined}>
+            <option key={k} value={k} data-hint={k === "edgeSpace" ? msg.dataCheck.edgeSpaceHint : undefined}>
               {filterKindLabel(k)}
             </option>
           ))}
-        </select>
+        </OfficeSelect>
       </label>
       {kind === "values" &&
         (list ? (

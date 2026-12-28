@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import { locale, msg } from "../../shared/i18n";
 import type { FunctionInfo } from "../../shared/functionInfo";
@@ -110,17 +111,17 @@ export function FunctionTrialPanel({ source, functions, input, locked, ready, se
 
   return <div className="function-trial">
     <div className="function-args">
-      <select aria-label={choice} disabled={locked || !fn} value={fn?.name ?? ""} onChange={e => setSelected(e.target.value)}>
+      <OfficeSelect aria-label={choice} disabled={locked || !fn} value={fn?.name ?? ""} onChange={e => setSelected(e.target.value)}>
         {functions.map(f => <option key={f.name}>{f.name}</option>)}
-      </select>
+      </OfficeSelect>
       <button type="button" className="btn" aria-keyshortcuts="F5" disabled={locked || running || (ready && !fn)}
         onClick={run} aria-label={msg.scripts.run}><MacroIcon kind="run"/>{msg.scripts.run} <kbd>F5</kbd></button>
       {fn?.params.map(p => {
         const id = key(p.name, p.type);
         const update = (v: string) => setValues(prev => ({ ...prev, [id]: v }));
-        return <label key={id} title={p.description}>{p.name}
+        return <label key={id} data-hint={p.description}>{p.name}
           {p.type === "boolean"
-            ? <select disabled={locked} value={values[id] ?? "false"} onChange={e => update(e.target.value)}><option>false</option><option>true</option></select>
+            ? <OfficeSelect disabled={locked} value={values[id] ?? "false"} onChange={e => update(e.target.value)}><option>false</option><option>true</option></OfficeSelect>
             : <input disabled={locked} maxLength={MAX_TEXT_LENGTH} value={values[id] ?? ""} placeholder={p.type}
               onChange={e => update(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) run(); }} />}
         </label>;

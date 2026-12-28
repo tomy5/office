@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import type { GridView } from "../../grid/GridView";
 import { single } from "../../grid/layout/selection";
@@ -374,7 +375,7 @@ export function FindBar({ engine, table, grid, initialReplace, handleRef, commit
           value={query}
           placeholder={msg.find.placeholder}
           aria-label={msg.find.query}
-          title={regex ? msg.find.regexHint : msg.find.hint}
+          data-hint={regex ? msg.find.regexHint : msg.find.hint}
           spellCheck={false}
           data-testid="find-input"
           onChange={(e) => {
@@ -398,7 +399,7 @@ export function FindBar({ engine, table, grid, initialReplace, handleRef, commit
         findInput.current?.focus();
       }}
       matchMode={
-        <select
+        <OfficeSelect
           className="find-match-mode"
           aria-label={msg.find.matchMode}
           data-testid="find-match-mode"
@@ -413,7 +414,7 @@ export function FindBar({ engine, table, grid, initialReplace, handleRef, commit
           {(["contains", "prefix", "suffix", "exact"] as const).map((mode) => (
             <option key={mode} value={mode}>{msg.find.modes[mode]}</option>
           ))}
-        </select>
+        </OfficeSelect>
       }
       count={count}
       hasMatches={!!found && found.total > 0}
@@ -432,7 +433,7 @@ export function FindBar({ engine, table, grid, initialReplace, handleRef, commit
           value={replacement}
           placeholder={msg.find.replacePlaceholder}
           aria-label={msg.find.replacement}
-          title={regex ? msg.find.replacementRegexHint : undefined}
+          data-hint={regex ? msg.find.replacementRegexHint : undefined}
           spellCheck={false}
           data-testid="replace-input"
           onChange={(e) => {
@@ -459,7 +460,7 @@ export function FindBar({ engine, table, grid, initialReplace, handleRef, commit
             name={msg.find.replaceOne}
             reason={readOnly}
             className="find-text-button"
-            title={readOnly ?? msg.find.replaceOneTitle}
+            data-hint={readOnly ?? msg.find.replaceOneTitle}
             disabled={!readOnly && (!found || found.total === 0 || stale || replacing !== null)}
             data-testid="replace-one"
             onClick={() => void replaceOne()}
@@ -471,7 +472,7 @@ export function FindBar({ engine, table, grid, initialReplace, handleRef, commit
           name={msg.find.replaceAll}
           reason={readOnly}
           className="find-text-button"
-          title={readOnly ?? msg.find.replaceAllTitle(IS_MAC ? "⌘Enter" : "Ctrl+Enter", IS_MAC ? "⌘Z" : "Ctrl+Z")}
+          data-hint={readOnly ?? msg.find.replaceAllTitle(IS_MAC ? "⌘Enter" : "Ctrl+Enter", IS_MAC ? "⌘Z" : "Ctrl+Z")}
           disabled={!readOnly && (query === "" || problem !== null || stale || !found || found.total === 0 || replacing !== null)}
           data-testid="replace-all"
           onClick={() => void replaceAll()}

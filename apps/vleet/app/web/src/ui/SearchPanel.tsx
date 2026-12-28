@@ -14,7 +14,7 @@ export function SearchPanel({open,count,result,problem,sensitive,regex,expanded}
   const mac = typeof navigator!=='undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
   const toggleLabel = expanded ? '置換の欄を閉じる' : '置換の欄を開く'
   const key = (e:React.KeyboardEvent<HTMLInputElement>)=>searchPanel.key(e.nativeEvent)
-  return <SearchBar customHints
+  return <SearchBar
     id="search" hidden={!open} region="検索と置換"
     expanded={expanded} toggleLabel={toggleLabel} toggleTitle={toggleLabel+(mac?'（⌘⌥F）':'（Ctrl+H）')}
     onToggle={()=>searchPanel.toggle('expanded')}

@@ -21,7 +21,7 @@ export function ZoomControl({ zoom, onChange }: { zoom: number; onChange: (zoom:
   const step = (dir: 1 | -1) => onChange(stepZoom(zoom, dir));
   return (
     <div className="zoom-control" role="group" aria-label={msg.app.zoom}>
-      <ActionButton name={msg.commands.zoomOut} reason={noZoomOut} className="btn" aria-label={msg.commands.zoomOut} title={iconButtonTip({ name: msg.commands.zoomOut, reason: noZoomOut, shortcut: "zoomOut" })} onClick={() => step(-1)}>
+      <ActionButton name={msg.commands.zoomOut} reason={noZoomOut} className="btn" aria-label={msg.commands.zoomOut} data-hint={iconButtonTip({ name: msg.commands.zoomOut, reason: noZoomOut, shortcut: "zoomOut" })} onClick={() => step(-1)}>
         <MinusIcon size={14} />
       </ActionButton>
       <input
@@ -34,17 +34,17 @@ export function ZoomControl({ zoom, onChange }: { zoom: number; onChange: (zoom:
         value={percent}
         onChange={(e) => onChange(Number(e.target.value) / 100)}
       />
-      <ActionButton name={msg.commands.zoomIn} reason={noZoomIn} className="btn" aria-label={msg.commands.zoomIn} title={iconButtonTip({ name: msg.commands.zoomIn, reason: noZoomIn, shortcut: "zoomIn" })} onClick={() => step(1)}>
+      <ActionButton name={msg.commands.zoomIn} reason={noZoomIn} className="btn" aria-label={msg.commands.zoomIn} data-hint={iconButtonTip({ name: msg.commands.zoomIn, reason: noZoomIn, shortcut: "zoomIn" })} onClick={() => step(1)}>
         <PlusIcon size={14} />
       </ActionButton>
-      <button type="button" className="btn zoom-value" title={withShortcut(msg.app.zoomResetShort, "zoomReset")} data-testid="zoom-value" onClick={() => onChange(1)}>
+      <button type="button" className="btn zoom-value" data-hint={withShortcut(msg.app.zoomResetShort, "zoomReset")} data-testid="zoom-value" onClick={() => onChange(1)}>
         {percent}%
       </button>
       <button
         type="button"
         className="btn icon"
         aria-label={msg.commands.zoomReset}
-        title={withShortcut(msg.app.zoomResetShort, "zoomReset")}
+        data-hint={withShortcut(msg.app.zoomResetShort, "zoomReset")}
         onClick={() => onChange(1)}
       >
         <ZoomResetIcon size={18} />

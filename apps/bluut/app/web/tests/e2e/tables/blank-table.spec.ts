@@ -80,7 +80,7 @@ test("未確定の列は自動のアイコンから型を選べる", async ({ pa
   const grid = gridCanvas(page, "表");
   const position = { x: rowNumberWidth + 14, y: HEADER_HEIGHT - ROW_HEIGHT / 2 };
   await grid.hover({ position });
-  await expect(grid).toHaveAttribute("title", /^型：自動/);
+  await expect(grid).toHaveAttribute("data-hint", /^型：自動/);
   await grid.click({ position });
   const menu = page.getByTestId("type-menu");
   const auto = menu.getByRole("radio", { name: "自動" });
@@ -333,7 +333,7 @@ test("右クリックのメニューで行や列を足したり消したりす�
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: clipboard })).toHaveCount(0);
   await expect(menu.getByRole("menuitem", { name: "行を削除" })).toBeEnabled();
-  await expect(menu.getByRole("menuitem", { name: "左に列を挿入" })).toHaveAttribute("title", /^(⇧⌥⌘L|Ctrl\+Alt\+Shift\+L)$/);
+  await expect(menu.getByRole("menuitem", { name: "左に列を挿入" })).toHaveAttribute("data-hint", /^(⇧⌥⌘L|Ctrl\+Alt\+Shift\+L)$/);
   await menu.getByRole("menuitem", { name: "下に行を挿入" }).click();
   await expect(menu).toBeHidden();
   await expect(page.getByTestId("table-size")).toHaveText("2行 × 2列");
@@ -348,7 +348,7 @@ test("右クリックのメニューで行や列を足したり消したりす�
   await openSecondColumn();
   const columnMenu = page.getByRole("menu", { name: "列のメニュー" });
   const insertLeft = columnMenu.getByRole("menuitem", { name: "左に列を挿入" });
-  await expect(insertLeft).toHaveAttribute("title", /^(⌃⇧\+|Ctrl\+Shift\+\+)$/);
+  await expect(insertLeft).toHaveAttribute("data-hint", /^(⌃⇧\+|Ctrl\+Shift\+\+)$/);
   await insertLeft.click();
   await expect(page.getByTestId("table-size")).toHaveText("2行 × 3列");
   await openSecondColumn();
@@ -369,7 +369,7 @@ test("右クリックのメニューで行や列を足したり消したりす�
   // 行番号の上で：値のある行の上に空の行を入れると、あいだの空の行なので消せる
   await rightClick(page, box.x + 20, box.y + HEADER_HEIGHT + 14);
   const insertAbove = rowMenu.getByRole("menuitem", { name: "上に行を挿入" });
-  await expect(insertAbove).toHaveAttribute("title", /^(⌃⇧\+|Ctrl\+Shift\+\+)$/);
+  await expect(insertAbove).toHaveAttribute("data-hint", /^(⌃⇧\+|Ctrl\+Shift\+\+)$/);
   await expect(rowMenu.getByRole("menuitem", { name: clipboard })).toHaveCount(0);
   await insertAbove.click();
   await expect(page.getByTestId("table-size")).toHaveText("3行 × 2列");
@@ -426,7 +426,7 @@ test("上限に達した項目だけ追加を止め、テーブルの複製も�
   await addTable.click();
   await expect(page.locator(".table-item")).toHaveCount(100);
   await expect(addTable).toBeDisabled();
-  await expect(addTable).toHaveAttribute("title", /^(⌥⌘T|Ctrl\+Alt\+T)$/);
+  await expect(addTable).toHaveAttribute("data-hint", /^(⌥⌘T|Ctrl\+Alt\+T)$/);
   await expect(addTable).toHaveAttribute("aria-description", /テーブル.*100個/);
   await page.locator(".table-item").first().click({ button: "right" });
   await expect(page.getByRole("menuitem", { name: "テーブルをコピー" })).toBeDisabled();
@@ -434,7 +434,7 @@ test("上限に達した項目だけ追加を止め、テーブルの複製も�
   await addConstant.click();
   await expect(page.locator(".constant-item")).toHaveCount(100);
   await expect(addConstant).toBeDisabled();
-  await expect(addConstant).toHaveAttribute("title", /^(⇧⌥⌘K|Ctrl\+Alt\+Shift\+K)$/);
+  await expect(addConstant).toHaveAttribute("data-hint", /^(⇧⌥⌘K|Ctrl\+Alt\+Shift\+K)$/);
   await expect(addConstant).toHaveAttribute("aria-description", /定数.*100個/);
 });
 
@@ -500,7 +500,7 @@ test("左サイドパネルでテーブルを複数選び、まとめて削除�
   const picked = list.locator(".table-item.picked");
   const dialog = page.getByRole("dialog");
   // マウスを当てると、省略されていても名前の全文が読め、選び方も分かる
-  await expect(item("テーブル4")).toHaveAttribute("title", /^テーブル4\nダブルクリックで名前を変更、.+\nShift\+クリックで範囲を、(⌘|Ctrl)\+クリックで1つずつ選ぶ。/);
+  await expect(item("テーブル4")).toHaveAttribute("data-hint", /^テーブル4\nダブルクリックで名前を変更、.+\nShift\+クリックで範囲を、(⌘|Ctrl)\+クリックで1つずつ選ぶ。/);
 
   // ↑ で上のテーブルを開き、Shift+↑ で選ぶ範囲を広げる（開いているテーブルは変えない）
   await item("テーブル4").focus();

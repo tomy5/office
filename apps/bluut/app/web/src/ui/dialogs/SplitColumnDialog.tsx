@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { useEffect, useEffectEvent, useState } from "react";
 import { msg } from "../../shared/i18n";
 import type { EngineResultMap } from "../../shared/protocol";
@@ -62,7 +63,7 @@ export function SplitColumnDialog({ name, filtered, onPreview, onSplit, onClose 
       <p className="modal-lead">{name}</p>
       <label className="field">
         <span>{t.separator}</span>
-        <select disabled={saving} value={kind} onChange={e => { change(e.target.value || custom); setKind(e.target.value); }}>
+        <OfficeSelect disabled={saving} value={kind} onChange={e => { change(e.target.value || custom); setKind(e.target.value); }}>
           <option value=",">,</option>
           <option value="-">-</option>
           <option value="_">_</option>
@@ -70,7 +71,7 @@ export function SplitColumnDialog({ name, filtered, onPreview, onSplit, onClose 
           <option value=" ">{t.space}</option>
           <option value={"\t"}>{t.tab}</option>
           <option value="">{t.custom}</option>
-        </select>
+        </OfficeSelect>
       </label>
       {!kind && (
         <label className="field">
