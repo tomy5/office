@@ -77,6 +77,7 @@ function permits(file: string, { spec, kind }: Edge): boolean {
   const from = file.split("/")[0]!;
   if (!spec.startsWith(".")) {
     if (kind === "worker") return false;
+    if (spec === "@office/core/pwa") return from === "main.tsx" || from === "ui";
     if (spec === "@office/core/tabs") return from === "engine" || from === "ui";
     if (spec.startsWith("@office/core/")) return from === "ui";
     if (spec.startsWith("@office/")) {

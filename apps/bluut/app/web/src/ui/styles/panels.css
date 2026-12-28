@@ -74,38 +74,6 @@
 }
 
 /* 左右のパネルと表の境界線 */
-.panel-resizer {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -4px;
-  z-index: 5;
-  width: 8px;
-  cursor: col-resize;
-  touch-action: none;
-}
-
-/* 一覧をスクロールしても境界線は動かさず、表の幅も消費しない。 */
-.sidebar-resizer {
-  position: relative;
-  left: auto;
-  flex: none;
-  margin: 0 -4px;
-}
-
-.panel-resizer:hover,
-.panel-resizer:focus-visible,
-.panel-resizer:active {
-  outline: none;
-  background: linear-gradient(to right, transparent 3px, var(--accent-2) 3px, var(--accent-2) 5px, transparent 5px);
-}
-
-/* 引っ張っているあいだは、表の上でも同じカーソルにし、文字を選ばない */
-body.resizing-panel {
-  cursor: col-resize;
-  user-select: none;
-}
-
 .text-panel-input {
   grid-column: 1 / -1;
   width: 100%;

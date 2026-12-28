@@ -1,10 +1,21 @@
+import {buildServiceWorker} from '@office/core/pwa-worker'
 import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
-import {App} from '../src/ui/view.tsx'
+import {registerHooks} from 'node:module'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
+
+// 本番ビルドの alias と同様、共通部品と描画側で React の実体を揃える。
+const react = import.meta.resolve('react')
+const hook = registerHooks({
+  resolve(specifier,context,next) {
+    return specifier === 'react' ? {url:react,shortCircuit:true} : next(specifier,context)
+  }
+})
+const {App} = await import('../src/ui/view.tsx')
+hook.deregister()
 
 const source = path => readFileSync(new URL('../pwa/'+path,import.meta.url),'utf8')
 const scope = 'https://example.test/vleet/'
@@ -25,21 +36,22 @@ test('オフライン用の保存と更新をVleetの配布ファイルに限定
   const cached = new Set()
   const prefix = 'vleet:'+scope+':'
   const files = ['index.html','src/app.js','vendor/pdf.min.js','vendor/word.min.js']
+  const {source:worker,version} = buildServiceWorker('pwa/sw.js',files)
   let claimed = false
   const caches = {
     open:async name => {
-      assert.equal(name,prefix+'new')
+      assert.equal(name,prefix+version)
       return {addAll:async requests => requests.forEach(req => cached.add(req.url))}
     },
-    keys:async () => [prefix+'new',prefix+'old','vleet:https://example.test/other/:old','bluut'],
+    keys:async () => [prefix+version,prefix+'old','vleet:https://example.test/other/:old','bluut'],
     delete:async name => deleted.push(name),
-    match:async (key,opt) => opt.cacheName === prefix+'new' && cached.has(key) ? key : undefined
+    match:async (key,opt) => opt.cacheName === prefix+version && cached.has(key) ? key : undefined
   }
   const self = {
     registration:{scope},clients:{claim:async () => {claimed = true}},
     addEventListener:(type,fn) => {listeners[type] = fn}
   }
-  runInNewContext(source('sw.js'),{self,caches,URL,Request,__FILES__:files,__VERSION__:'new'})
+  runInNewContext(worker,{self,caches,URL,Request})
   function send(type,request) {
     let result
     const accept = promise => { result = promise }
@@ -112,4 +124,11 @@ test('設定から本体、ライブラリ、同梱書体のライセンス全�
     files.push('dist/vendor/'+font+'-LICENSE.txt')
   }
   for (const file of files) assert.ok(text.includes(readFileSync(file,'utf8').trim()),file)
+})
+
+test('同じファイル名でも配布内容が変わればキャッシュを更新する',()=>{
+  const version = data => buildServiceWorker('pwa/sw.js',Object.keys(data),name => data[name]).version
+  const first = {'index.html':'a','src/app.js':'bc'}
+  assert.equal(version(first),version({...first}))
+  assert.notEqual(version(first),version({'index.html':'ab','src/app.js':'c'}))
 })

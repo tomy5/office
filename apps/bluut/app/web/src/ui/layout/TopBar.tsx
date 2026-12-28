@@ -10,6 +10,7 @@ import type { BookFilesState } from "../files/bookFiles";
 import { GearIcon, GlobeIcon, MoonIcon, CommandPaletteIcon, SunIcon } from "../components/icons";
 import { HeaderMenu } from "../menus/HeaderMenu";
 import { palettes, type Palette } from "../preferences/palettes";
+import { ShortcutHint } from "@office/core/controls";
 import { SHORTCUTS, formatShortcut, withShortcut } from "../commands/shortcuts";
 
 function BrandIcon({ palette, size }: { palette: Palette; size: number }) {
@@ -115,7 +116,8 @@ export function TopBar({
       </div>
       <span className="spacer" />
       {window.bluutUpdates && <UpdateButton />}
-      <button type="button" className="palette-button" aria-label={msg.palette.title} onClick={onPalette}>
+      <ShortcutHint />
+      <button type="button" data-keys={formatShortcut(SHORTCUTS.commandPalette)} className="palette-button" aria-label={msg.palette.title} onClick={onPalette}>
         <CommandPaletteIcon />
         <span>{msg.palette.title}</span>
         <kbd>{formatShortcut(SHORTCUTS.commandPalette)}</kbd>
@@ -128,6 +130,7 @@ export function TopBar({
           role="switch"
           aria-checked={colorScheme === "dark"}
           aria-label={msg.app.theme}
+          data-keys={formatShortcut(SHORTCUTS.toggleTheme)}
           data-theme-value={colorScheme}
           title={withShortcut(msg.app.theme, "toggleTheme")}
           onClick={() => {

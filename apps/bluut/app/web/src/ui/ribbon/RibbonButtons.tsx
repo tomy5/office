@@ -20,7 +20,7 @@ export function HeaderActions({ items }: { items: Record<string, RibbonItem> }) 
         return (
           <ActionButton key={id} name={command.label} aria-label={command.label}
             reason={command.disabledReason} aria-description={command.disabledReason ?? title}
-            title={shortcutTip(command.shortcut)} onClick={() => void command.run()}>
+            data-keys={shortcutTip(command.shortcut)} title={shortcutTip(command.shortcut)} onClick={() => void command.run()}>
             {icon({ size: 16 })}
           </ActionButton>
         );
@@ -38,6 +38,7 @@ export function RibbonCommand({ item, closeMenu }: { item: RibbonItem; closeMenu
       className={closeMenu ? "dropdown-item dropdown-command" : `ribbon-button${pressed ? " pressed" : ""}`}
       role={closeMenu ? "menuitem" : undefined}
       data-command-id={command.id}
+      data-hint={command.label} data-keys={shortcutTip(command.shortcut)}
       tabIndex={closeMenu ? -1 : undefined}
       title={shortcutTip(command.shortcut)}
       aria-description={command.disabledReason ?? title}

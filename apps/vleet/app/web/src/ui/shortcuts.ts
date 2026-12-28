@@ -1,6 +1,6 @@
 'use strict'
 
-type ShortcutRow = string | {label:string,hint:string,run:()=>void,enabled:()=>boolean}
+type ShortcutRow = import('@office/core/commands').Command & {enabled:()=>boolean}
 
 function setupShortcuts() {
   type Shortcut = import('@office/core/keyboard').Shortcut
@@ -12,9 +12,8 @@ function setupShortcuts() {
   const home = () => document.body.classList.contains('home')
   const bindings:{shortcut:Shortcut,run:()=>void,global:boolean}[] = []
   const rows:ShortcutRow[] = []
-  function group(title:string) {
-    rows.push(title)
-  }
+  let category = ""
+  function group(title:string) { category = title }
   function bind(keys:Shortcut|Shortcut[],label:string,action:string|(()=>void),global=false,aliases='') {
     const target = typeof action === 'string' ? $<HTMLButtonElement>(action) : null
     const run = typeof action === 'function' ? action : () => target!.click()
@@ -29,7 +28,7 @@ function setupShortcuts() {
     const aria = shortcuts.map(key => ariaShortcut(key))
     const hint = shortcuts.map(key => formatShortcut(key)).join(' / ')
     const controls = aliases ? Array.from(document.querySelectorAll<HTMLElement>(aliases)) : []
-    if (target) controls.push(target)
+    if (target && hint) controls.push(target)
     for (const control of controls) {
       control.dataset.keys = hint
       control.setAttribute('aria-keyshortcuts',aria.join(' '))
@@ -37,8 +36,7 @@ function setupShortcuts() {
       if (!control.textContent?.trim() && !control.hasAttribute('aria-label')) control.setAttribute('aria-label',name)
       setHint(control,name)
     }
-    rows.push({label,hint,run:()=>{
-      dialog.close()
+    rows.push({id:'action-'+rows.length,group:category,label,shortcut:hint,run:()=>{
       if (target?.id !== 'helpKeys') run()
     },enabled:() => (global || !home()) && !target?.disabled})
   }
@@ -71,7 +69,7 @@ function setupShortcuts() {
   bind(office.nextTab,'次のタブ',() => switchTab(1))
   bind(office.moveTabBackward,'タブを左へ移動',() => switchTab(-1,true))
   bind(office.moveTabForward,'タブを右へ移動',() => switchTab(1,true))
-  bind({keys:['Backspace'],mod:true,alt:true},'現在のタブを閉じる',() => {
+  bind(VleetUI.closeShortcut,'現在のタブを閉じる',() => {
     closeTab(current)
     if (tabs.length) editor.focus()
   },false,'#tabs')
@@ -85,6 +83,7 @@ function setupShortcuts() {
     else if (tabs.length) activate(current)
   },true,'.brand,#resume')
   bind(office.commandPalette,'ショートカット','#helpKeys',true)
+  bind([],'設定','#openSettings')
   group('ファイル')
   bind(office.open,'ファイルを開く','.open',true,'#startFile,#dropZone')
   bind({keys:['KeyO'],mod:true,alt:true},'フォルダを開く','#folderOpen',true,'#startFolder')
@@ -106,7 +105,6 @@ function setupShortcuts() {
   bind({keys:['KeyC'],mod:true,alt:true,shift:true},'コードブロック','[data-format=fence]')
   levels.forEach((name,index) => bind({keys:['Digit'+index],mod:true,alt:true,shift:true},name,'#styleList [data-level="'+index+'"]'))
 
-  setupShortcutHints()
   document.addEventListener('contextmenu',event => event.preventDefault())
   window.addEventListener('keydown',event => {
     if (event.isComposing || event.keyCode === 229 || event.defaultPrevented || event.getModifierState('AltGraph')) return
@@ -167,48 +165,13 @@ function setupShortcuts() {
     if (browserKeys.has((event.shiftKey ? 'Shift+' : '') + key)) event.preventDefault()
   })
   return () => {
-    VleetUI.commands.set(rows.slice())
+    const version = VleetUI.commands.get().version + 1
+    const choices = rows.map(({enabled,...command}) => ({
+      ...command, disabledReason:enabled() ? null : '現在は使えません'
+    }))
+    VleetUI.commands.set({version,rows:choices})
     dialog.showModal()
-    dialog.scrollTop = 0
+    dialog.querySelector("input")?.focus()
   }
-}
-function setupShortcutHints() {
-  const tip = $('#shortcutHint')
-  const label = $('#shortcutHint span')
-  const keys = $('#shortcutHint kbd')
-  let anchor:HTMLElement|null = null
-  let timer = 0
-  function hide() {
-    clearTimeout(timer)
-    anchor = null
-    if (tip.matches(':popover-open')) tip.hidePopover()
-  }
-  function show(button:HTMLElement) {
-    const close = button.matches('.current .closeTab')
-    const source = close ? tabList : button
-    if (!source.dataset.keys || !button.getClientRects().length) return
-    label.textContent = close ? '現在のタブを閉じる' : button.dataset.hint!
-    keys.textContent = source.dataset.keys
-    const box = button.getBoundingClientRect()
-    tip.showPopover()
-    const x = box.left + (box.width-tip.offsetWidth)/2
-    const below = box.bottom+7
-    tip.style.left = Math.max(6,Math.min(x,innerWidth-tip.offsetWidth-6))+'px'
-    tip.style.top = (below+tip.offsetHeight+6 <= innerHeight ? below : Math.max(6,box.top-tip.offsetHeight-7))+'px'
-  }
-  document.addEventListener('pointerover',event => {
-    if (event.pointerType === 'touch' || !(event.target instanceof Element)) return
-    const next = event.target.closest<HTMLElement>('button[data-keys],.current .closeTab')
-    if (next === anchor) return
-    hide()
-    if (next) {
-      anchor = next
-      timer = window.setTimeout(() => show(next),250)
-    }
-  })
-  document.addEventListener('pointerout',event => {
-    if (anchor && !(event.relatedTarget instanceof Node && anchor.contains(event.relatedTarget))) hide()
-  })
-  for (const event of ['pointerdown','keydown','scroll','resize','blur']) window.addEventListener(event,hide,true)
 }
 const showKeys = setupShortcuts()

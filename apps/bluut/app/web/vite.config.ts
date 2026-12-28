@@ -1,3 +1,4 @@
+import { buildServiceWorker } from "@office/core/pwa-worker";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, cpSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -79,11 +80,15 @@ function serviceWorker(): Plugin {
       }
       this.emitFile({ type: "asset", fileName: manifestName, source: JSON.stringify(manifest, null, 2) });
       const files = [...new Set([...built, ...fromPublic, ...icons.map((icon) => icon.src)])].sort();
-      const version = createHash("sha256").update(files.join("\n")).digest("hex").slice(0, 12);
-      // 印（__PRECACHE__・__VERSION__）は sw.js の中に1つずつだけ書く
-      const source = readFileSync("src/pwa/sw.js", "utf-8")
-        .replace("__PRECACHE__", JSON.stringify(files))
-        .replace("__VERSION__", JSON.stringify(version));
+      // 空文字は設置先のトップページ。内容にハッシュが付かない public ファイルも更新の判定に含める。
+      const publicFiles = new Set(fromPublic);
+      const { source } = buildServiceWorker("src/pwa/sw.js", ["", ...files], (file) => {
+        const output = bundle[file || "index.html"];
+        if (output?.type === "asset") return output.source;
+        if (output?.type === "chunk") return output.code;
+        if (!file) return readFileSync("index.html");
+        if (publicFiles.has(file)) return readFileSync(join("public", file));
+      });
       this.emitFile({ type: "asset", fileName: "sw.js", source });
     },
   };

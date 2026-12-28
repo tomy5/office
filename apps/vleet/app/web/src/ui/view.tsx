@@ -1,12 +1,17 @@
-import {glyphs, SettingRow} from '@office/core/controls'
+import {PanelResizer} from '@office/core/panels'
+import {formatShortcut} from '@office/core/keyboard'
+import {Palette} from '@office/core/palette'
+import type {Command} from '@office/core/commands'
+import {glyphs, SettingRow, PanelButton, DialogActions, OfficeButton, ShortcutHint} from '@office/core/controls'
 export {getPreference, setPreference} from '@office/core/preferences'
-import {useState} from 'react'
+import {useState, useLayoutEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
 import {SearchPanel} from './SearchPanel'
 import {Home} from './Home'
 import {FolderTree} from './FolderTree'
 import {channel} from './channel'
+export * from '@office/core/files'
 export * from '@office/core/storage/browser'
 export * from '@office/core/keyboard'
 export * from '@office/core/tabs'
@@ -43,7 +48,7 @@ type FormatState = {
   active: Set<string>
 }
 export const formatting = channel<FormatState | null>(null)
-export const commands = channel<ShortcutRow[]>([])
+export const commands = channel<{rows:Command[],version:number}>({rows:[],version:0})
 export const offline = channel('')
 export const installPrompt = channel<InstallPrompt | null>(null)
 export const browserSave = channel({busy: false, warning: ''})
@@ -106,18 +111,17 @@ function Header() {
   const rightLabel = '右パネル（スタイル）' + (stylesOpen ? 'を閉じる' : 'を開く')
   return (
     <header>
-      <button
+      <PanelButton
         id="toggle"
         onClick={() => toggleSidebar()}
         aria-controls="sidebar"
-        aria-expanded={sidebarOpen}
-        aria-label={leftLabel}
-        data-hint={leftLabel}
+        open={sidebarOpen}
+        label={leftLabel}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <use href="#panel" />
         </svg>
-      </button>
+      </PanelButton>
       <button className="brand" onClick={() => showHome()} title="起動画面に戻る">
         <img src="assets/icons/128.png" alt="" />
         Vleet
@@ -222,18 +226,17 @@ function Header() {
         </div>
       </div>
       <input id="picker" multiple type="file" hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" />
-      <button
+      <PanelButton
         id="styleToggle"
         onClick={() => toggleStyles()}
         aria-controls="styles"
-        aria-expanded={stylesOpen}
-        aria-label={rightLabel}
-        data-hint={rightLabel}
+        open={stylesOpen}
+        label={rightLabel}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <use href="#panel" />
         </svg>
-      </button>
+      </PanelButton>
     </header>
   )
 }
@@ -260,6 +263,8 @@ function HistoryButtons() {
   )
 }
 
+export const closeShortcut = {keys:['Backspace'],mod:true,alt:true}
+
 function Tabs() {
   const {items, selected} = workspace.useValue()
   return items.map((tab) => {
@@ -285,7 +290,9 @@ function Tabs() {
         </button>
         <button
           className="closeTab"
-          title="閉じる"
+          title={active ? undefined : '閉じる'}
+          data-hint="現在のタブを閉じる"
+          data-keys={active ? formatShortcut(closeShortcut) : undefined}
           tabIndex={-1}
           aria-label={tab.filename + ' を閉じる'}
           onClick={() => closeTab(tab)}
@@ -335,17 +342,29 @@ function BrowserDialog() {
         <p id="browserWarning" role="alert">
           {warning}
         </p>
-        <div>
-          <button type="button" id="cancelBrowser" disabled={busy} onClick={() => browserDialog.close()}>
+        <DialogActions>
+          <OfficeButton id="cancelBrowser" disabled={busy} onClick={() => browserDialog.close()}>
             キャンセル
-          </button>
-          <button id="confirmBrowser" disabled={busy}>
+          </OfficeButton>
+          <OfficeButton type="submit" id="confirmBrowser" disabled={busy}>
             保存
-          </button>
-        </div>
+          </OfficeButton>
+        </DialogActions>
       </form>
     </dialog>
   )
+}
+
+function PanelEdge({side}: {side:'left'|'right'}) {
+  const first = side === 'left'
+  const visibility = first ? left : right
+  const open = visibility.useValue()
+  const [width, resize] = useState(first ? 252 : 194)
+  useLayoutEffect(() => {
+    document.body.style.setProperty(first ? '--files-width' : '--styles-width', width+'px')
+  },[first,width])
+  return open ? <PanelResizer side={side} label={first ? '左パネルの幅' : '右パネルの幅'}
+    min={first ? 180 : 194} ratio={0.3} width={width} onResize={resize} /> : null
 }
 
 function Sidebar() {
@@ -518,39 +537,39 @@ function Settings() {
       <a className="handbook" href="licenses.txt" target="_blank" rel="noopener" aria-label="ライセンスを別のタブで開く">
         ライセンス ↗
       </a>
-      <div>
-        <button id="cancelSettings" onClick={() => fontSettings.cancel()}>
+      <DialogActions>
+        <OfficeButton id="cancelSettings" onClick={() => fontSettings.cancel()}>
           キャンセル
-        </button>
-        <button id="applySettings" disabled={!settingsChanged.useValue()} onClick={() => fontSettings.commit()}>
+        </OfficeButton>
+        <OfficeButton id="applySettings" disabled={!settingsChanged.useValue()} onClick={() => fontSettings.commit()}>
           適用
-        </button>
-      </div>
+        </OfficeButton>
+      </DialogActions>
     </dialog>
   )
 }
 
+const paletteLabels = {
+  title:'操作を探す', list:'操作とショートカット', placeholder:'操作を検索（例　太字、見出し、PDF）',
+  hint:'↑ ↓ で選択　Enter で実行　Esc で閉じる', none:(query:string) => '「'+query+'」に一致する操作はありません'
+}
+
 function Keys() {
+  const {rows,version} = commands.useValue()
+  const close = () => $<HTMLDialogElement>('#keys').close()
   return (
     <dialog id="keys" aria-labelledby="keysTitle">
       <div>
-        <h2 id="keysTitle">ショートカット</h2>
-        <button id="dismissKeys" onClick={() => $<HTMLDialogElement>('#keys').close()} aria-label="閉じる">
-          ×
-        </button>
+        <h2 id="keysTitle">操作を探す・ショートカット</h2>
+        <OfficeButton id="dismissKeys" onClick={close} aria-label="閉じる">×</OfficeButton>
       </div>
-      <div id="commands">
-        {commands.useValue().map((row, i) =>
-          typeof row === 'string' ? (
-            <h3 key={i}>{row}</h3>
-          ) : (
-            <button key={i} disabled={!row.enabled()} onClick={row.run}>
-              {row.label}
-              <kbd>{row.hint}</kbd>
-            </button>
-          )
-        )}
-      </div>
+      {/* 開くたびに前回の検索語と選択位置をリセットする。 */}
+      <Palette key={version} id="commands" embedded commands={rows} labels={paletteLabels}
+        hint={hint=>hint} onClose={close} run={command=>{
+          if (command.disabledReason) return
+          close()
+          void command.run()
+        }} />
     </dialog>
   )
 }
@@ -566,7 +585,7 @@ function Footer() {
       <span role="status" id="message">
         {message.useValue()}
       </span>
-      <button id="helpKeys" onClick={() => showKeys()} aria-label="ショートカット">
+      <button id="helpKeys" onClick={() => showKeys()} aria-label="操作を探す・ショートカット">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="1" y="5" width="22" height="14" rx="2" />
           <path d="M5 9h.2M9 9h.2M13 9h.2M17 9h.2M5 12h.2M9 12h.2M13 12h.2M17 12h.2M8 15h8" />
@@ -607,20 +626,19 @@ export function App() {
       <Header />
       <BrowserDialog />
       <Sidebar />
+      <PanelEdge side="left" />
       <main>
         <Search />
         <Reader />
         <Home workspace={workspace} />
       </main>
+      <PanelEdge side="right" />
       <Styles />
       <Settings />
       <Keys />
       <article id="printDocument" />
       <Footer />
-      <div id="shortcutHint" role="tooltip" popover="manual">
-        <span />
-        <kbd />
-      </div>
+      <ShortcutHint id="shortcutHint" />
     </>
   )
 }

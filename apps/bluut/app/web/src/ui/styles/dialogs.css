@@ -15,7 +15,7 @@
   flex-direction: column;
   width: min(480px, calc(100vw - 32px));
   max-height: calc(100vh - 64px);
-  border-radius: 8px;
+  border-radius: var(--office-dialog-radius);
   background: var(--surface);
   box-shadow: 0 12px 32px var(--shadow-strong);
 }
@@ -49,11 +49,6 @@
 }
 
 .modal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
   padding: 10px 20px 16px;
 }
 

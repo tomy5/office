@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto'
+import {buildServiceWorker} from '@office/core/pwa-worker'
 import {copyFileSync,cpSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs'
 import {join,relative} from 'node:path'
 import {Resvg} from '@resvg/resvg-js'
@@ -18,17 +18,12 @@ function icons(dir:string) {
 }
 
 // Generate the cache list from the completed site, including lazy converters and fonts.
-async function serviceWorker(dir:string) {
+function serviceWorker(dir:string) {
   const files = readdirSync(dir,{recursive:true,withFileTypes:true})
     .filter(file => file.isFile())
     .map(file => relative(dir,join(file.parentPath,file.name)).replaceAll('\\','/')).sort()
-  const hash = createHash('sha256')
-  for (const file of files) hash.update(file).update(readFileSync(join(dir,file)))
-  hash.update(readFileSync('pwa/sw.js'))
-  const version = hash.digest('hex').slice(0,20)
-  await build({entryPoints:['pwa/sw.js'],outfile:join(dir,'sw.js'),define:{
-    __FILES__:JSON.stringify(files),__VERSION__:JSON.stringify(version)
-  }})
+  const {source,version} = buildServiceWorker('pwa/sw.js',files,file => readFileSync(join(dir,file)))
+  writeFileSync(join(dir,'sw.js'),source)
   console.log('Vleet Web / PWA',version,files.length,'files')
 }
 
@@ -66,7 +61,7 @@ async function buildSite(dir:string) {
     readFileSync('../../../../LICENSE','utf8').trim(),
     ...notices
   ].join('\n\n\n')+'\n')
-  await serviceWorker(dir)
+  serviceWorker(dir)
 }
 
 const staging = mkdtempSync('dist-stage-')

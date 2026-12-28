@@ -1,3 +1,4 @@
+import { registerWebApp } from "@office/core/pwa";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./ui/App";
@@ -34,10 +35,7 @@ void setLocale(localeChoice.locale)
 if (import.meta.env.PROD && !window.bluutFiles && "serviceWorker" in navigator) {
   const base = import.meta.env.BASE_URL;
   window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register(`${base}sw.js`, { scope: base })
-      // 遷移開始時に閉じかけていたタブを、画面の読み込み後にもう一度確認する。
-      .then((registration) => registration.active?.postMessage("bluut:collect-caches"))
-      .catch((error: unknown) => console.warn("Service Worker を登録できませんでした", error));
+    // 遷移開始時に閉じかけていたタブを、画面の読み込み後にもう一度確認する。
+    void registerWebApp(base).then((registration) => registration?.active?.postMessage("bluut:collect-caches"));
   });
 }

@@ -56,7 +56,7 @@ test('書き込みの確定失敗を呼び出し元に伝える', async () => {
 })
 
 test('別フォルダの同名ファイルを区別して開ける', async () => {
-  const context = {}
+  const context = {VleetUI:require('@office/core/files')}
   vm.runInNewContext(readSite('src/tree.js'), context)
   const files = ['資料/下書き/README.md','資料/README.md'].map(webkitRelativePath =>
     ({name:'README.md',webkitRelativePath}))

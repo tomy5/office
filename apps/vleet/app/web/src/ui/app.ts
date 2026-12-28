@@ -16,7 +16,7 @@ VleetUI.mount()
 const toggleTheme = setupThemes()
 const message = VleetUI.message
 function panelDefault(key:string) {
-  try { return localStorage.getItem(key) !== 'false' } catch { return true }
+  return VleetUI.getPreference(key) !== 'false'
 }
 function showStyles(show:boolean) {
   VleetUI.right.set(show)
@@ -26,7 +26,7 @@ showStyles(!narrow.matches && panelDefault('vleet.styles'))
 narrow.onchange = () => showStyles(!narrow.matches && panelDefault('vleet.styles'))
 function toggleStyles() {
   showStyles(!VleetUI.right.get())
-  if (!narrow.matches) try { localStorage.setItem('vleet.styles',String(VleetUI.right.get())) } catch {}
+  if (!narrow.matches) VleetUI.setPreference('vleet.styles',String(VleetUI.right.get()))
 }
 function applyFormat(key:number|string) {
   if (typeof key==='number') editor.applyStyle(key)
@@ -87,7 +87,7 @@ sidebar(!compact.matches && panelDefault('vleet.sidebar'))
 compact.onchange = () => sidebar(!compact.matches && panelDefault('vleet.sidebar'))
 function toggleSidebar() {
   sidebar(!VleetUI.left.get())
-  if (!compact.matches) try { localStorage.setItem('vleet.sidebar',String(VleetUI.left.get())) } catch {}
+  if (!compact.matches) VleetUI.setPreference('vleet.sidebar',String(VleetUI.left.get()))
 }
 
 function highlight(index:number) {
@@ -175,12 +175,15 @@ function showFolder(folder:FileSystemDirectoryHandle|LocalFolder) {
   sidebar(true)
 }
 async function openFolder() {
-  if (!window.showDirectoryPicker) return folderInput.click()
-  try { showFolder(await window.showDirectoryPicker()) }
-  catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) folderInput.click() }
+  try {
+    const selected = VleetUI.pickBrowserFolder()
+    if (!selected) return folderInput.click()
+    showFolder(await selected)
+  } catch (error) { if (!VleetUI.pickerCancelled(error)) folderInput.click() }
 }
 folderInput.onchange = () => {
-  if (folderInput.files?.length) showFolder(directoryFromFiles(folderInput.files))
+  const folder = folderInput.files && directoryFromFiles(folderInput.files)
+  if (folder) showFolder(folder)
   folderInput.value = ''
 }
 function stats() {
@@ -377,12 +380,12 @@ async function loadFile(file:File|undefined, source?:TreeFile) {
 const picker = $<HTMLInputElement>('#picker')
 async function openFiles() {
   if (saving) return
-  if (!window.showOpenFilePicker) return picker.click()
   try {
-    const selected = await window.showOpenFilePicker({types,multiple:true})
-    for (const item of selected) await loadFile(await item.getFile(),item)
+    const selected = VleetUI.pickBrowserFiles({types,multiple:true})
+    if (!selected) return picker.click()
+    for (const item of await selected) await loadFile(await item.getFile(),item)
   } catch (error) {
-    if (!(error instanceof DOMException && error.name === 'AbortError')) picker.click()
+    if (!VleetUI.pickerCancelled(error)) picker.click()
   }
 }
 picker.onchange = async () => {
@@ -398,11 +401,7 @@ function newTab() {
 
 const types:FilePickerAcceptType[] = [{description:'Markdown', accept:{'text/markdown':['.md','.markdown','.mdown','.txt']}}]
 function download(name:string,blob:Blob) {
-  const link = document.createElement('a')
-  link.download = name
-  link.href = URL.createObjectURL(blob)
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+  VleetUI.downloadBlob(blob,name)
 }
 
 const browserDialog = $<HTMLDialogElement>('#browserDialog')
@@ -586,11 +585,8 @@ window.addEventListener('drop', async event => {
   if (!transfer?.files.length) return
   event.preventDefault()
   event.stopPropagation()
-  const files = Array.from(transfer.files)
-  const handles = [...transfer.items].filter(item => item.kind === 'file')
-    .map(item => item.getAsFileSystemHandle?.().catch(() => null))
-  for (const [index,file] of files.entries()) {
-    const dropped = await handles[index] as RecentHandle|null|undefined
+  for (const {file,handle} of VleetUI.droppedFiles(transfer)) {
+    const dropped = await handle
     if (dropped?.kind === 'directory') showFolder(dropped)
     else await loadFile(file, dropped?.kind === 'file' ? dropped : undefined)
   }

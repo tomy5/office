@@ -1,3 +1,4 @@
+import {listDirectory} from '@office/core/files'
 import {useState} from 'react'
 import {channel} from './channel'
 
@@ -28,15 +29,11 @@ function Directory({handle, openFile, root = false}: Omit<Folder, 'version'> & {
     if (children !== null) return
     setChildren('読み込み中…')
     try {
-      const entries = []
-      for await (const item of handle.values()) {
-        if (!('values' in item || 'getFile' in item)) continue
-        if (item.name.startsWith('.') || item.name === 'node_modules') continue
-        if (item.kind === 'directory' || /\.(md|mdown|markdown|txt)$/i.test(item.name)) entries.push(item)
-      }
-      entries.sort((a, b) =>
-        a.kind === b.kind ? collator.compare(a.name, b.name) : a.kind === 'directory' ? -1 : 1
-      )
+      const entries = await listDirectory<TreeFolder | TreeFile>(handle, item => {
+        if (!('values' in item || 'getFile' in item)) return false
+        if (item.name.startsWith('.') || item.name === 'node_modules') return false
+        return item.kind === 'directory' || /\.(md|mdown|markdown|txt)$/i.test(item.name)
+      }, collator)
       setChildren(entries.length ? entries : '対象ファイルなし')
     } catch {
       setChildren('フォルダを読み込めません')
