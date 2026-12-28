@@ -113,3 +113,41 @@ test('日本語の変換中も表の列が揃い、確定時に入力を保持�
   await expect.poll(()=>page.evaluate(()=>editor.value)).toContain('新しい橋')
   expect(await page.evaluate(()=>editor.value)).not.toContain('近くの公園')
 })
+
+test('表の画像がスクロール・リサイズ・編集の取り消し後も一致する',async({page},info)=>{
+  await page.setViewportSize({width:1280,height:840})
+  await page.goto('/dist/')
+  await page.click('#startNew')
+  await page.evaluate(()=>{
+    const sample=VleetSamples.first.text.split('\n\n').find(part=>part.startsWith('| 時刻 | 場所 |'))!
+    editor.value=sample+'\n\n'+'本文\n\n'.repeat(60)
+  })
+  const rows=page.locator('#reader .editing-table-head,#reader .editing-table')
+  await expect(rows).toHaveCount(4)
+  await page.evaluate(()=>document.fonts.ready)
+  const capture=async(name:string)=>{
+    const first=(await rows.first().boundingBox())!,last=(await rows.last().boundingBox())!
+    return page.screenshot({path:info.outputPath(name+'.png'),animations:'disabled',caret:'hide',
+      clip:{x:first.x,y:first.y,width:first.width,height:last.y+last.height-first.y}})
+  }
+  const initialBounds=await rows.first().boundingBox()
+  const original=await capture('initial')
+  const scroller=page.locator('#reader .cm-scroller')
+  await scroller.evaluate(el=>el.scrollTop=900)
+  await expect(rows.first()).not.toBeInViewport()
+  await scroller.evaluate(el=>el.scrollTop=0)
+  await expect(rows.first()).toBeInViewport()
+  expect((await capture('returned')).equals(original)).toBe(true)
+  await page.setViewportSize({width:480,height:840})
+  await expect.poll(async()=> (await rows.last().boundingBox())!.height).toBeGreaterThan(60)
+  await capture('narrow')
+  await page.setViewportSize({width:1280,height:840})
+  // Both side panels return asynchronously after leaving the compact layout.
+  await expect.poll(()=>rows.first().boundingBox()).toEqual(initialBounds)
+  expect((await capture('resized')).equals(original)).toBe(true)
+  await rows.nth(2).locator('.editing-cell').nth(1).click()
+  await page.keyboard.insertText('遊歩道に続く長い橋')
+  expect((await capture('edited')).equals(original)).toBe(false)
+  await page.click('#undo')
+  expect((await capture('restored')).equals(original)).toBe(true)
+})
