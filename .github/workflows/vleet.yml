@@ -50,6 +50,13 @@ jobs:
           npm run test:platforms
           npm run bench
 
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: vleet-web-results
+          path: apps/vleet/app/web/test-results/
+          retention-days: 3
+
   desktop:
     strategy:
       fail-fast: false
@@ -70,3 +77,9 @@ jobs:
         working-directory: apps/vleet/app/web
       - run: npm run test:platforms
         working-directory: apps/vleet/app/web
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: vleet-desktop-results-${{ matrix.os }}
+          path: apps/vleet/app/web/test-results/
+          retention-days: 3
