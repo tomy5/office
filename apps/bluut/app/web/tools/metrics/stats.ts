@@ -3,7 +3,7 @@
 
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDate } from "../packaging/buildDate.ts";
 
@@ -227,9 +227,24 @@ async function writeCharts(prefix: string, days: Snapshot[]) {
 }
 
 async function main(): Promise<void> {
-  const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: dirname(fileURLToPath(import.meta.url)), encoding: "utf8" }).trim();
+  const root = resolve(fileURLToPath(new URL("../../../../", import.meta.url)));
   const git = (...args: string[]) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8", maxBuffer: 1 << 30 });
-  const commits = parseCommits(git("log", "--format=%cd %h", "--date=format-local:%Y-%m-%d %H:%M:%S"));
+  const prefix = git("rev-parse", "--show-prefix").trim();
+  // 統合後は Bluut に差分がある履歴だけをたどる。統合コミットの第1親が元の Bluut。
+  const integrated = new Set<string>();
+  function history(chart: boolean) {
+    const log = (...args: string[]) => parseCommits(execFileSync("git", [
+      "log", "--format=%cd %h", "--date=format-local:%Y-%m-%d %H:%M:%S",
+      ...(chart ? ["--first-parent"] : []), ...args,
+    ], { cwd: root, encoding: "utf8", env: chart ? { ...process.env, TZ: "Asia/Tokyo" } : process.env }));
+    if (!prefix) return log();
+    const recent = log("--", ".");
+    for (const item of recent) integrated.add(item.commit);
+    const first = recent[0];
+    if (!first || !git("show", "-s", "--format=%P", first.commit).trim()) return recent;
+    return [...log(first.commit + "^1"), ...recent];
+  }
+  const commits = history(false);
   const lineCounts = new Map<string, number | null>();
   // 同じコミットを、いくつもの時間で数えるので、数えた結果を覚えておく
   const counted = new Map<string, Omit<Snapshot, "time" | "commit">>();
@@ -238,7 +253,8 @@ async function main(): Promise<void> {
     if (known) return { time, commit, ...known };
     process.stdout.write(`\r${time} を数えています…`);
     const files: { blob: string; category: Category; language: Language }[] = [];
-    for (const entry of git("ls-tree", "-r", "-z", commit).split("\0")) {
+    const tree = integrated.has(commit) ? commit + ":" + prefix.slice(0, -1) : commit;
+    for (const entry of git("ls-tree", "--full-tree", "-r", "-z", tree).split("\0")) {
       // 「<mode> <type> <sha>\t<path>」
       const tab = entry.indexOf("\t");
       if (tab < 0) continue;
@@ -287,11 +303,8 @@ async function main(): Promise<void> {
     console.log(`言語別：` + LANGUAGES.filter((l) => last.languages[l.id].files > 0).map((l) => show(l.label, last.languages[l.id])).join("、"));
   }
   // マージ前の別ブランチの作業を、その日の本体の状態として表示しない。
-  const history = execFileSync("git", ["log", "--first-parent", "--format=%cd %h", "--date=format-local:%Y-%m-%d %H:%M:%S"], {
-    cwd: root, encoding: "utf8", env: { ...process.env, TZ: "Asia/Tokyo" },
-  });
   const today = buildDate(now);
-  await writeCharts(root + "/out/stats-categories", await countAll(chartDays(parseCommits(history), today)));
+  await writeCharts(root + "/out/stats-categories", await countAll(chartDays(history(true), today)));
 }
 
 if (import.meta.main) {

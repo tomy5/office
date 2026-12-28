@@ -4,9 +4,9 @@
 
 ## 開発環境と起動
 
-ブラウザ版とデスクトップ版は画面と計算エンジンを共有する。どちらの開発にも **Node.js 26 と npm** を使う。[GitHub Actions](../.github/workflows/ci.yml) も Node.js 26 でテストする。手元のバージョンは `node -v` と `npm -v` で確認できる。
+ブラウザ版とデスクトップ版は画面と計算エンジンを共有する。どちらの開発にも **Node.js 26 と npm** を使う。[office の GitHub Actions](../../../.github/workflows/bluut.yml) も Node.js 26 でテストする。手元のバージョンは `node -v` と `npm -v` で確認できる。
 
-共通の画面をブラウザで確認するには、リポジトリのルートから次のコマンドを実行し、ターミナルに表示された URL をブラウザで開く。
+共通の画面をブラウザで確認するには、office 内の `apps/bluut/` から次のコマンドを実行し、ターミナルに表示された URL をブラウザで開く。
 
 ```sh
 cd app/web
@@ -46,7 +46,7 @@ npm run dev
 | `npm run docs:video:upload` | GitHub Releases の media にある公開動画を差し替える。[公開前の許可と手順](../docs/marketing/video.md#動画)を確認する |
 | `npm run samples` | サンプルのブック（`../../site/samples/bluut/`・`../../site/samples/macros/`）を作り直す |
 | `npm run gen:wide` | 列の多い表を試す CSV を作る。くわしくは下にある |
-| `npm run stats` | [開発規模の推移](../docs/design/architecture.md#コードの量の推移)を集計し、リポジトリ直下の `out/` に5区分の日別グラフ（`stats-categories.html`・PNG・CSV）と従来の日別・時間別 CSV を出力する |
+| `npm run stats` | [開発規模の推移](../docs/design/architecture.md#コードの量の推移)を集計し、Bluut の `out/` に5区分の日別グラフ（`stats-categories.html`・PNG・CSV）と従来の日別・時間別 CSV を出力する |
 | `npm run icons` | `public/icon.svg` と `public/file-icon.svg` から各サイズの PNG と Windows 用の ICO を作り、アプリの SVG を紹介ページと文書にコピーする |
 | `npm run package` | 社内のサーバーに置くための zip を作る（`tools/packaging/package.ts`） |
 | `npm run licenses` | 開発だけで使うものも含めた、ライブラリのライセンスの一覧を出す |

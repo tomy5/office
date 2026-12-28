@@ -1,6 +1,6 @@
 # Vleet の開発
 
-Node.js 22 以降を使います。リポジトリ直下から次の手順でビルドし、生成したサイトも含めてテストします。
+Node.js 22 以降を使います。`apps/vleet/` から次の手順でビルドし、生成したサイトも含めてテストします。
 
 ```sh
 cd app/web
@@ -17,9 +17,9 @@ npm test
 
 ### ローカルで確認する
 
-リポジトリ直下で `python3 -m http.server 47917 --bind 127.0.0.1 --directory app/web/dist` を実行し、[ローカル版](http://127.0.0.1:47917/) を開きます。公開時は HTTPS を使います。
+`apps/vleet/` で `python3 -m http.server 47917 --bind 127.0.0.1 --directory app/web/dist` を実行し、[ローカル版](http://127.0.0.1:47917/) を開きます。公開時は HTTPS を使います。
 
-ブラウザテストはリポジトリ直下を別のローカル HTTP サーバーで配信し、`app/web/tests/` の HTML を開きます。フォルダの展開は `tree.test.html`、検索・置換と閉じたタブの復元は `workspace.test.html`、複数画面での下書きの自動退避と復元は `drafts.test.html`、タブの切り替えと保存先は `tabs.test.html`、設定とキー操作は `shortcuts.test.html`、ブラウザ保存は `documents.test.html`、PDF・Word の書き出しは `export.test.html` で確認できます。再ビルド後はテスト用タブを閉じて開き直し、サービスワーカーの更新を反映してください。
+ブラウザテストは `apps/vleet/` を別のローカル HTTP サーバーで配信し、`app/web/tests/` の HTML を開きます。フォルダの展開は `tree.test.html`、検索・置換と閉じたタブの復元は `workspace.test.html`、複数画面での下書きの自動退避と復元は `drafts.test.html`、タブの切り替えと保存先は `tabs.test.html`、設定とキー操作は `shortcuts.test.html`、ブラウザ保存は `documents.test.html`、PDF・Word の書き出しは `export.test.html` で確認できます。再ビルド後はテスト用タブを閉じて開き直し、サービスワーカーの更新を反映してください。
 
 ## 長文の動作確認
 
@@ -27,8 +27,6 @@ npm test
 
 空行で区切られた本文や見出しは、編集した範囲を解析し直します。リスト、コードブロック、参照リンクなど、周囲の構造に影響しうる変更では全文を解析するため、サイズが同じでも処理時間は異なります。
 
-## リリース
+## 検証と公開
 
-`develop` で開発し、公開するときに `main` へマージします。[GitHub Actions](https://github.com/tomy5/vleet/actions/workflows/vleet.yml) が両ブランチへの push とプルリクエストで型チェック、ビルド、テストを実行します。
-
-`main` の検証に成功すると、`app/web/dist/` を GitHub Pages に公開し、[Web版](https://tomy5.github.io/vleet/) と PWA を同時に更新します。再公開する場合は Actions の「Run workflow」で `main` を選びます。
+office の `.github/workflows/vleet.yml` でビルドとテストを実行します。現在の公開先は [Vleet](https://tomy5.github.io/vleet/) です。office からの自動公開は設定していません。

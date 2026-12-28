@@ -1,0 +1,11 @@
+{
+  "name": "vleet",
+  "private": true,
+  "scripts": {
+    "setup": "npm --prefix app/web ci --ignore-scripts",
+    "dev": "python3 -m http.server 47917 --bind 127.0.0.1 --directory app/web/dist",
+    "typecheck": "npm --prefix app/web run typecheck",
+    "build": "npm --prefix app/web run build",
+    "test": "npm --prefix app/web test"
+  }
+}

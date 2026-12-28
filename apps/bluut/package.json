@@ -1,0 +1,11 @@
+{
+  "name": "bluut",
+  "private": true,
+  "scripts": {
+    "setup": "npm --prefix app/web ci --ignore-scripts",
+    "dev": "npm --prefix app/web run dev",
+    "typecheck": "npm --prefix app/web run typecheck",
+    "build": "npm --prefix app/web run build",
+    "test": "npm --prefix app/web test"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "office",
+  "private": true,
+  "engines": { "node": ">=26" },
+  "workspaces": ["apps/bluut", "apps/vleet"],
+  "scripts": {
+    "setup": "npm run setup --workspaces",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspaces",
+    "check": "npm run build && npm test"
+  }
+}
