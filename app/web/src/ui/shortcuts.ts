@@ -62,6 +62,7 @@ function setupShortcuts() {
   bind('Mod+Z','元に戻す','#undo')
   bind(mac ? 'Mod+Shift+Z' : 'Mod+Y Mod+Shift+Z','やり直す','#redo')
   group('タブ')
+  bind('Mod+Alt+Shift+T','閉じたタブを復元','#reopen',true,'#startReopen')
   bind('Mod+Alt+T Mod+Alt+N','タブを追加','#new',true,'#startNew')
   bind('Mod+Alt+ArrowUp','前のタブ',() => switchTab(-1))
   bind('Mod+Alt+ArrowDown','次のタブ',() => switchTab(1))

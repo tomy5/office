@@ -299,8 +299,8 @@ function activate(tab:FileTab) {
   if (saving || browserDialog.open || !tabs.includes(tab)) return false
   searchPanel.close()
   document.body.classList.remove('home')
-  if (current !== tab) {
-    if (tabs.includes(current)) {
+  if (current !== tab || tab.snapshot) {
+    if (current !== tab && tabs.includes(current)) {
       current.draft.flush()
       current.snapshot = editor.snapshot()
       current.button.setAttribute('aria-selected','false')
@@ -337,12 +337,61 @@ function removeTab(tab:FileTab) {
   tab.row.remove()
   return index
 }
+// Keep snapshots only in this page. The persisted recovery copy is cleared
+// when a user intentionally closes a document.
+const closedTabs:{tab:FileTab,index:number}[] = []
+const reopenButton = $<HTMLButtonElement>('#reopen')
+const startReopen = $<HTMLButtonElement>('#startReopen')
+function updateReopen() {
+  for (const button of [reopenButton,startReopen]) {
+    button.disabled = button.hidden = !closedTabs.length
+  }
+}
+startReopen.onclick = () => reopenButton.click()
+reopenButton.onclick = async () => {
+  const last = closedTabs.at(-1)
+  if (!last || saving || browserDialog.open) return
+  const {tab,index} = last
+  const source = tab.handle ?? tab.source
+  const existing = source ? await findOpenFile(source).catch(()=>true)
+    : tabs.some(t=>t.filename===tab.filename && (tab.browserRevision ? t.browserRevision : !t.handle && !t.browserRevision))
+  if (last!==closedTabs.at(-1) || saving || browserDialog.open) return
+  // Never give two tabs the same save target, even after a manual reopen.
+  if (existing) {
+    tab.recovered = !!source || !!tab.browserRevision || tab.recovered
+    tab.handle = null
+    tab.source = undefined
+    tab.browserRevision = undefined
+    tab.filename = restoredCopyName(tab.filename)
+  }
+  closedTabs.pop()
+  updateReopen()
+  tabList.insertBefore(tab.row,tabs[index]?.row ?? null)
+  tabs.splice(index,0,tab)
+  activate(tab)
+  updateDraft()
+  editor.focus()
+}
+
+function restoredCopyName(name:string) {
+  const stem = name.replace(/\.(md|mdown|markdown|txt)$/i,'')
+  let copy = stem+' のコピー.md'
+  for (let i=2;tabs.some(tab=>tab.filename===copy);i++) copy = stem+' のコピー '+i+'.md'
+  return copy
+}
+
 function closeTab(tab:FileTab) {
   if (saving || browserDialog.open || !tabs.includes(tab)) return
-  if (tab.dirty && !confirm('「'+tab.filename+'」の未保存の編集内容を破棄して閉じますか？')) return
-  if (tab===current) searchPanel.close()
+  if (tab.dirty && !confirm('「'+tab.filename+'」を保存せずに閉じますか？ 下書きは削除されますが、この画面では最近閉じたタブを復元できます。')) return
+  if (tab===current) {
+    searchPanel.close()
+    tab.snapshot = editor.snapshot()
+  }
   tab.draft.clear()
   const index = removeTab(tab)
+  closedTabs.push({tab,index})
+  if (closedTabs.length>10) closedTabs.shift()
+  updateReopen()
   if (tab !== current) return
   if (tabs.length) activate(tabs[index] ?? tabs[index-1])
   else {

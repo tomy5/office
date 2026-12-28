@@ -48,6 +48,7 @@
 <button class="brand" title="起動画面に戻る"><img src="assets/icons/128.png" alt="">Vleet</button>
 <div id="tabStrip"><div id="tabs" role="tablist" aria-label="開いている文書"></div>
 <button id="new" aria-label="タブを追加"><svg><use href="#plus"/></svg></button>
+<button id="reopen" aria-label="閉じたタブを復元" disabled hidden><svg><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg></button>
 <div class="historyButtons" role="group" aria-label="編集履歴">
 <button id="find" aria-label="検索と置換" aria-expanded="false" aria-controls="search"><svg><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button>
 <button id="undo" aria-label="元に戻す" disabled><svg><use href="#undoIcon"/></svg></button>
@@ -122,6 +123,7 @@
 <button id="startFolder"><svg><use href="#folder"/></svg>フォルダを開く</button>
 </div>
 <button id="resume" title="編集に戻る" hidden></button>
+<button id="startReopen" disabled hidden>閉じたタブを復元</button>
 <div class="startHelp">
 <button id="startSample"><svg><use href="#book"/></svg>サンプルを開く</button>
 <a class="handbook" href="docs/index.html" target="_blank" rel="noopener" aria-label="ハンドブックを別のタブで開く">ハンドブック ↗</a>

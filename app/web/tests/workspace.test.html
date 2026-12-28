@@ -56,6 +56,37 @@ frame.onload = async () => {
     click('#preview')
     const content = ()=>find('.cm-content').textContent
     check(content().includes('**book** and Book') && content().includes('# 本'),'一括置換だけをUndo')
+    click('.closeTab')
+    check(!find('#startReopen').hidden,'最後のタブを閉じたら起動画面で復元を案内')
+    click('#startReopen')
+    check(content().includes('# 本') && doc.title.includes('*'),'最後の未保存タブを復元')
+    click('#undo')
+    check(content().includes('# Book') && !doc.title.includes('*'),'復元後もUndo可能')
+    click('#new')
+    click('.closeTab')
+    key('KeyT',{...mod,altKey:true,shiftKey:true})
+    check(doc.title.includes('memo.md') && doc.querySelectorAll('[role=tab]').length===2,'背面タブの位置と本文を復元')
+    check(find('#reopen').disabled,'同じ履歴を二度復元しない')
+    for (let n=0;n<11;n++) {
+      click('#new')
+      click('.current .closeTab')
+    }
+    for (let n=0;n<10;n++) click('#reopen')
+    check(find('#reopen').disabled && doc.querySelectorAll('[role=tab]').length===12,'直近10件のみ保持')
+    const handle = {
+      name:'shared.md',kind:'file',getFile:async()=>new File(['original'],'shared.md'),
+      createWritable:async()=>{throw Error('元の保存先に書き込もうとした')},
+      isSameEntry:async item=>item===handle
+    }
+    win.showOpenFilePicker = async()=>[handle]
+    await find('.open').onclick()
+    click('[data-level="2"]')
+    click('.current .closeTab')
+    await find('.open').onclick()
+    await find('#reopen').onclick()
+    check(doc.title.includes('のコピー') && doc.title.includes('*') && content().includes('## original'),'同じ保存先を開き直した場合は未保存のコピーとして復元')
+    click('.current .closeTab')
+    check(doc.title.startsWith('shared.md —') && !content().includes('##'),'開き直した文書の内容を維持')
     output.textContent+='DONE'
   } catch (error) { output.textContent+='FAIL '+error.stack }
 }

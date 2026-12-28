@@ -414,3 +414,5 @@ body:not(.home) main{display:flex;flex-direction:column;min-height:0}
 #draftList{display:grid;gap:6px}
 #draftList .recent{flex-wrap:wrap;font-size:13px}
 #draftStatus{position:fixed;bottom:38px;left:10px;right:10px;z-index:15;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--ink)}
+#startReopen{margin:0 auto 8px;color:var(--accent);font-size:14px}
+#reopen{padding:6px}
