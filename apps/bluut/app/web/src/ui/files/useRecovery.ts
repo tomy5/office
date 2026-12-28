@@ -1,3 +1,4 @@
+import { heldRecoveryLocks } from "@office/core/storage/browser";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { msg } from "../../shared/i18n";
 import { deleteRecoveries, deleteRecovery, listRecovery, recoverySetting, setRecoverySetting,
@@ -9,7 +10,7 @@ const MAX_RECOVERY_BOOKS = 10;
 
 async function availableBooks(scope: string, claimed = new Set<string>()) {
   const records = await listRecovery(scope);
-  const locked = new Set((await navigator.locks.query()).held?.map(lock => lock.name));
+  const locked = await heldRecoveryLocks(navigator.locks);
   return records.filter(c => claimed.has(c.id) || !locked.has(lockName(c.id)));
 }
 

@@ -1,3 +1,4 @@
+import { recoveryTimer } from "@office/core/storage/browser";
 import { deleteRecovery, type RecoveryDraft, type RecoveryMeta } from "../../shared/recovery";
 import type { EngineClient } from "../engineClient";
 
@@ -21,8 +22,7 @@ export class RecoverySession {
   private detached: Owner | undefined;
   private dirty = false;
   private draft: RecoveryDraft | undefined;
-  private timer: number | undefined;
-  private first = 0;
+  private timer = recoveryTimer(() => this.record(false), 10_000, 60_000);
   private generation: string | null = null;
   private pending = Promise.resolve();
 
@@ -71,13 +71,8 @@ export class RecoverySession {
     this.warn(false);
   }
 
-  private cancel() {
-    window.clearTimeout(this.timer);
-    this.timer = undefined;
-  }
-
   stop() {
-    this.cancel();
+    this.timer.cancel();
     this.owner?.release?.();
     this.owner = undefined;
     this.detached?.release?.();
@@ -85,7 +80,7 @@ export class RecoverySession {
   }
 
   discard() {
-    this.cancel();
+    this.timer.cancel();
     const owner = this.owner;
     this.owner = undefined;
     this.warn(false);
@@ -105,23 +100,17 @@ export class RecoverySession {
 
   private schedule() {
     if (!this.dirty && !this.draft) {
-      this.cancel();
+      this.timer.cancel();
       if (!this.owner?.downloaded) void this.discard();
       return;
     }
     if (!this.generation) return;
-    const now = Date.now();
-    if (this.timer === undefined) this.first = now;
-    this.cancel();
-    this.timer = window.setTimeout(() => {
-      this.timer = undefined;
-      this.record(false);
-    }, Math.min(10_000, Math.max(0, this.first + 60_000 - now)));
+    this.timer.schedule();
   }
 
   // ダウンロードの完了は確認できない。通常の記録と同じ枠で、保存直後の終了にも備える。
   async keepDownload() {
-    this.cancel();
+    this.timer.cancel();
     await this.record(true);
   }
 

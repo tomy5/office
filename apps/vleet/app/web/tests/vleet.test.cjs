@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
 const readSite = path => fs.readFileSync(require('node:path').resolve(__dirname,'../dist',path),'utf8')
-const files = {TextDecoder}
+const files = {TextDecoder,VleetUI:require('@office/core/storage/browser')}
 vm.runInNewContext(readSite('src/files.js'), files)
 
 test('UTF-8 BOM と CRLF を維持して保存する', async () => {
@@ -30,6 +30,21 @@ test('外部で変更された文書に書き込まない', async () => {
   }
   await assert.rejects(files.writeMarkdown(handle,'編集','元の内容'), /File changed/)
   assert.equal(touched,false)
+})
+
+test('書き込み中の外部更新は確定せず一時ファイルを破棄する', async () => {
+  let raw = '元の内容'
+  const actions = []
+  const handle = {
+    getFile:async () => new File([raw], 'test.md'),
+    createWritable:async () => ({
+      write:async () => {raw = '外部で更新'},
+      close:async () => actions.push('closed'),
+      abort:async () => actions.push('aborted')
+    })
+  }
+  await assert.rejects(files.writeMarkdown(handle,'編集','元の内容'), /File changed/)
+  assert.deepEqual(actions,['aborted'])
 })
 
 test('書き込みの確定失敗を呼び出し元に伝える', async () => {
@@ -85,7 +100,9 @@ for (const mode of ['同じファイル','別タブ','復元失敗','既存','�
         getFile:async function() { return new File([this.data],name) },
         createWritable:async function() {
           if (mode==='復元失敗') throw Error('disk full')
-          return {write:text=>this.data=text,close:async()=>{}}
+          // 実際のファイルと同じく、close まで元の内容が読み取れる。
+          let pending
+          return {write:text=>{pending=text},close:async()=>{this.data=pending}}
         }
       }
     }

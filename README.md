@@ -12,7 +12,7 @@ npm run setup
 npm run build
 ```
 
-npm workspaces の単位は `apps/bluut` と `apps/vleet` です。それぞれの `app/web` にあるロックファイルで TypeScript、ビルドツール、同梱ライブラリの版を管理します。依存ライブラリを変更するときは対象の `app/web` で作業します。
+npm workspaces で `apps/bluut`、`apps/vleet` と `packages/` 内の共通パッケージを管理します。それぞれの `app/web` にあるロックファイルで TypeScript、ビルドツール、同梱ライブラリの版を管理します。依存ライブラリを変更するときは対象の `app/web` で作業します。
 
 | 操作 | 両方 | Bluut | Vleet |
 | --- | --- | --- | --- |
@@ -27,9 +27,21 @@ npm workspaces の単位は `apps/bluut` と `apps/vleet` です。それぞれ�
 - [Bluut の開発手順](apps/bluut/app/README.md)と[デスクトップ版](apps/bluut/app/desktop/README.md)
 - [Vleet の開発手順とブラウザテスト](apps/vleet/docs/README.md)
 
-## 共通の検索と置換
+## 両アプリに共通する操作
 
 [packages/search](packages/search/) に検索欄、スタイル、正規表現の判定と置換文字列の展開をまとめています。Bluut はセルの照合と移動、Vleet は原文の一致位置と編集履歴をそれぞれ管理します。初回とワークスペース変更後には office 直下で `npm ci --ignore-scripts` を実行してください。
+
+[packages/office](packages/office/) の変更は両アプリに反映されます。
+
+| 変更したいもの | ファイル | アプリごとに決めること |
+| --- | --- | --- |
+| ブランド書体、アイコン、設定項目のレイアウト | [controls.tsx](packages/office/controls.tsx)、[controls.css](packages/office/controls.css) | 配色、本文とセルの書体、各操作の説明 |
+| タブ選択と並べ替え | [tabs.ts](packages/office/tabs.ts) | Bluut のテーブル一覧は端で停止し、Vleet の文書切り替えは循環する |
+| 表示設定の読み書き | [preferences.ts](packages/office/preferences.ts) | 保存キー、旧版からの引き継ぎ、初期値 |
+| ショートカットの割り当て、判定、表示 | [keyboard.ts](packages/office/keyboard.ts) | 個別の操作、実行できる場面、互換キー |
+| ファイル保存、ブラウザ内の保存、下書きの退避 | [storage/browser.ts](packages/office/storage/browser.ts) | ファイル形式、競合判定、データベース名、復元の条件と退避間隔 |
+
+設定や文書はアプリごとに保存されます。表計算と文書編集の処理はそれぞれのアプリに置きます。Bluut の計算処理から使える共通部分は、画面に依存しない検索パターンと並べ替えの処理に限ります。
 
 ## 検証と公開
 

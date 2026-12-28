@@ -4,32 +4,8 @@
 type SavedInfo = {name:string,revision:string,time:number}
 type SavedDocument = SavedInfo & {contents:string}
 function browserDocuments() {
-  let connection:Promise<IDBDatabase> | null
-  function open() {
-    if (!connection) connection = new Promise<IDBDatabase>((resolve,reject) => {
-      // 改名前に保存した文書を引き続き開けるようにする。
-      const request = indexedDB.open('LeetDocuments',1)
-      request.onupgradeneeded = () => request.result.createObjectStore('documents',{keyPath:'name'})
-      request.onsuccess = () => {
-        const db = request.result
-        db.onversionchange = () => { db.close(); connection = null }
-        db.onclose = () => { connection = null }
-        resolve(db)
-      }
-      request.onerror = () => reject(request.error)
-    }).catch(error => { connection = null; throw error })
-    return connection
-  }
-
-  async function transact<T>(mode:IDBTransactionMode,action:(store:IDBObjectStore)=>IDBRequest<T>) {
-    const db = await open()
-    return new Promise<T>((resolve,reject) => {
-      const tx = db.transaction('documents',mode)
-      const request = action(tx.objectStore('documents'))
-      tx.oncomplete = () => resolve(request.result)
-      tx.onabort = () => reject(tx.error || new Error('保存処理が中断されました。'))
-    })
-  }
+  // 改名前に保存した文書を引き続き開けるようにする。
+  const transact = VleetUI.singleStore('LeetDocuments','documents',{keyPath:'name'})
 
   // Compare and write in one transaction so another tab cannot overwrite a newer edit.
   async function change(name:string,revision:string|undefined,next:SavedDocument|null) {

@@ -9,29 +9,7 @@ function setupDrafts() {
   const owner = 'vleet-drafts-'+token()
   const locks = navigator.locks
   if (locks) void locks.request(owner,()=>new Promise<void>(()=>{})).catch(()=>{})
-  let connection:Promise<IDBDatabase>|undefined
-  function database() {
-    return connection ??= new Promise<IDBDatabase>((resolve,reject)=>{
-      const request = indexedDB.open('VleetDrafts',1)
-      request.onupgradeneeded = () => request.result.createObjectStore('drafts',{keyPath:'id'})
-      request.onerror = () => reject(request.error)
-      request.onsuccess = () => {
-        const db = request.result
-        db.onversionchange = () => { db.close(); connection = undefined }
-        db.onclose = () => { connection = undefined }
-        resolve(db)
-      }
-    }).catch(error=>{ connection = undefined; throw error })
-  }
-  async function transaction<T>(mode:IDBTransactionMode,run:(store:IDBObjectStore)=>IDBRequest<T>) {
-    const db = await database()
-    return new Promise<T>((resolve,reject)=>{
-      const tx = db.transaction('drafts',mode)
-      const request = run(tx.objectStore('drafts'))
-      tx.oncomplete = () => resolve(request.result)
-      tx.onabort = () => reject(tx.error)
-    })
-  }
+  const transaction = VleetUI.singleStore('VleetDrafts','drafts',{keyPath:'id'})
   function failed() {
     VleetUI.draftWarning.set('下書きの退避に失敗しました。文書を保存してください。')
   }
@@ -39,10 +17,9 @@ function setupDrafts() {
     const id = restored?.id ?? token()
     let stored = !!restored
     let pending:(()=>{name:string,contents:string})|undefined
-    let timer = 0
+    const timer = VleetUI.recoveryTimer(flush,800)
     function flush() {
-      clearTimeout(timer)
-      timer = 0
+      timer.cancel()
       if (!pending) return
       const data:Draft = {...pending(),owner,id,time:Date.now(),revision:token()}
       pending = undefined
@@ -52,11 +29,10 @@ function setupDrafts() {
     function schedule(read:NonNullable<typeof pending>) {
       pending = read
       // Throttle rather than debounce so continuous typing also gets backed up.
-      if (!timer) timer = window.setTimeout(flush,800)
+      timer.schedule()
     }
     function clear() {
-      clearTimeout(timer)
-      timer = 0
+      timer.cancel()
       pending = undefined
       if (!stored) return
       stored = false
@@ -70,7 +46,7 @@ function setupDrafts() {
     const version = ++generation
     try {
       const items:Draft[] = await transaction('readonly',s=>s.getAll())
-      const active = new Set((await locks?.query())?.held?.map(lock=>lock.name))
+      const active = locks ? await VleetUI.heldRecoveryLocks(locks) : new Set<string>()
       if (generation!==version) return
       const drafts = items.filter(item=>item.owner!==owner && !active.has(item.owner)).sort((a,b)=>b.time-a.time)
       VleetUI.recovery.set({rows:drafts})
