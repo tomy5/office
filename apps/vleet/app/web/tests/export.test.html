@@ -111,8 +111,8 @@ async function run() {
 }
 frame.onload = async () => {
   const saved = ['vleet.headingFont','vleet.bodyFont'].map(key => [key,localStorage.getItem(key)])
-  try { await run() }
-  catch (error) { results.textContent += error.stack }
+  try { await run(); results.append("DONE") }
+  catch (error) { results.textContent += "FAIL "+error.stack }
   finally {
     for (const [key,value] of saved) value===null ? localStorage.removeItem(key) : localStorage.setItem(key,value)
   }

@@ -19,7 +19,20 @@ npm test
 
 `apps/vleet/` で `npm run dev` を実行し、[開発用の画面](http://127.0.0.1:47917/dev/) を開きます。再ビルド後に文書を保存して再読み込みすると、オフライン用のキャッシュを使わずに最新の表示を確認できます。PWA の更新やオフライン動作は[通常の配信先](http://127.0.0.1:47917/) で確認します。両方の画面でブラウザ保存の文書を共有します。公開時は HTTPS を使います。
 
-ブラウザテストは `apps/vleet/` を別のローカル HTTP サーバーで配信し、`app/web/tests/` の HTML を開きます。ローカル Git のブラウザ内テストは `git.test.html`、フォルダの展開は `tree.test.html`、検索・置換と閉じたタブの復元は `workspace.test.html`、複数画面での下書きの自動退避と復元は `drafts.test.html`、タブの切り替えと保存先は `tabs.test.html`、設定とキー操作は `shortcuts.test.html`、ブラウザ保存と OPFS の Git 履歴は `documents.test.html`、PDF・Word の書き出しは `export.test.html` で確認できます。再ビルド後はテスト用タブを閉じて開き直し、サービスワーカーの更新を反映してください。
+ビルド後に `app/web` で次の検査を実行します。ブラウザテストには Python 3 と空きポート 48793、48794 が必要です。ブラウザは初回と Playwright 更新時にインストールしてください。
+
+```sh
+npm run lint:hooks
+npm audit --audit-level=high
+npx playwright install chromium firefox webkit
+npm run test:e2e
+npm run test:platforms
+npm run bench -- --repeat-each=3
+```
+
+Chrome と Edge もインストール済みなら環境変数 `BRANDED=1` を設定して test:platforms を実行します。検証の範囲と基準は[改善記録](roadmap.md)を参照してください。
+
+手動で個別に確認する場合は `apps/vleet/` を別のローカル HTTP サーバーで配信し、`app/web/tests/` の HTML を開きます。ローカル Git のブラウザ内テストは `git.test.html`、フォルダの展開は `tree.test.html`、検索・置換と閉じたタブの復元は `workspace.test.html`、複数画面での下書きの自動退避と復元は `drafts.test.html`、タブの切り替えと保存先は `tabs.test.html`、設定とキー操作は `shortcuts.test.html`、ブラウザ保存と OPFS の Git 履歴は `documents.test.html`、PDF・Word の書き出しは `export.test.html` で確認できます。再ビルド後はテスト用タブを閉じて開き直し、サービスワーカーの更新を反映してください。
 
 ブランド原本を変更したら `app/web` で `npm run icons` を実行します。紹介用の `site/images/icon.svg` と配信用の画像を更新し、サイトをビルドします。操作アイコンは `packages/icons/common/` と `packages/icons/vleet/` にあります。
 
@@ -32,3 +45,5 @@ npm test
 ## 検証と公開
 
 office の `.github/workflows/vleet.yml` でビルドとテストを実行します。現在の公開先は [Vleet](https://tomy5.github.io/vleet/) です。office からの自動公開は設定していません。
+
+[改善計画と検証記録](roadmap.md)

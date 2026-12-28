@@ -3,7 +3,7 @@ import pdf from 'pdfmake/build/pdfmake.js'
 import type {Alignment,ContentText,ContentTable,ContentStack,ContentColumns,ContentOrderedList,
   ContentUnorderedList,CustomTableLayout,TableCell,Style} from 'pdfmake/interfaces'
 
-type BlockContent = ContentText | ContentTable | ContentOrderedList | ContentUnorderedList
+type BlockContent = import("pdfmake/interfaces").ContentImage | ContentText | ContentTable | ContentOrderedList | ContentUnorderedList
 type RunStyle = Style & {link?:string}
 type Margins = [number,number,number,number]
 
@@ -74,6 +74,7 @@ function runs(node:Node,style:RunStyle={}):ContentText[] {
   }
   if (!isElement(node)) return []
   switch (node.tagName) {
+    case 'IMG': return [{text:node.getAttribute('alt')||'[画像]',...style}]
     case 'BR': return [{text:'\n'}]
     case 'STRONG': style = {...style,bold:true}; break
     case 'EM': style = {...style,color:'#454545',italics:true}; break
@@ -137,6 +138,11 @@ function blocks(root:Element,headingFont:string):BlockContent[] {
     inline = []
   }
   for (const el of root.childNodes) {
+    if(isElement(el) && el.tagName==='IMG'){
+      flush()
+      result.push({image:el.getAttribute('src')!,fit:[420,440],margin:[0,6,0,9]})
+      continue
+    }
     if (el.nodeType === 3 && !el.textContent?.trim() && el.textContent?.includes('\n')) continue
     if (!isElement(el) || !/^(NAV|P|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|HR)$/.test(el.tagName)) {
       inline.push(...runs(el))
@@ -146,7 +152,10 @@ function blocks(root:Element,headingFont:string):BlockContent[] {
     const margin:Margins = [0,0,0,9]
     switch (el.tagName) {
       case 'NAV': result.push(contents(el,headingFont)); break
-      case 'P': result.push({text:runs(el),preserveLeadingSpaces:true,margin}); break
+      case 'P':
+        if(el.querySelector('img'))result.push(...blocks(el,headingFont))
+        else result.push({text:runs(el),preserveLeadingSpaces:true,margin})
+        break
       case 'UL': case 'OL': {
         const items = Array.from(el.children, (li):ContentStack => ({stack:blocks(li,headingFont),margin:[0,0,0,3]}))
         result.push(el.tagName === 'UL' ? {ul:items,margin} : {ol:items,start:(el as HTMLOListElement).start,margin})

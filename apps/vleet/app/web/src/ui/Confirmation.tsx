@@ -1,9 +1,11 @@
+import {t,label} from '../i18n'
 import {Confirmation as OfficeConfirmation} from '@office/core/controls'
 import {channel} from './channel'
 
 type Question = {
   title:string
   message:string
+  diff?:string
   action:string
   cancel?:string
   danger?:boolean
@@ -12,9 +14,9 @@ type Request = Question & {notice?:boolean, resolve:(accepted:boolean)=>void}
 const pending = channel<Request | null>(null)
 const notices:Request[] = []
 
-export function notify(message:string,title='お知らせ'):Promise<void> {
+export function notify(message:string,title=t('お知らせ')):Promise<void> {
   return new Promise(done=>{
-    const request={title,message,action:'閉じる',notice:true,resolve:()=>done()}
+    const request={title,message,action:t('閉じる'),notice:true,resolve:()=>done()}
     if (pending.get()) notices.push(request)
     else pending.set(request)
   })
@@ -36,8 +38,9 @@ export function Confirmation() {
     question.resolve(accepted)
   }
   return (
-    <OfficeConfirmation title={question.title} message={question.message} action={question.action}
-      cancel={question.notice ? undefined : question.cancel ?? 'キャンセル'} danger={question.danger}
+    <OfficeConfirmation title={label(question.title)} message={<>{label(question.message)}{question.diff &&
+        <details><summary>{t('差分を見る（− 編集中、＋ 最新版）')}</summary><pre dir="auto">{question.diff}</pre></details>}</>} action={label(question.action)}
+      cancel={question.notice ? undefined : label(question.cancel ?? t('キャンセル'))} danger={question.danger}
       onAnswer={finish} />
   )
 }

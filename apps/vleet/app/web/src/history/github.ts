@@ -33,6 +33,9 @@ export function github(connection:Connection) {
       credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'
     }).catch(()=>{throw Error('GitHub への通信が中断されました。再実行前にブランチの状態を確認してください。')})
     if(optional && response.status===404) return null as T
+    if(response.status===401) throw Error('GitHub の認証に失敗しました。トークンの期限と権限を確認してください。')
+    if(response.status===429 || (response.status===403 && response.headers?.get('x-ratelimit-remaining')==='0'))
+      throw Error('GitHub API の利用制限に達しました。しばらく待ち、ブランチの状態を確認してから再試行してください。')
     if(response.status===409) throw Error('空のリポジトリまたは競合です。GitHub に最初の記録を用意し、ブランチを確認してください。')
     if(response.status===422) throw Error('GitHub が更新を拒否しました。履歴の分岐、ブランチ保護、入力内容を確認してください。')
     if(!response.ok) throw Error('GitHub に接続できません（'+response.status+'）。名前、トークンの権限、API の利用制限を確認してください。')

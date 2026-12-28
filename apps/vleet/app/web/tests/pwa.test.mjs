@@ -144,3 +144,16 @@ test('Vleet の紹介用 SVG と配信用 PNG はブランド原本と各用途�
   }
   assert.notDeepEqual(readFileSync('dist/assets/icons/maskable.png'),readFileSync('dist/assets/icons/512.png'))
 })
+
+test('新版の取得が途中で失敗しても旧キャッシュを削除しない',async()=>{
+  const listeners={}
+  let deleted=false
+  const self={registration:{scope},addEventListener:(type,fn)=>listeners[type]=fn}
+  const caches={open:async()=>({addAll:async()=>{throw Error('offline')}}),delete:()=>{deleted=true}}
+  const {source}=buildServiceWorker('pwa/sw.js',['index.html'])
+  runInNewContext(source,{self,caches,URL,Request})
+  let install
+  listeners.install({waitUntil:promise=>install=promise})
+  await assert.rejects(install,/offline/)
+  assert.equal(deleted,false)
+})

@@ -176,11 +176,11 @@ body.resizing-panel {
   inset: auto;
   margin: 0;
   padding: 4px;
-  border: 1px solid var(--border, var(--line));
+  border: 1px solid var(--border);
   border-radius: var(--office-dialog-radius);
   color: var(--text);
-  background: var(--surface, var(--bg));
-  box-shadow: 0 6px 24px #0002;
+  background: var(--surface);
+  box-shadow: 0 6px 24px var(--shadow-soft);
   overscroll-behavior: contain;
   overflow-y: auto;
   font: inherit;
@@ -205,5 +205,5 @@ body.resizing-panel {
 .choice-list button[aria-selected]::before { content: ""; flex: none; width: 1.4em; }
 .choice-list button[aria-selected=true]::before { content: "✓"; }
 .choice-list button[role=option]:disabled { opacity: .5; }
-.choice-list button[role=option]:is(:focus, :enabled:hover) { background: var(--info-bg, var(--tint)); }
+.choice-list button[role=option]:is(:focus, :enabled:hover) { background: var(--info-bg); }
 .choice-list button[role=option]:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }

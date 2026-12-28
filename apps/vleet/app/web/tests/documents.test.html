@@ -172,5 +172,5 @@ async function run() {
   check((await next.history(name,fresh)).name!==original.name,'同名で再作成した文書の履歴は独立')
   await next.remove({name,revision:fresh})
 }
-run().catch(error => results.textContent += 'FAIL '+error.message+'\n'+error.stack)
+run().then(()=>results.append("DONE")).catch(error => results.textContent += 'FAIL '+error.message+'\n'+error.stack)
 </script>

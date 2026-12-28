@@ -65,6 +65,7 @@ interface FileTab {
   handle:FileSystemFileHandle|null
   browserRevision?:string
   source?:TreeFile
+  position?:ReturnType<typeof editor.position>
   snapshot?:ReturnType<typeof editor.snapshot>
   draft:ReturnType<typeof drafts.track>
   recovered:boolean
@@ -124,7 +125,10 @@ $('#reader').onclick = event => {
   if (!link) return
   event.preventDefault()
   const href = link.getAttribute('href') ?? ''
-  if (href.startsWith('#')) {
+  if (href.startsWith('#')) return jumpAnchor(href)
+  else if (/^(https?:\/\/|mailto:)/i.test(href)) window.open(href,'_blank','noopener,noreferrer')
+  else void followDocument(href)
+  function jumpAnchor(href:string) {
     // Prefer GitHub-style anchors, then accept links made with older Vleet slugs.
     for (const legacy of [false,true]) {
       const ids = new Set<string>()
@@ -139,8 +143,17 @@ $('#reader').onclick = event => {
       }
     }
     void VleetUI.notify('リンク先の見出しが見つかりません。','リンクを開けません')
-  } else if (/^(https?:\/\/|mailto:)/i.test(href)) window.open(href,'_blank','noopener,noreferrer')
-  else void VleetUI.notify('相対パスやローカルファイルへのリンクは開けません。','リンクを開けません')
+  }
+  async function followDocument(path:string) {
+    const origin=current
+    try {
+      const [name,anchor]=path.split('#')
+      if(!/\.(md|mdown|markdown|txt)$/i.test(name))throw Error()
+      const item=await VleetUI.relativeFile(origin.source,name)
+      const file=await item.getFile()
+      if(current===origin && await loadFile(file,item) && anchor)jumpAnchor('#'+anchor)
+    } catch { await VleetUI.notify('リンク先の文書が見つかりません。フォルダを開き、相対パスを確認してください。','リンクを開けません') }
+  }
 }
 
 function togglePreview() {
@@ -163,10 +176,8 @@ const refreshLibrary = browserLibrary(documents,entry => {
 })
 refreshLibrary()
 drafts.refresh()
-window.addEventListener('visibilitychange',()=>{
-  if (document.hidden && tabs.length) current.draft.flush()
-})
-window.addEventListener('pagehide',()=>{ if (tabs.length) current.draft.flush() })
+window.addEventListener('pagehide',rememberWorkspace)
+window.addEventListener('visibilitychange',()=>{ if(document.hidden) rememberWorkspace() })
 window.addEventListener('focus',() => {
   if (document.body.classList.contains('home')) {
     refreshLibrary()
@@ -205,7 +216,8 @@ function updateDraft() {
   }))
 }
 function updateCounts() {
-  VleetUI.counts.set(editor.characters + ' 文字　 · 　 ' + editor.doc.lines + ' 行')
+  const number=(n:number)=>VleetUI.locale==='ja'?String(n):n.toLocaleString(VleetUI.locale)
+  VleetUI.counts.set(VleetUI.t('{0} 文字　 · 　 {1} 行',number(editor.characters),number(editor.doc.lines)))
   const wasDirty = current.dirty
   current.dirty = current.recovered || !current.original.eq(editor.doc)
   return wasDirty !== current.dirty
@@ -235,6 +247,7 @@ function activate(tab:FileTab) {
   if (current !== tab || tab.snapshot) {
     if (current !== tab && tabs.includes(current)) {
       current.draft.flush()
+      current.position = editor.position()
       current.snapshot = editor.snapshot()
     }
     current = tab
@@ -246,6 +259,7 @@ function activate(tab:FileTab) {
       tab.original = editor.doc
     }
   }
+  if (tab.position) { editor.locate(tab.position); tab.position=undefined }
   updateHistoryButtons()
   tree.select(tab.source)
   message.set(tab.dirty ? '未保存' : '')
@@ -260,6 +274,7 @@ function activate(tab:FileTab) {
 function removeTab(tab:FileTab) {
   const index = tabs.indexOf(tab)
   tabs.splice(index,1)
+  if(!tabs.length) forgetWorkspace()
   return index
 }
 // Keep snapshots only in this page. The persisted recovery copy is cleared
@@ -303,7 +318,7 @@ async function closeTab(tab:FileTab) {
   if (tab.dirty) {
     const original=tab.original
     if (!await VleetUI.ask({title:'変更を保存せずに閉じますか？',action:'保存せずに閉じる',danger:true,
-      message:'「'+tab.filename+'」の下書きは削除されます。この画面を開いている間は「閉じたタブを復元」から戻せます。'})) return
+      message:VleetUI.t('「{0}」の下書きは削除されます。この画面を開いている間は「閉じたタブを復元」から戻せます。',tab.filename)})) return
     if (saving || !tabs.includes(tab) || original!==tab.original) return
   }
   if (tab===current) {
@@ -341,6 +356,11 @@ function openDocument(filename:string,raw:string,source?:TreeFile,revision?:stri
 }
 
 function tabKey(tab:FileTab,event:KeyboardEvent) {
+  if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.isComposing && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+    event.preventDefault()
+    if (!saving && VleetUI.moveTab(tabs,tab,tabs.indexOf(tab)+(event.key==='ArrowRight'?1:-1))) updateTabs()
+    return
+  }
   if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
   const target = VleetUI.tabKeyIndex(tabs.indexOf(tab),tabs.length,event.key)
   if (event.key === 'Delete' || event.key === 'Backspace') closeTab(tab)
@@ -364,8 +384,11 @@ async function reopenDocument(tab:FileTab,raw:string,revision?:string) {
   }
   if (tab.dirty) {
     const doc=editor.doc
+    const original=tab.raw
+    const diff=await VleetUI.compareText(doc.toString(),raw)
+    if (saving || current!==tab || editor.doc!==doc || original!==tab.raw) return false
     if (!await VleetUI.ask({title:'最新の内容を読み込みますか？',action:'最新版を読み込む',cancel:'編集を残す',danger:true,
-      message:'「'+tab.filename+'」が外部で更新されました。最新版を読み込むと、未保存の編集は失われます。'})) return true
+      diff,message:VleetUI.t('「{0}」が外部で更新されました。最新版を読み込むと、未保存の編集は失われます。',tab.filename)})) return true
     if (saving || tab!==current || editor.doc!==doc || !tabs.includes(tab)) return false
   }
   tab.draft.clear()
@@ -484,6 +507,7 @@ async function save(asCopy:boolean) {
   const suggestedName = current.filename
   saving = true
   message.set('保存中…')
+  let selectedTarget=false
   const picked = asCopy || !current.handle
   try {
     let target = asCopy ? null : current.handle
@@ -493,6 +517,7 @@ async function save(asCopy:boolean) {
       return
     }
     target ??= await window.showSaveFilePicker({suggestedName, types})
+    selectedTarget=true
     const same = current.handle && (target === current.handle || await target.isSameEntry(current.handle))
     const other = !same && await findOpenFile(target)
     if (other) {
@@ -526,10 +551,11 @@ async function save(asCopy:boolean) {
     message.set(!current.dirty ? '保存しました' : '未保存')
   } catch (error) {
     message.set(current.dirty ? '未保存' : '')
-    if (!(error instanceof DOMException && error.name === 'AbortError')) {
-      await VleetUI.notify(picked
+    if (!(error instanceof DOMException && error.name === 'AbortError' && picked && !selectedTarget)) {
+      const reason=error instanceof Error ? ({NotAllowedError:'書き込み権限がありません。',NotFoundError:'保存元が移動または削除されました。',QuotaExceededError:'保存容量が不足しています。'} as Record<string,string>)[error.name] : ''
+      await VleetUI.notify((reason||'')+(picked
         ? '保存できませんでした。選択したファイルが空になっている可能性があります。編集内容は残っています。別名で保存してください。'
-        : '保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。','保存時の問題')
+        : '保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。'),'保存時の問題')
     }
   } finally {
     saving = false
@@ -569,7 +595,8 @@ async function exportFile(format:ExportFormat,extension:string) {
   $('#options').hidePopover()
   const name = exportName()
   try {
-    const html = $<HTMLInputElement>('#includeToc').checked ? editor.exportHtml : editor.html
+    const html = await VleetUI.embedImages($<HTMLInputElement>('#includeToc').checked ? editor.exportHtml : editor.html,current.source)
+    if(html===undefined)return
     const [converter,fonts] = await Promise.all([loadConverter(format),fontSettings.exportFonts()])
     const file = await converter(html,name,fonts)
     if (file) download(name+'.'+extension,file)
@@ -589,6 +616,28 @@ window.addEventListener('afterprint',() => {
   if (!document.body.classList.contains('home')) stats()
 })
 
+async function insertImage(file:File) {
+  const tab=current,doc=editor.doc,{anchor,head}=editor.position()
+  try {
+    const data=await VleetUI.imageData(file)
+    if(data.length>1000000)throw Error()
+    if(current!==tab || editor.doc!==doc || !tabs.includes(tab)){
+      await VleetUI.notify('文書が変更されました。もう一度画像を選択してください。')
+      return
+    }
+    const alt=file.name.replace(/[\\[\]\r\n]/g,' ')
+    editor.replace(Math.min(anchor,head),Math.max(anchor,head),'!['+alt+']('+data+')')
+    editor.focus()
+  } catch {await VleetUI.notify('小さな PNG または JPEG を選択してください。大きな画像は相対パスで参照してください。','画像を挿入できません')}
+}
+$('#reader').addEventListener('paste',event=>{
+  const image=event.clipboardData?.files[0]
+  if(!image?.type.startsWith('image/') || event.clipboardData?.getData('text/plain'))return
+  event.preventDefault()
+  event.stopPropagation()
+  void insertImage(image)
+},true)
+
 window.ondragover = event => {
   if (!event.dataTransfer?.types.includes('Files')) return
   event.preventDefault()
@@ -604,13 +653,17 @@ window.addEventListener('drop', async event => {
   event.preventDefault()
   event.stopPropagation()
   for (const {file,handle} of VleetUI.droppedFiles(transfer)) {
+    if(file?.type.startsWith('image/') && tabs.length && !document.body.classList.contains('home')){
+      await insertImage(file)
+      continue
+    }
     const dropped = await handle
     if (dropped?.kind === 'directory') showFolder(dropped)
     else await loadFile(file, dropped?.kind === 'file' ? dropped : undefined)
   }
 }, true)
 window.onbeforeunload = event => {
-  if (tabs.length) current.draft.flush()
+  rememberWorkspace()
   if (saving || document.querySelector('#gitHistory[open][aria-busy=true]') || tabs.some(tab => tab.dirty)) {
     event.preventDefault()
     event.returnValue = true

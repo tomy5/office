@@ -283,3 +283,14 @@ test('ブラウザ文書の Git は本文を複製せず同名の単独文書だ
   assert.equal((await copy.inspect()).head,(await repo.inspect()).head)
   for(const dir of [a.dir,b.dir]) assert.ok(!(await readdir(dir)).includes('原稿.md'))
 })
+
+test('GitHub 認証失敗、利用制限、切断はトークンを含めず通知する',async t=>{
+  const {github}=await import('../src/history/github.ts')
+  const client=github({repository:'test/docs',branch:'main',token:'private'})
+  const mock=t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:401}))
+  await assert.rejects(client.head(),/認証/)
+  mock.mock.mockImplementation(async()=>new Response(null,{status:429}))
+  await assert.rejects(client.head(),/利用制限/)
+  mock.mock.mockImplementation(async()=>{throw Error('private')})
+  await assert.rejects(client.head(),e=>/中断/.test(e.message)&&!e.message.includes('private'))
+})

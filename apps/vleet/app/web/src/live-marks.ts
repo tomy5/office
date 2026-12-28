@@ -15,6 +15,23 @@ class Label extends WidgetType {
   }
 }
 
+class Illustration extends WidgetType {
+  constructor(readonly path:string,readonly alt:string){super()}
+  toDOM() {
+    const span=document.createElement('span')
+    span.className='illustration'
+    span.textContent='[画像：'+this.alt+']'
+    if(typeof VleetUI!=='undefined')void VleetUI.resolveImage(current?.source,this.path).then(data=>{
+      const image=document.createElement('img')
+      image.alt=this.alt
+      image.src=data
+      image.onload=()=>editor.measure()
+      span.replaceChildren(image)
+    }).catch(()=>{span.dataset.hint='画像を読み込めません。フォルダと相対パスを確認してください。'})
+    return span
+  }
+}
+
 type Pair={from:number,start:number,end:number,to:number}
 type Marks={hidden:Range<Decoration>[],styles:Range<Decoration>[],pairs:Pair[]}
 const cache=new WeakMap<MarkdownBlock,Marks>()
@@ -101,7 +118,7 @@ export function editingMarks(block:MarkdownBlock,doc:Text,md:MarkdownIt) {
       const tokens=md.parseInline(source.slice(ref.from,ref.to),{references:block.references})[0]?.children
       const link=tokens?.[0]
       if(link?.type==='image') {
-        hide(from,end,new Label('[画像：'+(link.content||'説明なし')+']'))
+        hide(from,end,new Illustration(String(link.attrGet('src')??''),link.content||'説明なし'))
         return false
       }
       const close=ref.node.getChild('LinkMark','LinkMark')

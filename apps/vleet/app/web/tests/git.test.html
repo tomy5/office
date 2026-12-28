@@ -28,7 +28,7 @@ try {
   const previous=await (await heads.getFileHandle(name)).getFile()
   if((await previous.text()).trim()!==log.head || (await repo.inspect()).entries.length!==2) throw Error('統合と退避')
   if(await (await file.getFile()).text()!=='完成') throw Error('本文')
-  result.textContent='PASS Git 記録・差分・統合・退避'
+  result.textContent='PASS Git 記録・差分・統合・退避 DONE'
 } catch(e) {
   result.textContent='FAIL '+e.stack
 } finally {

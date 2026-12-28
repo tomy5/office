@@ -13,7 +13,7 @@ import {EditorState, StateField, StateEffect} from '@codemirror/state'
 import {EditorView, Decoration, WidgetType, keymap, placeholder} from '@codemirror/view'
 import {defaultKeymap, history, historyKeymap, isolateHistory, undo, redo, undoDepth, redoDepth} from '@codemirror/commands'
 import {markdown, markdownLanguage} from '@codemirror/lang-markdown'
-import {syntaxHighlighting, HighlightStyle} from '@codemirror/language'
+import {codeFolding,foldEffect,unfoldEffect,foldedRanges,syntaxHighlighting, HighlightStyle} from '@codemirror/language'
 import {tags} from '@lezer/highlight'
 import hljs from 'highlight.js/lib/common'
 
@@ -23,7 +23,8 @@ function highlight(text:string, language:string) {
 }
 const md = markdownit({html:false, breaks:true, highlight})
 md.renderer.rules.image = (tokens, index) =>
-  md.utils.escapeHtml('[画像：' + (tokens[index].content || '説明なし') + ']')
+  '<span data-vleet-image="'+md.utils.escapeHtml(String(tokens[index].attrGet('src')??''))+'">'+
+  md.utils.escapeHtml('[画像：' + (tokens[index].content || '説明なし') + ']')+'</span>'
 
 const colors = HighlightStyle.define([
   {tag:tags.heading, color:'var(--heading)', fontWeight:'bold'},
@@ -213,9 +214,9 @@ export function createEditor(parent:HTMLElement, initial:string, onChange:()=>vo
       return [tr,{selection:{anchor:left?target.lineStart-1:target.to},sequential:true}]
     }),
     EditorState.tabSize.of(4),
-    history(), keymap.of([...typingKeys,...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage}), syntaxHighlighting(colors),
-    EditorView.lineWrapping, placeholder('文章を入力してください。'),
-    EditorView.contentAttributes.of({'aria-label':'本文',spellcheck:'false'}),
+    codeFolding(),history(), keymap.of([...typingKeys,...historyKeymap,...defaultKeymap]), markdown({base:markdownLanguage}), syntaxHighlighting(colors),
+    EditorView.lineWrapping, placeholder(typeof VleetUI==='undefined'?'文章を入力してください。':VleetUI.t('文章を入力してください。')),
+    EditorView.contentAttributes.of({'aria-label':typeof VleetUI==='undefined'?'本文':VleetUI.t('本文'),spellcheck:'false',dir:'auto'}),
     characterCount, live, EditorView.editorAttributes.from(live, value => ({class:value.preview ? 'live-preview' : ''})),
     EditorView.focusChangeEffect.of((state,focused) => focus.of(focused)),
     EditorView.updateListener.of(update => {
@@ -282,6 +283,34 @@ export function createEditor(parent:HTMLElement, initial:string, onChange:()=>vo
       if (!targets.length || (level === 1 && !canSetTitle(targets,this.headings))) return
       view.dispatch(styleTransaction(view.state,targets,level))
       view.focus()
+    },
+    table() {
+      const pos=this.cursor()
+      return view.state.field(live).blocks.find(b=>b.type==='table_open' && b.from<=pos && pos<=b.to)
+    },
+    foldSection() {
+      const items=this.headings
+      const index=items.findLastIndex(h=>h.from<=this.cursor())
+      const heading=items[index]
+      if(!heading)return false
+      const from=view.state.doc.lineAt(heading.from).to
+      const end=items.slice(index+1).find(h=>h.level<=heading.level)
+      const to=end?end.from-1:view.state.doc.length
+      if(to<=from)return false
+      let folded=false
+      foldedRanges(view.state).between(from,from,start=>{if(start===from)folded=true})
+      view.dispatch({effects:(folded?unfoldEffect:foldEffect).of({from,to}),selection:{anchor:from}})
+      view.focus()
+      return true
+    },
+    position() {
+      const {anchor,head}=view.state.selection.main
+      return {anchor,head,top:view.scrollDOM.scrollTop}
+    },
+    locate(point:{anchor:number,head:number,top:number}) {
+      const clamp=(n:number)=>Math.max(0,Math.min(view.state.doc.length,Math.trunc(n)||0))
+      view.dispatch({selection:{anchor:clamp(point.anchor),head:clamp(point.head)}})
+      view.scrollDOM.scrollTop=point.top
     },
     cursor() { return view.state.selection.main.from },
     selected() {

@@ -172,5 +172,5 @@ async function run() {
   checkKey('本文','Enter',false,'本文\n\n')
   checkKey('本文','Enter',true,'本文  \n')
 }
-run().catch(error => output.append(String(error)))
+run().then(()=>output.append("DONE")).catch(error => output.append("FAIL "+error.stack))
 </script>

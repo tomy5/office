@@ -40,3 +40,33 @@ jobs:
       - run: npm run setup -w vleet
       - run: npm run build -w vleet
       - run: npm test -w vleet
+      - name: Browser and dependency checks
+        working-directory: apps/vleet/app/web
+        run: |
+          npm run lint:hooks
+          npm audit --audit-level=high
+          npx playwright install --with-deps chromium webkit firefox
+          npm run test:e2e
+          npm run test:platforms
+          npm run bench
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci --ignore-scripts
+      - run: npm run setup -w vleet
+      - run: npm run build -w vleet
+      - run: npx playwright install webkit firefox
+        working-directory: apps/vleet/app/web
+      - run: npm run test:platforms
+        working-directory: apps/vleet/app/web

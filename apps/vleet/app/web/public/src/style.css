@@ -477,6 +477,7 @@ body>.sidebar-resizer{grid-column:1;justify-self:end}
 @media(max-width:1080px){body>.panel-resizer:not(.sidebar-resizer){display:none}}
 @media(max-width:900px){body>.sidebar-resizer{display:none}}
 
+.choice-list{--border:var(--line);--surface:var(--bg);--info-bg:var(--tint);--shadow-soft:#0002}
 .office-hint{overflow-wrap:anywhere;max-width:min(380px,calc(100vw - 12px));max-height:35dvh;overflow:hidden;--border:var(--line);--text:var(--ink);--surface:var(--bg);--shadow-soft:#0002}
 
 /* Local document history */
@@ -524,3 +525,29 @@ body>.sidebar-resizer{grid-column:1;justify-self:end}
 .git-remote small{display:block;margin-top:8px}
 #gitHistory .git-remote input{width:100%;font-size:14px}
 #gitHistory .git-tools [aria-expanded=true]{background:var(--soft)}
+.illustration img{max-width:100%;max-height:45vh;vertical-align:middle;border-radius:5px}
+#confirmationText pre{white-space:pre-wrap;font-size:13px}
+#restoreWorkspace{margin:10px auto;color:var(--accent)}
+.document-tool{padding:22px;width:min(640px,94vw);max-height:80dvh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+.document-tool::backdrop{background:#18253f55}
+.document-tool form{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.document-tool input:not([type=checkbox]){flex:1;min-width:0;padding:8px;border:1px solid var(--line);background:var(--soft);color:inherit}
+.document-tool button{padding:8px;background:var(--soft)}
+.document-tool .file-hit{display:block;white-space:pre-wrap;text-align:left;overflow-wrap:anywhere;width:100%;margin-top:4px}
+.document-tool .file-hit:hover{background:var(--tint)}
+.table-editor{width:100%;overflow:auto;max-height:45vh}
+.table-editor input{width:9em}
+.table-editor tr:first-child input{font-weight:700}
+#blocks dialog button{display:inline-flex;margin:2px}
+.language{display:flex;justify-content:flex-end}
+.language select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:6px 10px;font:inherit}
+html:not([lang=ja]) :is(.actions button,#blocks button,#sidebar button,#settings button,#options button){white-space:normal;overflow-wrap:anywhere;height:auto}
+html:not([lang=ja]) #options{width:min(320px,94vw)}
+html:not([lang=ja]) #stats{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:680px){html:not([lang=ja]) .actions{grid-template-columns:1fr}}
+
+.document-tool.compare{width:min(1080px,94vw)}
+.compare .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end;overflow-wrap:anywhere}
+.compare pre{padding:12px;background:var(--soft);white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;max-height:35dvh;line-height:1.6}
+.compare section pre{height:35dvh}
+@media(max-width:600px){.compare .pair{grid-template-columns:minmax(0,1fr)}.compare section pre{height:20dvh}}

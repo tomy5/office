@@ -7,6 +7,10 @@ function browserDocuments() {
   // 改名前に保存した文書を引き続き開けるようにする。
   const transact = VleetUI.singleStore('LeetDocuments','documents',{keyPath:'name'})
 
+  function valid(item:SavedDocument) {
+    return item && typeof item.name==='string' && typeof item.contents==='string' && typeof item.revision==='string' &&
+      !!item.revision && Number.isFinite(item.time) && (item.historyId===undefined || /^[a-f0-9-]{36}$/i.test(item.historyId))
+  }
   async function historyRoot() {
     if(!navigator.storage?.getDirectory || !navigator.locks) throw Error('このブラウザでは文書の履歴管理を利用できません。')
     return (await navigator.storage.getDirectory()).getDirectoryHandle('vleet-documents',{create:true})
@@ -19,7 +23,7 @@ function browserDocuments() {
     await transact('readwrite',store => {
       const request = store.get(name)
       request.onsuccess = () => {
-        if (request.result?.revision !== revision) conflict = true
+        if (request.result !== undefined && !valid(request.result) || request.result?.revision !== revision) conflict = true
         else {
           historyId=request.result?.historyId
           if(next) store.put({...next,historyId})
@@ -36,9 +40,15 @@ function browserDocuments() {
   return {
     async list() {
       const items:SavedDocument[] = await transact('readonly',store => store.getAll())
-      return items.map(({name,revision,time}) => ({name,revision,time})).sort((a,b) => b.time-a.time)
+      const readable=items.filter(valid)
+      if (readable.length!==items.length) VleetUI.draftWarning.set('読み込めない保存文書があります。ブラウザのデータを消去しないでください。')
+      return readable.map(({name,revision,time}) => ({name,revision,time})).sort((a,b) => b.time-a.time)
     },
-    get:(name:string) => transact<SavedDocument|undefined>('readonly',store => store.get(name)),
+    async get(name:string) {
+      const item=await transact<SavedDocument|undefined>('readonly',store => store.get(name))
+      if (item!==undefined && !valid(item)) throw Error('保存データが破損しています。別名で保存してください。')
+      return item
+    },
     async save(name:string,contents:string,revision?:string) {
       const next = {name,contents,time:Date.now(),revision:crypto.randomUUID()}
       await change(name,revision,next)
@@ -51,7 +61,7 @@ function browserDocuments() {
         const request=store.get(name)
         request.onsuccess=()=>{
           const item:SavedDocument|undefined=request.result
-          if(!item || item.revision!==revision) return
+          if(!item || !valid(item) || item.revision!==revision) return
           id=item.historyId??crypto.randomUUID()
           if(!item.historyId) store.put({...item,historyId:id})
         }
@@ -94,7 +104,7 @@ function browserLibrary(documents:ReturnType<typeof browserDocuments>,onOpen:(en
         item.name===items[i].name && item.revision===items[i].revision && item.time===items[i].time)) return
       displayed = items
       VleetUI.library.set({rows:items.map(item=>({
-        name:item.name,date:new Date(item.time).toLocaleDateString('ja-JP'),
+        name:item.name,date:new Date(item.time).toLocaleDateString(VleetUI.locale),
         async open() {
           try {
             const entry = await documents.get(item.name)
@@ -104,7 +114,7 @@ function browserLibrary(documents:ReturnType<typeof browserDocuments>,onOpen:(en
         },
         async remove() {
           if (!await VleetUI.ask({title:'文書を削除しますか？',action:'削除',danger:true,
-            message:'「'+item.name+'」とその変更履歴をこのブラウザから削除します。この操作は取り消せません。'})) return
+            message:VleetUI.t('「{0}」とその変更履歴をこのブラウザから削除します。この操作は取り消せません。',item.name)})) return
           try { await documents.remove(item) }
           catch (error) { await VleetUI.notify(browserError(error),'ブラウザ保存の文書') }
           refresh()
