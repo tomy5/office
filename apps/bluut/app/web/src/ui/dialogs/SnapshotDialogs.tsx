@@ -1,17 +1,11 @@
 // 履歴の時点の窓：「履歴に残す」と「履歴」の一覧。時点は番号・残した日時・メモで見分ける
 
+import { localDateTime } from "@office/core/dateTime";
 import { useState } from "react";
 import { Modal } from "../components/Modal";
 import { msg } from "../../shared/i18n";
 import { IS_MAC } from "../commands/shortcuts";
 import { MAX_SNAPSHOT_MEMO, type SnapshotInfo } from "../../shared/protocol";
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** 日時を、この端末の時刻で ISO の書き方にする（例：2026-12-13 09:30） */
-export function localDateTime(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
 
 /** バイト数を、目安の大きさにする（例：1.2 MB）。単位は言語で変えない */
 export function byteSize(bytes: number): string {

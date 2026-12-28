@@ -1,6 +1,7 @@
-import {t,locale} from '../i18n'
+import {localDateTime} from '@office/core/dateTime'
+import {t} from '../i18n'
 import {Choice} from '@office/core/controls'
-import {useRef,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {ask} from './Confirmation'
 import {glyphs} from '@office/icons/common'
 import {folder} from './FolderTree'
@@ -9,9 +10,6 @@ import type {History,Revision,repository,differences} from './git'
 type Session={
   repo:ReturnType<typeof repository>, root:FileSystemDirectoryHandle, file:FileSystemFileHandle|null,
   browser:boolean, path:string, tab:FileTab, log:History|null, limit:number, diff:typeof differences
-}
-function label(item:Revision) {
-  return item.oid.slice(0,7)+'  '+item.message.split('\n')[0]
 }
 function readable(error:unknown) {
   if(error instanceof Error && /[ぁ-んァ-ヶ一-龠]/.test(error.message)) return error.message
@@ -58,6 +56,21 @@ export function GitHistory() {
   const transfer=useRef<AbortController|null>(null)
   const tree=folder.useValue()
   const log=session?.log
+  const [counted,setCounted]=useState<{log:History,count:number}>()
+  const repo=session?.repo
+  useEffect(()=>{
+    if(!repo || !log?.older || !log.entries.length)return
+    const task=new AbortController()
+    repo.countOlder(log.older,task.signal).then(count=>{
+      if(!task.signal.aborted)setCounted({log,count})
+    }).catch(error=>{if(!task.signal.aborted)setProblem(readable(error))})
+    return ()=>task.abort()
+  },[repo,log])
+  const older=log?.older ? (counted?.log===log?counted.count:undefined) : 0
+  const numbers=new Map(log?.entries.map((item,index)=>[item,older===undefined?'…':String(older+log.entries.length-index)]))
+  function label(item:Revision) {
+    return numbers.get(item)+'　'+item.message.split('\n')[0]+' · '+localDateTime(new Date(item.time))
+  }
   const enabled=!!log?.ref&&!busy
   async function run(fn:()=>Promise<void>) {
     if(busy) return
@@ -128,24 +141,24 @@ export function GitHistory() {
   }
   async function write(s:Session) {
     const count=amount
-    if(count>1 && !await ask({title:t('記録をまとめますか？'),action:t('まとめる'),danger:true,
+    if(count>1 && !await ask({title:t('履歴をまとめますか？'),action:t('履歴をまとめる'),danger:true,
       message:'最新の '+count+' 件を 1 件にまとめ、履歴を書き換えます。元の履歴は退避ブランチに残ります。共有済みの履歴には使用しないでください。'})) return
     if(!s.browser && s.root.requestPermission && await s.root.requestPermission({mode:'readwrite'})!=='granted') throw Error('フォルダの書き込み権限が必要です。')
     await navigator.locks.request('vleet-local-git',async()=>{
       active(s)
       if(!s.log) {
         await s.repo.start()
-        setNotice(s.path?'履歴管理を開始しました。説明を入力して最初の記録を作成してください。':'履歴管理を開始しました。')
+        setNotice(s.path?'履歴管理を開始しました。説明を入力して最初の履歴を残してください。':'履歴管理を開始しました。')
       } else if(count>1) {
         const backup=await s.repo.combine(s.log,count,description)
-        setNotice('記録をまとめました。元の履歴は '+backup+' に残っています。')
+        setNotice('履歴をまとめました。元の履歴は '+backup+' に残っています。')
       } else {
         if(current.dirty) {
           await save(false)
-          if(current.dirty) throw Error('保存できなかったため記録していません。')
+          if(current.dirty) throw Error('保存できなかったため、履歴を残せませんでした。')
         }
         await s.repo.record(s.log,active(s),description)
-        setNotice('変更を記録しました。')
+        setNotice('履歴を残しました。')
       }
       setDescription('')
       await refresh(s)
@@ -154,7 +167,7 @@ export function GitHistory() {
   async function restore(s:Session,item:Revision) {
     const raw=await s.repo.text(item.blob)
     active(s)
-    if(!await ask({title:t('この記録を復元しますか？'),action:t('復元'),
+    if(!await ask({title:t('この履歴を復元しますか？'),action:t('復元'),
       message:'「'+label(item)+'」を編集画面に復元します。保存するまで文書は変わりません。'+(current.dirty?' 今の編集は「元に戻す」で戻せます。':'')})) return
     active(s)
     dialog.current!.close()
@@ -233,7 +246,7 @@ export function GitHistory() {
       </div>
       {session && !log && <div className="git-start">
         {session.browser ? <p>{t('この文書の Git 履歴をブラウザ内に保存します。文書やサイトデータを削除すると、履歴も消えます。')}</p> :
-        <p>「{session.root.name}」に Git の管理フォルダ（.git）を作成します。選んだ文書だけを端末内で記録します。</p>}
+        <p>「{session.root.name}」に Git の管理フォルダ（.git）を作成します。選んだ文書の履歴だけを端末内に残します。</p>}
         <button className="git-primary" disabled={busy} onClick={()=>run(()=>write(session))}>{t('履歴管理を開始')}</button>
       </div>}
       {session && log && <>
@@ -245,34 +258,34 @@ export function GitHistory() {
             <button disabled={!enabled||!destination||!branch} type="button" onClick={()=>run(()=>sync(session,'pull'))}>↓ Pull</button>
             <button disabled={!enabled||!log.head||!destination||!branch} type="button" onClick={()=>run(()=>sync(session,'push'))}>↑ Push</button>
           </div>
-          <small>{t('対象はブランチ全体です。Push は記録済みの内容だけを送信します。トークンはこの欄を閉じると消えます。')}</small>
+          <small>{t('対象はブランチ全体です。Push は履歴に残した内容だけを送信します。トークンはこの欄を閉じると消えます。')}</small>
         </div>}
         {!session.path && <p>このフォルダに GitHub から Pull できます。文書ごとの履歴を見るには、左のツリーで文書を開いてください。</p>}
         {session.path && <><form className="git-form" onSubmit={e=>{e.preventDefault(); if(enabled&&description.trim()) void run(()=>write(session))}}>
-          <Choice label={t('記録の操作')} value={String(amount)} disabled={!enabled} onChange={value=>setAmount(Number(value))}
+          <Choice label={t('履歴の操作')} value={String(amount)} disabled={!enabled} onChange={value=>setAmount(Number(value))}
             options={Array.from({length:Math.max(1,log.combinable)},(_,i)=>({
-              value:String(i+1),label:i===0?t('新しい記録'):t('最新 {0} 件をまとめる',String(i+1))
+              value:String(i+1),label:i===0?t('新しい履歴'):t('最新 {0} 件をまとめる',String(i+1))
             }))}/>
-          <input placeholder={amount>1?t('まとめた記録の説明'):t('変更の説明')} aria-label={t('記録の説明')} value={description}
+          <input placeholder={amount>1?t('まとめた履歴の説明'):t('履歴の説明')} aria-label={t('履歴の説明')} value={description}
             onChange={e=>setDescription(e.target.value)} disabled={!enabled} maxLength={240}/>
-          <button className="git-primary" disabled={!enabled||!description.trim()}>{amount>1?t('まとめる'):session.tab.dirty?t('保存して記録'):t('変更を記録')}</button>
+          <button className="git-primary" disabled={!enabled||!description.trim()}>{amount>1?t('履歴をまとめる'):session.tab.dirty?t('保存して履歴を残す'):t('履歴を残す')}</button>
         </form>
-        {log.entries.length>=2 && log.combinable<2 && <small>ほかの文書の変更やマージを含む記録はまとめられません。</small>}
-        {amount>1 && <p>対象　{log.entries[amount-1]?.oid.slice(0,7)} 〜 {log.head.slice(0,7)}（現在の編集は含みません）</p>}
+        {log.entries.length>=2 && log.combinable<2 && <small>ほかの文書の変更やマージを含む履歴はまとめられません。</small>}
+        {amount>1 && <p>対象　{numbers.get(log.entries[amount-1])} 〜 {numbers.get(log.entries[0])}（現在の編集は含みません）</p>}
         <div className="git-body">
           <div className="git-list">
-            {!log.entries.length && <p>{t('この文書の記録はまだありません。')}</p>}
+            {!log.entries.length && !log.older && <p>{t('この文書の履歴はまだありません。')}</p>}
             {log.entries.map(item=><button key={item.oid} aria-pressed={item===left} disabled={busy}
               onClick={()=>run(()=>compare(session,item,right===item?undefined:right))}>
-              <strong>{item.message.split('\n')[0]}</strong>
-              <small>{new Date(item.time).toLocaleString(locale,{dateStyle:'short',timeStyle:'short'})}</small>
-              <small>{item.author} · {item.oid.slice(0,7)}</small>
+              <strong><span className="history-number">{numbers.get(item)}</span> {item.message.split('\n')[0]}</strong>
+              <small><time>{localDateTime(new Date(item.time))}</time></small>
+              {item.author && item.author!=='Vleet' && <small>{item.author}</small>}
             </button>)}
-            {log.more && <button disabled={busy} onClick={()=>run(()=>refresh({...session,limit:session.limit+100}))}>{t('さらに読み込む')}</button>}
+            {log.older && <button disabled={busy} onClick={()=>run(()=>refresh({...session,limit:session.limit+100}))}>{t('さらに読み込む')}</button>}
           </div>
           <div className="git-comparison">
             <div className="git-target">
-              <span data-hint={left?.message}>{left?left.oid.slice(0,7):t('空の文書')} →</span>
+              <span data-hint={left?label(left):undefined}>{left?numbers.get(left):t('空の文書')} →</span>
               <Choice label={t('比較先')} value={right?.oid??''} disabled={busy||!left}
                 options={[{value:'',label:t('現在の編集内容')},...log.entries.map(item=>({
                   value:item.oid,label:label(item),disabled:item===left
@@ -280,7 +293,7 @@ export function GitHistory() {
                   const target=log.entries.find(item=>item.oid===value)
                   void run(()=>compare(session,left,target))
                 }}/>
-              {left && <button disabled={busy} onClick={()=>run(()=>restore(session,left))}>{t('選択した記録を復元')}</button>}
+              {left && <button disabled={busy} onClick={()=>run(()=>restore(session,left))}>{t('選択した履歴を復元')}</button>}
             </div>
             <Diff changes={changes}/>
           </div>

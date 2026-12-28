@@ -45,6 +45,24 @@ async function setup(t) {
   return {dir,git,path,save,repo,record}
 }
 
+test('前のページの履歴件数は他の文書を含めず、統合後も現在の履歴から数える',async t=>{
+  const {repo,record,dir,git}=await setup(t)
+  await record('一')
+  await writeFile(join(dir,'other.md'),'別文書')
+  git('add','other.md')
+  git('-c','user.name=test','-c','user.email=test@example.com','commit','-m','other')
+  await record('二')
+  await record('三')
+  const signal=new AbortController().signal
+  for(const limit of [1,2,3,4]){
+    const page=await repo.inspect(limit)
+    assert.equal(await repo.countOlder(page.older,signal)+page.entries.length,3)
+  }
+  await assert.rejects(repo.countOlder((await repo.inspect(1)).older,AbortSignal.abort()),{name:'AbortError'})
+  await repo.combine(await repo.inspect(),2,'まとめ')
+  assert.equal(await repo.countOlder((await repo.inspect(1)).older,signal),1)
+})
+
 test('標準 Git で読める記録・比較・統合と退避',async t=>{
   const {repo,record,git,path}=await setup(t)
   await record('一')
@@ -215,7 +233,7 @@ test('GitHub との分岐・未記録の編集・不正な送信先を拒否す�
   await a.record('二')
   await sync(a.repo,'push')
   await b.save('作業中')
-  await assert.rejects(sync(b.repo,'pull'),/未記録/)
+  await assert.rejects(sync(b.repo,'pull'),/履歴に残していない/)
   assert.equal(await readFile(join(b.dir,b.path),'utf8'),'作業中')
   await b.record('分岐')
   await assert.rejects(sync(b.repo,'push'),/分岐/)
@@ -276,7 +294,7 @@ test('ブラウザ文書の Git は本文を複製せず同名の単独文書だ
   await assert.rejects(sync(other,'pull'),/同じ名前/)
   const copy=repository(folder(b.dir),'原稿.md',adapter)
   contents='未記録'
-  await assert.rejects(sync(copy,'pull'),/未記録/)
+  await assert.rejects(sync(copy,'pull'),/履歴に残していない/)
   contents=''
   await sync(copy,'pull')
   assert.equal(contents,'初稿')

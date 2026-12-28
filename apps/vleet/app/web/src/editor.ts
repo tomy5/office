@@ -1,4 +1,6 @@
 import {moveSection,placement} from './sections.ts'
+import {installTableWidths} from './table-widths.ts'
+import {installCallouts} from './callouts.ts'
 import {editingMarks,inlineDeletion} from './live-marks.ts'
 import {endings,trackEndings} from './endings.ts'
 import type {Text as CMText,TransactionSpec} from '@codemirror/state'
@@ -22,6 +24,8 @@ function highlight(text:string, language:string) {
   return hljs.highlight(text, {language, ignoreIllegals:true}).value
 }
 const md = markdownit({html:false, breaks:true, highlight})
+installCallouts(md)
+installTableWidths(md)
 md.renderer.rules.image = (tokens, index) =>
   '<span data-vleet-image="'+md.utils.escapeHtml(String(tokens[index].attrGet('src')??''))+'">'+
   md.utils.escapeHtml('[画像：' + (tokens[index].content || '説明なし') + ']')+'</span>'

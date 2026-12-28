@@ -4,7 +4,7 @@ import { msg } from "../../shared/i18n";
 import { Modal } from "../components/Modal";
 import { listBrowserBooks, removeBrowserBook, type BrowserBook } from "../files/browserBooks";
 import { message } from "../appText";
-import { localDateTime } from "./SnapshotDialogs";
+import { localDateTime } from "@office/core/dateTime";
 import "../styles/recovery.css";
 
 export function BrowserBooksDialog({ current, onOpen, onClose }: {

@@ -15,7 +15,7 @@ async function run() {
   const find = selector => doc.querySelector(selector)
   const tick = () => new Promise(resolve => win.requestAnimationFrame(resolve))
   const data = new DataTransfer()
-  const text = '# 報告書\n\n**太字**の本文\n\n'+'段落\n\n'.repeat(180)+'末尾'
+  const text = '# 報告書\n\n**太字**の本文\n\n'+'| 時刻 | メモ |\n|---|---|\n| 10時 | 長い文章が入っている列です |\n\n'+'段落\n\n'.repeat(180)+'末尾'
   data.items.add(new File([text],'開発メモ.md'))
   find('#picker').files = data.files
   find('#picker').dispatchEvent(new Event('change'))

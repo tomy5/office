@@ -161,7 +161,7 @@ async function run() {
   }
   const zen = 'Zen Kaku Gothic New'
   const mincho = 'Zen Old Mincho'
-  check(!find('#styles select') && !find('#settings').open,'編集パネルに書体選択を出さない')
+  check(!find('#styles :is(.font-row,#headingFont,#bodyFont,select:not(#callout))') && !find('#settings').open,'編集パネルに書体選択を出さない')
   find('#openSettings').click()
   check(find('#settings').open && find('#applySettings').disabled,'未変更の設定は適用できない')
   const total = count()

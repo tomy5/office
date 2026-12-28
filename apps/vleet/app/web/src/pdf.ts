@@ -1,9 +1,10 @@
+import {callouts,isCallout} from './callouts.ts'
 import {unsupported} from './glyphs.ts'
 import pdf from 'pdfmake/build/pdfmake.js'
 import type {Alignment,ContentText,ContentTable,ContentStack,ContentColumns,ContentOrderedList,
   ContentUnorderedList,CustomTableLayout,TableCell,Style} from 'pdfmake/interfaces'
 
-type BlockContent = import("pdfmake/interfaces").ContentImage | ContentText | ContentTable | ContentOrderedList | ContentUnorderedList
+type BlockContent = ContentColumns | import("pdfmake/interfaces").ContentImage | ContentText | ContentTable | ContentOrderedList | ContentUnorderedList
 type RunStyle = Style & {link?:string}
 type Margins = [number,number,number,number]
 
@@ -153,7 +154,14 @@ function blocks(root:Element,headingFont:string):BlockContent[] {
     switch (el.tagName) {
       case 'NAV': result.push(contents(el,headingFont)); break
       case 'P':
-        if(el.querySelector('img'))result.push(...blocks(el,headingFont))
+        if(el.classList.contains('callout-title')){
+          const kind=el.parentElement?.dataset.callout??''
+          const icon=el.querySelector('img')
+          if(isCallout(kind))result.push({
+            columns:[...(icon?[{image:icon.src,width:14}]:[]),{text:el.textContent!.trim(),bold:true,color:callouts[kind].ink}],
+            columnGap:5,margin:[0,0,0,5]
+          })
+        } else if(el.querySelector('img'))result.push(...blocks(el,headingFont))
         else result.push({text:runs(el),preserveLeadingSpaces:true,margin})
         break
       case 'UL': case 'OL': {
@@ -165,8 +173,11 @@ function blocks(root:Element,headingFont:string):BlockContent[] {
         const stack = blocks(el,headingFont)
         const last = stack.at(-1)
         if (last && Array.isArray(last.margin) && last.margin.length === 4) last.margin[3] = 0
-        const cell = {stack,color:'#333333',fillColor:'#f5f5f5'}
-        result.push({table:{widths:['*'],body:[[cell]]},layout:quoteLayout,margin})
+        const kind=el.getAttribute('data-callout')??''
+        const theme=isCallout(kind)?callouts[kind]:undefined
+        const cell = {stack,color:theme?'#393b3e':'#333333',fillColor:theme?.fill??'#f5f5f5'}
+        const layout=theme?{...quoteLayout,vLineColor:()=>theme.ink}:quoteLayout
+        result.push({table:{widths:['*'],body:[[cell]]},layout,margin})
         break
       }
       case 'PRE': {
@@ -189,8 +200,9 @@ function blocks(root:Element,headingFont:string):BlockContent[] {
           text:runs(cell),wordBreak:'break-all',bold:cell.tagName === 'TH',fillColor:cell.tagName === 'TH' ? '#efefef' : undefined,
           alignment:(cell.style.textAlign || 'left') as Alignment
         })))
+        const widths=Array.from(table.querySelectorAll(':scope > colgroup > col'),col=>(col as HTMLTableColElement).style.width)
         if (body.length) result.push({table:{headerRows:table.tHead ? 1 : 0,
-          widths:body[0].map(() => '*'),body},layout:tableLayout,margin})
+          widths:widths.length===body[0].length ? widths : body[0].map(() => '*'),body},layout:tableLayout,margin})
         break
       }
       case 'HR':

@@ -2,6 +2,8 @@ import {t,locale,label as localLabel} from '../i18n'
 export {t,locale,label} from '../i18n'
 import {Confirmation} from './Confirmation'
 export {ask,notify} from './Confirmation'
+import {callouts} from '../callouts'
+import {OfficeSelect} from '@office/core/controls'
 import {WritingTools} from './WritingTools'
 import {FolderSearch} from './FolderSearch'
 import {GitHistory} from './GitHistory'
@@ -64,6 +66,7 @@ export {findOffsets} from '../documentSearch'
 export const searchOptions = channel({expanded:false, sensitive:false, regex:false})
 export const search = channel({result: '', count: 0, problem: null as string|null})
 type FormatState = {
+  mixedQuote:boolean
   current: number | null
   enabled: boolean
   titleAllowed: boolean
@@ -457,6 +460,7 @@ function Search() {
 function Styles() {
   const context = formatting.useValue()
   const {current, enabled, titleAllowed} = context ?? {}
+  const kind=Object.keys(callouts).find(key=>context?.active.has('callout:'+key))
   function format(key: string, label?: string) {
     const disabled =
       !context ||
@@ -529,6 +533,12 @@ function Styles() {
         <button {...format('quote')}>
           <span aria-hidden="true">❝</span>{t('引用')}
         </button>
+        <OfficeSelect id="callout" aria-label={t('注意書き')} value={kind??''}
+          disabled={!context||context.code||context.table||context.mixedQuote}
+          onChange={event=>applyFormat('callout:'+event.target.value)}>
+          {kind?<option value="none">{t('注意書きを解除')}</option>:<option disabled value="">{t('注意書き')}</option>}
+          {Object.entries(callouts).map(([key,item])=><option key={key} value={key}>{t(item.title)}</option>)}
+        </OfficeSelect>
         <button {...format('fence')}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <use href="#code" />

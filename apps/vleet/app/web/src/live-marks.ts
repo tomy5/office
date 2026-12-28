@@ -1,3 +1,5 @@
+import {measureCell,percentages} from './table-widths.ts'
+import {callouts,icon,calloutTitle} from './callouts.ts'
 import type {MarkdownIt} from 'markdown-it'
 import {markdownLanguage} from '@codemirror/lang-markdown'
 import {Decoration,WidgetType} from '@codemirror/view'
@@ -55,9 +57,27 @@ export function editingMarks(block:MarkdownBlock,doc:Text,md:MarkdownIt) {
   }
   if(block.heading) heading(base,block.heading[1])
   const quotes=new Set<number>()
-  let columns=0
+  const kind=block.callout
+  const markerEnd=kind?doc.lineAt(base).to:-1
+  if(kind){
+    const {ink,fill,dark,night}=callouts[kind]
+    const style='--alert-ink:'+ink+';--alert-fill:'+fill+';--alert-dark:'+dark+';--alert-night:'+night
+    const start=doc.lineAt(base).number,last=doc.lineAt(to).number
+    for(let n=start;n<=last;n++){
+      const line=doc.line(n)
+      quotes.add(line.from)
+      styles.push(Decoration.line({class:'editing-quote callout',attributes:{
+        'data-callout':kind,style:n===start?style+';--alert-icon:url('+icon(kind)+')':style
+      }}).range(line.from))
+    }
+    hide(base,markerEnd,new Label(calloutTitle(kind),'callout-title'))
+  }
+  // Rows are separate editor lines. Share column proportions across the whole table.
+  let widths:number[]=[]
+  const tableLines:number[]=[]
   markdownLanguage.parser.parse(source).iterate({enter(ref) {
     const from=base+ref.from,end=base+ref.to
+    if(end<=markerEnd)return false
     const tag=inline[ref.name]
     if(ref.name==='TableHeader' || ref.name==='TableRow') {
       // Use the parser's delimiters so escaped pipes remain part of a cell.
@@ -69,12 +89,14 @@ export function editingMarks(block:MarkdownBlock,doc:Text,md:MarkdownIt) {
         start=base+mark.to
       }
       if(start<end) cells.push({start,end})
-      if(header) columns=cells.length
-      if(columns) {
-        styles.push(Decoration.line({class:header?'editing-table-head':'editing-table',
-          attributes:{style:'--columns:'+columns}}).range(doc.lineAt(from).from))
-        for(const cell of cells) styles.push(Decoration.mark({class:'editing-cell'}).range(cell.start,cell.end))
-      }
+      if(header) widths=cells.map(()=>4)
+      tableLines.push(doc.lineAt(from).from)
+      cells.forEach(({start,end},column)=>{
+        if(column<widths.length)measureCell(widths,column,source.slice(start-base,end-base))
+        styles.push(Decoration.mark({class:'editing-cell',attributes:{
+          style:'flex-basis:var(--col-'+column+',auto)'
+        }}).range(start,end))
+      })
     } else if(ref.name==='TableDelimiter') {
       hide(from,end)
       if(ref.node.parent?.name==='Table') styles.push(Decoration.line({class:'editing-divider'}).range(doc.lineAt(from).from))
@@ -136,6 +158,14 @@ export function editingMarks(block:MarkdownBlock,doc:Text,md:MarkdownIt) {
     } else if(ref.name==='CodeMark' && ref.node.parent?.name==='FencedCode') {
       hide(from,end)
     }
+  },leave(ref){
+    if(ref.name!=='Table')return
+    // CodeMirror preserves the composing cell during IME input. Resize via its parent.
+    const style=percentages(widths).map((width,i)=>'--col-'+i+':'+width).join(';')
+    tableLines.forEach((pos,i)=>{
+      styles.push(Decoration.line({class:i?'editing-table':'editing-table-head',attributes:{style}}).range(pos))
+    })
+    tableLines.length=0
   }})
   for(const pos of quotes) {
     const line=doc.lineAt(pos)

@@ -8,7 +8,7 @@ type RemoteCommit={tree:{sha:string},parents:{sha:string}[],author:Person,commit
   verification?:{payload:string|null,signature:string|null}}
 type RemoteTree={truncated:boolean,tree:{path:string,mode:string,type:git.TreeEntry['type'],sha:string}[]}
 type Sha={sha:string}
-const incompatible='GitHub と記録の ID が一致しません。ブランチは更新していません。標準 Git を使用してください。'
+const incompatible='GitHub と履歴の ID が一致しません。ブランチは更新していません。標準 Git を使用してください。'
 const diverged='履歴が分岐しているか、別の履歴です。標準 Git で統合するか、別のブランチを指定してください。'
 const unsupported='通常の文書用 Git リポジトリを指定してください。特殊なファイルや履歴には標準 Git を使用してください。'
 function id(value:string) {
@@ -36,7 +36,7 @@ export function github(connection:Connection) {
     if(response.status===401) throw Error('GitHub の認証に失敗しました。トークンの期限と権限を確認してください。')
     if(response.status===429 || (response.status===403 && response.headers?.get('x-ratelimit-remaining')==='0'))
       throw Error('GitHub API の利用制限に達しました。しばらく待ち、ブランチの状態を確認してから再試行してください。')
-    if(response.status===409) throw Error('空のリポジトリまたは競合です。GitHub に最初の記録を用意し、ブランチを確認してください。')
+    if(response.status===409) throw Error('空のリポジトリまたは競合です。GitHub に最初の履歴を用意し、ブランチを確認してください。')
     if(response.status===422) throw Error('GitHub が更新を拒否しました。履歴の分岐、ブランチ保護、入力内容を確認してください。')
     if(!response.ok) throw Error('GitHub に接続できません（'+response.status+'）。名前、トークンの権限、API の利用制限を確認してください。')
     return response.json()
@@ -71,7 +71,7 @@ function person(p:git.CommitObject['author']) {
 
 // Only upload objects reachable from the selected branch. Never force-update a ref.
 export async function push(opts:Options,client:Client,local:string,approve:(summary:string)=>boolean|Promise<boolean>,check:()=>Promise<void>) {
-  if(!local) throw Error('最初に文書の変更を記録してください。')
+  if(!local) throw Error('先に文書の履歴を残してください。')
   const {remote,where}=await client.info()
   if(remote===local) return 'GitHub と同じ状態です。'
   const commits:git.ReadCommitResult[]=[]
@@ -79,11 +79,11 @@ export async function push(opts:Options,client:Client,local:string,approve:(summ
   while(cursor!==remote) {
     if(!cursor) throw Error(diverged)
     const item=await git.readCommit({...opts,oid:cursor})
-    if(item.commit.parent.length>1 || item.commit.gpgsig) throw Error('マージや署名を含む記録の送信には標準 Git を使用してください。')
+    if(item.commit.parent.length>1 || item.commit.gpgsig) throw Error('マージや署名を含む履歴の送信には標準 Git を使用してください。')
     commits.push(item)
     cursor=item.commit.parent[0]??''
   }
-  if(!await approve(where+'\n'+(remote?'':'新規ブランチを作成します。\n')+commits.length+' 件の記録を Push します。\nこのブランチの他のファイル、過去に削除した内容、作成者情報も GitHub に送信されます。続けますか？')) return ''
+  if(!await approve(where+'\n'+(remote?'':'新規ブランチを作成します。\n')+commits.length+' 件の履歴を Push します。\nこのブランチの他のファイル、過去に削除した内容、作成者情報も GitHub に送信されます。続けますか？')) return ''
   await check()
   const known=new Set<string>()
   const cache={}

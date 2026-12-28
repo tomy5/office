@@ -34,13 +34,13 @@ function applyFormat(key:number|string) {
 }
 function updateStyle(current:number|null, enabled:boolean, titleAllowed:boolean, context:ReturnType<typeof import('../format.ts').formatContext>) {
   // Cursor moves within one paragraph usually leave all controls unchanged.
-  const {code,table,empty,active} = context
+  const {code,table,empty,active,mixedQuote} = context
   const fence = !!context.fence
   const prev = VleetUI.formatting.get()
   if (prev && prev.current===current && prev.enabled===enabled && prev.titleAllowed===titleAllowed &&
-      prev.code===code && prev.fence===fence && prev.table===table && prev.empty===empty &&
+      prev.mixedQuote===mixedQuote && prev.code===code && prev.fence===fence && prev.table===table && prev.empty===empty &&
       prev.active.size===active.size && [...active].every(key=>prev.active.has(key))) return
-  VleetUI.formatting.set({current,enabled,titleAllowed,code,fence,table,empty,active})
+  VleetUI.formatting.set({current,enabled,titleAllowed,code,fence,table,empty,active,mixedQuote})
 }
 function updateHistoryButtons() {
   const {undo,redo} = VleetUI.historyState.get()

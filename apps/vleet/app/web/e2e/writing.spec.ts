@@ -55,3 +55,61 @@ test('言語メニューをキーボードで開き、配色と選択の保持�
   await expect(chooser).toHaveValue('en')
   await expect(page.locator('#startNew')).toHaveText('New')
 })
+
+test('Markdown入門の表で折り返した行の下端と各列の境界が揃う',async({page})=>{
+  await page.goto('/dist/')
+  await page.click('#startNew')
+  const original=await page.evaluate(()=>{
+    const table=VleetSamples.first.text.split('\n\n').find(part=>part.startsWith('| 時刻 | 場所 |'))!
+    editor.value=table
+    return table
+  })
+  await page.evaluate(()=>document.fonts.ready)
+  const rows=page.locator('#reader .editing-table-head,#reader .editing-table')
+  await expect(rows).toHaveCount(4)
+  for(const width of [1120,1440,720]){
+    await page.setViewportSize({width,height:800})
+    const bounds=await rows.evaluateAll(lines=>lines.map(line=>[...line.querySelectorAll('.editing-cell')].map(el=>{
+      const {left,right,top,bottom}=el.getBoundingClientRect()
+      return {left,right,top,bottom}
+    })))
+    const [time,place,memo]=bounds[0].map(cell=>cell.right-cell.left)
+    expect(memo).toBeGreaterThan(2*Math.max(time,place))
+    if(width===1440)expect(bounds[3][2].bottom-bounds[3][2].top).toBeLessThan(60)
+    for(const row of bounds){
+      expect(row).toHaveLength(3)
+      for(const [i,cell] of row.entries()){
+        expect(cell.top).toBe(row[0].top)
+        expect(cell.bottom).toBe(row[0].bottom)
+        expect(cell.left).toBe(bounds[0][i].left)
+        expect(cell.right).toBe(bounds[0][i].right)
+      }
+    }
+  }
+  await rows.last().locator('.editing-cell').first().click()
+  await page.keyboard.insertText('追記')
+  expect(await page.evaluate(()=>editor.value.replace('追記',''))).toBe(original)
+  await page.click('#undo')
+  expect(await page.evaluate(()=>editor.value)).toBe(original)
+})
+
+test('日本語の変換中も表の列が揃い、確定時に入力を保持する',async({page,browserName})=>{
+  test.skip(browserName!=='chromium','IMEの再現にChromiumの入力APIを使用')
+  await page.goto('/dist/')
+  await page.click('#startNew')
+  await page.evaluate(()=>{
+    editor.value=VleetSamples.first.text.split('\n\n').find(part=>part.startsWith('| 時刻 | 場所 |'))!
+  })
+  const rows=page.locator('#reader .editing-table-head,#reader .editing-table')
+  await rows.nth(2).locator('.editing-cell').nth(1).click()
+  const session=await page.context().newCDPSession(page)
+  for(const text of ['あ','ああああ','新しい橋の近くの公園']){
+    await session.send('Input.imeSetComposition',{text,selectionStart:text.length,selectionEnd:text.length})
+    await expect.poll(()=>page.evaluate(()=>editor.value)).toContain(text)
+    const widths=await rows.evaluateAll(lines=>lines.map(row=>[...row.querySelectorAll('.editing-cell')].map(c=>c.getBoundingClientRect().right)))
+    expect(widths).toEqual(Array(4).fill(widths[0]))
+  }
+  await session.send('Input.insertText',{text:'新しい橋'})
+  await expect.poll(()=>page.evaluate(()=>editor.value)).toContain('新しい橋')
+  expect(await page.evaluate(()=>editor.value)).not.toContain('近くの公園')
+})

@@ -6,7 +6,7 @@ import {browserFiles} from '../history/files.ts'
 
 export type Revision={oid:string, blob:string, message:string, time:number, author:string, parent:string[]}
 type Tip={ref:string,head:string}
-export type History=Tip & {entries:Revision[], more:boolean, combinable:number}
+export type History=Tip & {entries:Revision[], older:string, combinable:number}
 const author={name:'Vleet',email:'vleet@localhost',timezoneOffset:0}
 const changed='履歴またはファイルが変更されました。閉じて開き直してください。'
 const invalid='対応していない Git の構成です。通常の作業フォルダを開いてください。'
@@ -83,7 +83,7 @@ export function repository(folder:FileSystemDirectoryHandle,filepath:string,docu
     if(!meta) return null
     if(!meta.isDirectory()) throw Error(invalid)
     const {head,ref}=await tip()
-    if(!filepath) return {ref,head,entries:[],combinable:0,more:false}
+    if(!filepath) return {ref,head,entries:[],combinable:0,older:''}
     const entries:Revision[]=[]
     const cache={}
     let oid=head, item=await version(head,cache), combinable=0, linear=true
@@ -98,7 +98,22 @@ export function repository(folder:FileSystemDirectoryHandle,filepath:string,docu
       item=previous
       oid=next
     }
-    return {ref,head,entries,combinable,more:!!oid}
+    return {ref,head,entries,combinable,older:oid}
+  }
+  // Count only earlier changes to this document, without loading their text.
+  // The visible page stays usable while the remaining first-parent history is read.
+  async function countOlder(oid:string,signal:AbortSignal) {
+    const cache={}
+    let count=0
+    signal.throwIfAborted()
+    let item=await version(oid,cache)
+    while(item.commit) {
+      signal.throwIfAborted()
+      const previous=await version(item.commit.parent[0]??'',cache)
+      if(item.blob && item.blob!==previous.blob)count++
+      item=previous
+    }
+    return count
   }
   async function text(blob:string) {
     const bytes=(await git.readBlob({...opts,oid:blob})).blob
@@ -108,7 +123,7 @@ export function repository(folder:FileSystemDirectoryHandle,filepath:string,docu
   }
   async function check(expected:Tip) {
     const {ref,head}=await tip()
-    if(!ref) throw Error('ブランチを選択してから記録してください。')
+    if(!ref) throw Error('ブランチを選択してから履歴を残してください。')
     if(expected.ref!==ref || expected.head!==head) throw Error(changed)
     for(const path of ['index.lock','HEAD.lock',ref+'.lock','MERGE_HEAD','CHERRY_PICK_HEAD','REVERT_HEAD','rebase-apply','rebase-merge']) {
       if(await exists('/.git/'+path)) throw Error('別の Git 操作が進行中です。完了後に開き直してください。')
@@ -124,7 +139,7 @@ export function repository(folder:FileSystemDirectoryHandle,filepath:string,docu
       const [a,b]=items
       if(await a?.type()==='tree'||await b?.type()==='tree') return
       if(!a||!b||await a.oid()!==await b.oid()||await a.mode()!==await b.mode()) {
-        throw Error('ステージ済みの変更があります。Git 側で記録してから開き直してください。')
+        throw Error('ステージ済みの変更があります。Git 側でコミットしてから開き直してください。')
       }
       if(path===filepath && await a.mode()!==0o100644) throw Error(invalid)
     }})
@@ -132,7 +147,7 @@ export function repository(folder:FileSystemDirectoryHandle,filepath:string,docu
   }
   async function record(expected:Tip,raw:string,message:string) {
     if(!filepath) throw Error("文書を選択してください。")
-    if(!message.trim()) throw Error('記録の説明を入力してください。')
+    if(!message.trim()) throw Error('履歴の説明を入力してください。')
     const old=await clean(expected)
     if(await git.isIgnored({...opts,filepath}) && !(await version(expected.head,{})).blob) throw Error('Git の除外対象です。')
     const blob=Buffer.from(raw,'utf8')
@@ -169,7 +184,7 @@ export function repository(folder:FileSystemDirectoryHandle,filepath:string,docu
     if(!Number.isInteger(count)||count<2||!message.trim()) throw Error('まとめる件数と説明を確認してください。')
     await clean(expected)
     const log=await inspect(count)
-    if(!log||log.combinable<count||log.head!==expected.head) throw Error('この文書だけを変更した最新の連続した記録を選んでください。')
+    if(!log||log.combinable<count||log.head!==expected.head) throw Error('この文書だけを変更した最新の連続した履歴を選んでください。')
     const tree=(await git.readCommit({...opts,oid:expected.head})).commit.tree
     const value=await git.commit({...opts,tree,parent:log.entries[count-1].parent,author,message:message.trim(),noUpdateBranch:true})
     const backup='vleet-backup-'+expected.head.slice(0,10)+'-'+Date.now()
@@ -227,13 +242,13 @@ export function repository(folder:FileSystemDirectoryHandle,filepath:string,docu
       if(old?!index||!old.equals(index):!!index) throw Error(changed)
       for(const [path,{before}] of files) {
         const actual=await readWorking(path)
-        if(before?!actual?.equals(before):actual!==undefined) throw Error('未記録の変更や同名のファイルがあります。先に確認してください。\n'+path)
+        if(before?!actual?.equals(before):actual!==undefined) throw Error('履歴に残していない変更や同名のファイルがあります。先に確認してください。\n'+path)
       }
       await guard(deleted,paths)
     }
     await verify()
     const changes=paths.map(p=>(deleted.includes(p)?'削除　':files.get(p)!.before?'更新　':'追加　')+p)
-    if(!await approve(where+'\n'+count+' 件の記録を Pull します。対象文書 '+paths.length+' 件\n'+changes.slice(0,20).join('\n')+
+    if(!await approve(where+'\n'+count+' 件の履歴を Pull します。対象文書 '+paths.length+' 件\n'+changes.slice(0,20).join('\n')+
       (paths.length>20?'\nほか '+(paths.length-20)+' 件':'')+'\n削除 '+deleted.length+' 件を含む変更を反映しますか？')) return ''
     const applied:string[]=[]
     let installed:Buffer|undefined
@@ -277,5 +292,5 @@ export function repository(folder:FileSystemDirectoryHandle,filepath:string,docu
     }
     return count+' 件を Pull しました。'
   }
-  return {start,inspect,text,record,combine,sync}
+  return {start,inspect,countOlder,text,record,combine,sync}
 }

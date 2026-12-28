@@ -3,7 +3,7 @@ import { msg } from "../../shared/i18n";
 import type { RecoveryCandidate } from "../../shared/recovery";
 import { nf } from "../appText";
 import { Modal } from "../components/Modal";
-import { localDateTime } from "./SnapshotDialogs";
+import { localDateTime } from "@office/core/dateTime";
 import "../styles/recovery.css";
 
 export function RecoveryDialog({ candidates, onRestore, onDiscard, onClose, busy }: {

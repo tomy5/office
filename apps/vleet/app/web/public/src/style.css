@@ -123,6 +123,8 @@ li{margin:7px 0;padding-left:4px}
 a{color:var(--link)}
 blockquote{margin:24px 0;background:var(--quote-bg);color:var(--quote-text);border-left:4px solid var(--quote-line);border-radius:0 8px 8px 0;padding:14px 20px;font-size:.95em}
 blockquote p{margin:0}
+blockquote[data-callout]{print-color-adjust:exact}
+blockquote .callout-title img{vertical-align:middle;margin-right:4px}
 code{font:14px/1.8 var(--code);font-variant-ligatures:none}
 code{background:var(--shade);color:inherit;padding:2px 5px;border-radius:4px}
 th{background:var(--shade);color:var(--heading)}
@@ -200,10 +202,20 @@ article :is(h2,h3),#reader .cm-line:is(.editing-h2,.editing-h3){padding-top:9px}
 #reader .editing-h5{font-size:.83em}
 #reader .editing-h6{font-size:.67em}
 #reader .editing-table-head{font-weight:700;background:var(--shade);color:var(--heading)}
-#reader .editing-cell{display:inline-block;vertical-align:top;width:calc(100% / var(--columns));box-sizing:border-box;padding:7px;border:1px solid var(--line);overflow-wrap:anywhere}
-#reader .cm-line.editing-divider{font-size:1px;line-height:1}
+#reader .cm-line:is(.editing-table-head,.editing-table){display:flex;align-items:stretch;border-left:1px solid var(--line)}
+#reader .cm-line.editing-table-head{border-top:1px solid var(--line)}
+#reader .editing-cell{flex:0 1 auto;min-width:0;padding:7px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#reader .cm-line.editing-divider{height:0;line-height:0;overflow:hidden}
 #reader .cm-line.editing-rule{background:linear-gradient(var(--line),var(--line)) center / 100% 1px no-repeat}
 #reader .cm-line.editing-quote{border-left:4px solid var(--quote-line);background:var(--quote-bg);padding-left:20px;color:var(--quote-text);font-size:.95em}
+#reader .cm-line.editing-quote.callout{
+ --alert-color:var(--alert-ink);background:var(--alert-fill);border-left-color:var(--alert-color);
+ --quote-text:var(--prose);
+ color:var(--prose);font-size:inherit;padding-left:16px
+}
+body.dark #reader .cm-line.editing-quote.callout{--alert-color:var(--alert-dark);background:var(--alert-night)}
+.callout .callout-title{display:inline-flex;align-items:center;gap:.5em;color:var(--alert-color);font-weight:700}
+.callout .callout-title::before{content:"";width:1.15em;height:1.15em;background:currentColor;mask:var(--alert-icon) center/contain no-repeat}
 #reader .cm-line.quote-first{padding-top:14px;border-top-right-radius:8px}
 #reader .cm-line.quote-last{padding-bottom:14px;border-bottom-right-radius:8px}
 #reader .cm-line.editing-item{padding-block:3.5px}
@@ -319,6 +331,8 @@ body.home{display:block}
 #characters button{font-size:16px;padding:6px 0;background:var(--bg);border:1px solid var(--line)}
 #characters i{font-weight:600}
 #characters s{text-decoration-thickness:2px}
+#callout{width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);padding:6px 9px;font:inherit;font-size:13px;cursor:pointer}
+#callout:disabled{opacity:.45;cursor:default}
 #blocks{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;display:grid;gap:2px}
 #blocks button{justify-content:flex-start;font-size:13px;padding:7px 8px;gap:10px}
 #blocks :is(svg,span){width:27px;text-align:center;color:var(--icon);font-weight:700}
@@ -504,6 +518,8 @@ body>.sidebar-resizer{grid-column:1;justify-self:end}
 .git-list{border-right:1px solid var(--line);overflow:auto;padding:8px}
 #gitHistory .git-list button{width:100%;display:grid;justify-content:stretch;text-align:left;gap:3px;border-color:transparent;overflow-wrap:anywhere}
 #gitHistory .git-list button[aria-pressed=true]{border-color:var(--line)}
+.git-list .history-number{display:inline-block;min-width:2ch;margin-right:4px;color:var(--muted)}
+.git-list :is(.history-number,time){font-variant-numeric:tabular-nums}
 .git-comparison{padding:14px;min-width:0;min-height:0;display:flex;flex-direction:column}
 .git-target,.git-summary{font-size:13px}
 .git-summary{padding:12px 0}
