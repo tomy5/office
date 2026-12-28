@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vleet 200万文字の編集と保存</title>
+<pre id="result"></pre>
+<iframe width="1200" height="600" src="../dist/index.html"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const log = document.querySelector('#result')
+frame.onload = async () => {
+  const win = frame.contentWindow, doc = win.document
+  const find = selector => doc.querySelector(selector)
+  const tick = () => new Promise(resolve => win.requestAnimationFrame(resolve))
+  async function until(test) {
+    for (let i=0;i<120;i++) {
+      await tick()
+      if (test()) return
+    }
+    throw Error(String(test))
+  }
+  function check(ok,label) {
+    if (!ok) throw Error(label)
+    log.textContent += 'PASS '+label+'\n'
+  }
+  try {
+    const body = ('日々の記録。'.repeat(32)+'\n\n').repeat(5100)
+    const ending = '\n\n## 末尾\n\n最後の一行'
+    const text = ('はじめに\n\n## 前半\n\n'+body+'## 後半\n\n'+body).padEnd(2000000,'文').slice(0,2000000-ending.length)+ending
+    let written
+    const handle = {
+      name:'long.md',kind:'file',
+      getFile:async () => new File([text],'long.md'),
+      createWritable:async () => ({write:async value => written=value,close:async () => {}})
+    }
+    win.showOpenFilePicker = async () => [handle]
+    find('#startFile').click()
+    await until(() => find('#stats').textContent.startsWith('2000000 '))
+    const insert = value => {
+      find('.cm-content').focus()
+      if (!doc.execCommand('insertText',false,value)) throw Error('入力失敗')
+    }
+    insert('追加😀')
+    await until(() => find('#stats').textContent.startsWith('2000003 '))
+    check(doc.title.includes('*'),'文頭に絵文字を含む文字を挿入')
+    const heading = find('#reader article h2')
+    const rect = heading.getBoundingClientRect()
+    const point = {bubbles:true,clientX:rect.left+1,clientY:rect.top+8}
+    heading.dispatchEvent(new win.MouseEvent('mousedown',point))
+    win.dispatchEvent(new win.MouseEvent('mouseup',point))
+    await tick()
+    check(find('.cm-line.editing-h2')?.textContent.includes('前半'),'移動したプレビュー見出しのクリック')
+    find('nav button:nth-child(2)').click()
+    await tick()
+    find('#styleList [data-level="3"]').click()
+    await tick()
+    check(find('nav button:nth-child(2)').dataset.level === '3','中間の見出しを変更')
+    find('nav button:last-child').click()
+    await tick()
+    find('#styleList [data-level="4"]').click()
+    await tick()
+    check(find('nav button:last-child').dataset.level === '4','末尾の見出しを変更')
+    find('#new').click()
+    find('[role=tab]').click()
+    find('#save').click()
+    await until(() => written && !doc.title.includes('*'))
+    const expected = '追加😀'+text.replace('## 後半','### 後半').replace('## 末尾','#### 末尾')
+    check(written === expected,'タブ切り替え後の保存内容を全文照合')
+    log.textContent += 'DONE'
+  } catch(error) {log.textContent += 'FAIL '+error.message}
+}
+</script>

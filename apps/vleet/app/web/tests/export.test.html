@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vleet 書き出し確認</title>
+<pre id="results"></pre>
+<iframe width="900" height="480" src="../dist/index.html"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const results = document.querySelector('#results')
+function check(ok,label) {
+  results.textContent += (ok ? 'PASS ' : 'FAIL ')+label+'\n'
+}
+async function run() {
+  const win = frame.contentWindow
+  const doc = win.document
+  const find = selector => doc.querySelector(selector)
+  const tick = () => new Promise(resolve => win.requestAnimationFrame(resolve))
+  const data = new DataTransfer()
+  const text = '# 報告書\n\n**太字**の本文\n\n'+'段落\n\n'.repeat(180)+'末尾'
+  data.items.add(new File([text],'開発メモ.md'))
+  find('#picker').files = data.files
+  find('#picker').dispatchEvent(new Event('change'))
+  for (let i=0;i<100 && doc.body.classList.contains('home');i++) await tick()
+  find('#preview').click()
+  find('[data-level="2"]').click()
+  const title = doc.title
+  check(title.includes('*'),'未保存の編集')
+  let printed = false
+  win.print = () => { printed = true }
+  {
+    win.dispatchEvent(new Event('beforeprint'))
+    const article = find('#printDocument')
+    check(article.querySelector('h2')?.textContent === '報告書' &&
+      article.querySelector('strong')?.textContent === '太字' &&
+      article.lastElementChild?.textContent === '末尾','プレビューOFFでも編集後の全文を印刷')
+    const sheet = [...doc.styleSheets].find(s => s.href?.endsWith('/style.css'))
+    const print = [...sheet.cssRules].find(rule => rule.media?.mediaText === 'print')
+    print.media.mediaText = 'all'
+    check(article.offsetHeight > 480 && !find('header').offsetHeight && !find('#reader').offsetHeight,'印刷用紙には本文のみ表示')
+    print.media.mediaText = 'print'
+    win.dispatchEvent(new Event('afterprint'))
+    check(!article.childNodes.length && doc.title === title,'印刷後の復帰')
+  }
+  let download
+  win.HTMLAnchorElement.prototype.click = function() { download = this }
+  const toc = find('#includeToc')
+  check(toc.checked,'目次の初期状態はオン')
+  const setFonts = (heading,body) => {
+    find('#openSettings').click()
+    find('#headingFont').value = heading
+    find('#bodyFont').value = body
+    find('#bodyFont').dispatchEvent(new win.Event('change',{bubbles:true}))
+    if (find('#applySettings').disabled) find('#cancelSettings').click()
+    else find('#applySettings').click()
+  }
+  setFonts('明朝体','ゴシック体')
+  find('#more').click()
+  check(!Object.keys(win.VleetFontData).length,'書き出すまでは埋め込み用書体を読み込まない')
+  win.alert = message => check(false,message)
+  await find('#pdf').onclick()
+  const pdf = await (await fetch(download.href)).blob()
+  const contents = await pdf.text()
+  check(contents.includes('ZenOldMincho-Bold') && contents.includes('ZenKakuGothicNew-Regular') &&
+    contents.includes('ZenKakuGothicNew-Bold'),'PDF で見出しと本文・太字の書体を分離')
+  check(Object.keys(win.VleetFontData).length === 2,'選択した2書体だけを読み込む')
+  check(!printed && download.download === '開発メモ.pdf' && pdf.type === 'application/pdf' &&
+    contents.startsWith('%PDF-') && contents.trimEnd().endsWith('%%EOF') &&
+    contents.match(/\/Type \/Page\b/g)?.length > 1,'複数ページの PDF を印刷画面なしで生成')
+  find('#more').click()
+  await find('#word').onclick()
+  const blob = await (await fetch(download.href)).blob()
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  check(download.download === '開発メモ.docx' && bytes[0] === 80 && bytes[1] === 75,'Word ファイル生成')
+  setFonts('ゴシック体','ゴシック体')
+  await find('#pdf').onclick()
+  const changed = await (await fetch(download.href)).text()
+  check(changed.includes('ZenKakuGothicNew-Bold') && changed.includes('ZenKakuGothicNew-Regular') &&
+    !changed.includes('ZenOldMincho'),'PDF の再保存で書体変更を反映')
+  // Record the actual HTML passed to both converters without starting a download.
+  for (const [button,key,method] of [['#word','VleetWord','createWord'],['#pdf','VleetPDF','createPDF']]) {
+    const converter = win[key]
+    let source,fonts
+    win[key] = {[method]:async (html,title,chosen) => {source = html; fonts = chosen; return new Blob()}}
+    for (const include of [false,true]) {
+      find('#more').click()
+      toc.click()
+      check(find('#options').matches(':popover-open') && toc.checked === include,'目次の切り替え後もメニューを維持')
+      await find(button).onclick()
+      check(fonts.heading.name === 'Zen Kaku Gothic New' && fonts.body.name === 'Zen Kaku Gothic New',key+' の書体指定')
+      check(source.includes('<nav>') === include && source.includes('VleetSection') === include &&
+        source.includes('報告書</h2>') && source.includes('末尾'),key+' 目次'+(include ? 'あり' : 'なし')+'で本文を維持')
+    }
+    win[key] = converter
+  }
+  check(doc.title === title && find('#message').textContent === '未保存','元の名前・未保存状態を維持')
+}
+frame.onload = async () => {
+  const saved = ['vleet.headingFont','vleet.bodyFont'].map(key => [key,localStorage.getItem(key)])
+  try { await run() }
+  catch (error) { results.textContent += error.stack }
+  finally {
+    for (const [key,value] of saved) value===null ? localStorage.removeItem(key) : localStorage.setItem(key,value)
+  }
+}
+</script>

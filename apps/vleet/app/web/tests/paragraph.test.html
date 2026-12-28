@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vleet 本文の表示確認</title>
+<link rel="stylesheet" href="../dist/src/style.css">
+<script src="../dist/vendor/markdown-it.umd.min.js"></script>
+<script src="../dist/vendor/editor.min.js"></script>
+<style>body{display:block} #reader{height:70vh;max-width:640px}</style>
+<div id="reader"></div>
+<output></output>
+<script>
+const reader = document.querySelector('#reader')
+const output = document.querySelector('output')
+const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+const editor = createEditor(reader,'',()=>{},()=>{})
+async function check(text,shiftKey) {
+  editor.value = text
+  editor.focus()
+  editor.jump(text.length)
+  await frame()
+  await document.fonts.ready
+  const line = reader.querySelector('.cm-line')
+  const style = getComputedStyle(line)
+  const font = style.font
+  const height = line.getBoundingClientRect().height
+  const content = reader.querySelector('.cm-content')
+  content.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',shiftKey,code:'Enter',keyCode:13,bubbles:true,cancelable:true}))
+  await frame()
+  const previous = reader.querySelector('article p, .cm-line')
+  const next = reader.querySelector('.cm-line:last-child')
+  const after = previous.getBoundingClientRect().height
+  const gap = shiftKey ? 0 : next.getBoundingClientRect().height
+  const pass = editor.value === text+(shiftKey ? '  \n' : '\n\n') && height === after && font === getComputedStyle(previous).font &&
+    getComputedStyle(next).font === font && next.getBoundingClientRect().top === previous.getBoundingClientRect().bottom + gap
+  output.append((pass ? 'PASS ' : 'FAIL ')+text.slice(0,6)+(shiftKey ? ' Shift+Enter ' : ' Enter ')+style.fontSize+' '+height+' → '+after+'px',document.createElement('br'))
+}
+function checkKey(text,key,shiftKey,expected) {
+  editor.value = text
+  editor.focus()
+  editor.jump(text.length)
+  reader.querySelector('.cm-content').dispatchEvent(new KeyboardEvent('keydown',{
+    key,code:key,shiftKey,keyCode:key === 'Enter' ? 13 : 9,bubbles:true,cancelable:true
+  }))
+  output.append((editor.value === expected ? 'PASS ' : 'FAIL ')+(shiftKey ? 'Shift+' : '')+
+    key+' '+JSON.stringify(editor.value),document.createElement('br'))
+}
+async function run() {
+  for (const text of ['日本語の本文 ABC 123','長い本文 mixed words 1234。'.repeat(8),'本文に**太字**を含む例']) {
+    await check(text,false)
+    await check(text,true)
+  }
+  checkKey('- 項目','Enter',false,'- 項目\n- ')
+  checkKey('- 項目','Enter',true,'- 項目  \n  ')
+  checkKey('> 引用','Enter',false,'> 引用\n> ')
+  checkKey('本文','Tab',false,'　本文')
+  checkKey('　本文','Tab',true,'本文')
+  checkKey('　本文','Enter',true,'　本文  \n　')
+  checkKey('　本文','Enter',false,'　本文\n\n　')
+  editor.value = '　**本文**  \n　続き\n\n　次の段落'
+  await frame()
+  const ok = !reader.querySelector('pre') && reader.querySelector('p strong') &&
+    reader.querySelector('p br') && (editor.html.match(/<p>/g) || []).length === 2
+  output.append((ok ? 'PASS ' : 'FAIL ')+'字下げした本文の再表示',document.createElement('br'))
+  checkKey('- 親\n- 子','Tab',false,'- 親\n  - 子')
+  checkKey('1. 親\n   1. 子','Tab',true,'1. 親\n1. 子')
+  checkKey('~~~\n本文','Tab',false,'~~~\n本文\t')
+  editor.value = '\t以前のタブ'
+  await frame()
+  output.append((reader.querySelector('pre code') ? 'PASS ' : 'FAIL ')+'既存のタブは標準のコード表示',document.createElement('br'))
+  editor.preview = false
+  checkKey('本文','Enter',false,'本文\n\n')
+  checkKey('本文','Enter',true,'本文  \n')
+}
+run().catch(error => output.append(String(error)))
+</script>

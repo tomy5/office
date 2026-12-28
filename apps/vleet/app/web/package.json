@@ -1,0 +1,41 @@
+{
+  "name": "vleet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run typecheck && tsx tools/build-web.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/noto-sans-jp": "6.0.0",
+    "@fontsource/outfit": "5.3.1",
+    "@fontsource/zen-kaku-gothic-new": "6.0.0",
+    "@fontsource/zen-old-mincho": "6.0.0",
+    "@lezer/highlight": "1.2.5",
+    "docx": "9.21.0",
+    "esbuild": "0.28.2",
+    "highlight.js": "11.13.0",
+    "markdown-it": "15.2.2",
+    "pdfmake": "0.3.16",
+    "wawoff2": "2.0.1"
+  },
+  "devDependencies": {
+    "@lezer/common": "1.5.7",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "26.6.12",
+    "@types/pdfmake": "0.3.6",
+    "@types/wicg-file-system-access": "2023.10.7",
+    "fflate": "0.8.4",
+    "ot-builder": "1.8.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

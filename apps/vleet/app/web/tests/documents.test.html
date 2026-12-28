@@ -1,0 +1,80 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vleet ブラウザ保存の確認</title>
+<pre id="results"></pre>
+<iframe width="1050" height="600"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const results = document.querySelector('#results')
+const find = selector => frame.contentDocument.querySelector(selector)
+const click = selector => find(selector).click()
+function check(ok,label) {
+  if (!ok) throw Error(label)
+  results.textContent += 'PASS '+label+'\n'
+}
+async function until(condition,label) {
+  for (let i=0; i<200; i++) {
+    if (condition()) return
+    await new Promise(resolve => setTimeout(resolve,20))
+  }
+  throw Error(label)
+}
+function start() {
+  return new Promise(resolve => {
+    frame.onload = () => resolve(frame.contentWindow)
+    frame.src = '../dist/index.html'
+  })
+}
+async function run() {
+  const name = '試験用メモ-'+crypto.randomUUID()+'.md'
+  const row = () => [...frame.contentDocument.querySelectorAll('.savedRow')].find(el => el.querySelector('span').textContent === name)
+  let win = await start()
+  const db = win.browserDocuments()
+  const data = new DataTransfer()
+  data.items.add(new File(['# 試験用メモ\n\n日本語の本文'],'Untitled.md'))
+  find('#picker').files = data.files
+  find('#picker').dispatchEvent(new Event('change'))
+  await until(() => !frame.contentDocument.body.classList.contains('home'),'読み込み')
+  click('#more')
+  click('#saveBrowser')
+  check(find('#browserDialog').open && find('#browserName').value === '試験用メモ','タイトルから文書名を提案')
+  find('#browserName').value = name.slice(0,-3)
+  click('#confirmBrowser')
+  await until(() => !find('#browserDialog').open,'初回保存')
+  const first = await db.get(name)
+  check(first.contents.endsWith('日本語の本文') && !find('#browserBadge').hidden,'本文とブラウザ内の表示')
+  click('#more')
+  click('#saveBrowser')
+  find('#browserName').value = name
+  click('#confirmBrowser')
+  await until(() => find('#browserWarning').textContent,'重複警告')
+  check((await db.get(name)).revision === first.revision,'同名保存の拒否')
+  click('#cancelBrowser')
+  win = await start()
+  const next = win.browserDocuments()
+  await until(row,'再読み込み')
+  row().querySelector('button').click()
+  await until(() => !find('#browserBadge').hidden,'再度開く')
+  check(find('#reader').textContent.includes('日本語の本文'),'再読み込み後に本文を復元')
+  click('[data-level="2"]')
+  win.dispatchEvent(new win.KeyboardEvent('keydown',{key:'s',ctrlKey:true,cancelable:true}))
+  await until(() => find('#message').textContent.includes('ブラウザに保存しました'),'更新')
+  const latest = await next.get(name)
+  check(latest.contents.startsWith('## 試験用メモ'),'Ctrl S でブラウザ内の文書を更新')
+  for (const operation of [() => next.save(name,'古い編集',first.revision),() => next.remove(first)]) {
+    let refused = false
+    try { await operation() } catch { refused = true }
+    check(refused && (await next.get(name)).revision === latest.revision,'古い版からの変更を拒否')
+  }
+  click('.brand')
+  await until(() => row()?.querySelector('button'),'一覧')
+  win.confirm = () => false
+  row().querySelector('.remove').click()
+  check(!!await next.get(name),'削除キャンセル')
+  win.confirm = text => text.includes(name)
+  row().querySelector('.remove').click()
+  await until(() => !row(),'一覧の更新')
+  check(!await next.get(name),'確認後にテスト文書だけ削除')
+}
+run().catch(error => results.textContent += 'FAIL '+error.message+'\n'+error.stack)
+</script>
