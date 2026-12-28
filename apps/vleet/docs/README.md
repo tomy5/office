@@ -9,7 +9,7 @@ npm run build
 npm test
 ```
 
-`npm run typecheck` で TypeScript の型チェックだけを実行できます。ビルドは `app/web/public/` の静的ファイル、TypeScript から生成した JavaScript、フォント、`site/images/icon.svg` から生成したアイコンをまとめ、全配布ファイルからキャッシュの版を決めます。生成物は直接編集せず、原本を更新して再ビルドします。
+`npm run typecheck` で TypeScript の型チェックだけを実行できます。ビルドは `app/web/public/` の静的ファイル、TypeScript から生成した JavaScript、フォント、`packages/branding/vleet/icon.svg` から生成したアイコンをまとめ、全配布ファイルからキャッシュの版を決めます。生成物は直接編集せず、原本を更新して再ビルドします。
 
 画面は React 19 と TypeScript で構成しています。`src/ui/view.tsx` が起点で、起動画面、フォルダツリー、検索欄は個別のコンポーネントです。`src/ui/app.ts` が文書とタブの操作を担当し、各部品は `useSyncExternalStore` で必要な状態を購読します。本文、選択範囲、編集履歴は CodeMirror が管理します。React はビルド時に同梱され、オフラインでも利用できます。
 
@@ -20,6 +20,8 @@ npm test
 `apps/vleet/` で `python3 -m http.server 47917 --bind 127.0.0.1 --directory app/web/dist` を実行し、[ローカル版](http://127.0.0.1:47917/) を開きます。公開時は HTTPS を使います。
 
 ブラウザテストは `apps/vleet/` を別のローカル HTTP サーバーで配信し、`app/web/tests/` の HTML を開きます。フォルダの展開は `tree.test.html`、検索・置換と閉じたタブの復元は `workspace.test.html`、複数画面での下書きの自動退避と復元は `drafts.test.html`、タブの切り替えと保存先は `tabs.test.html`、設定とキー操作は `shortcuts.test.html`、ブラウザ保存は `documents.test.html`、PDF・Word の書き出しは `export.test.html` で確認できます。再ビルド後はテスト用タブを閉じて開き直し、サービスワーカーの更新を反映してください。
+
+ブランド原本を変更したら `app/web` で `npm run icons` を実行します。紹介用の `site/images/icon.svg` と配信用の画像を更新し、サイトをビルドします。操作アイコンは `packages/icons/common/` と `packages/icons/vleet/` にあります。
 
 ## 長文の動作確認
 

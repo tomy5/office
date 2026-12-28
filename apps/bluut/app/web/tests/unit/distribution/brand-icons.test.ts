@@ -1,5 +1,13 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { brandSvg } from "@office/branding/generate";
+
+test("配布用の SVG はブランド原本と一致する", () => {
+  for (const file of ["public/icon.svg", "../../site/about/icon.svg", "../../site/images/icon.svg"]) {
+    expect(readFileSync(file, "utf8")).toBe(brandSvg("bluut"));
+  }
+  expect(readFileSync("public/file-icon.svg", "utf8")).toBe(brandSvg("bluut", "file-icon.svg"));
+});
 
 test("Windows の ICO は各解像度の PNG を含み、16px は Mac と同じ専用画像を使う", () => {
   const ico = readFileSync("../desktop/icon.ico");

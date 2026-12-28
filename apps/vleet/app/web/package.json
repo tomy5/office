@@ -4,6 +4,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
+    "icons": "tsx tools/build-web.ts --sync-icons",
     "build": "npm run typecheck && tsx tools/build-web.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test"

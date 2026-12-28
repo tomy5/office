@@ -53,6 +53,23 @@ npm workspaces で `apps/bluut`、`apps/vleet` と `packages/` 内の共通パ�
 
 設定や文書はアプリごとに保存されます。表計算と文書編集の処理はそれぞれのアプリに置きます。Bluut の計算処理から使える共通部分は、画面に依存しない検索パターンと並べ替えの処理に限ります。
 
+## 開発規模の推移
+
+office 直下で \`npm run stats\` を実行し、\`out/stats.html\` をブラウザで開きます。スライダーかグラフ上のカーソルで同じ日時の3区分を比較できます。
+
+- 「全体」はファイル数と空行を除く行数、「アプリ本体のみ」はテスト・文書・ツール・広報やサンプルを除いた値です。各区分のタブで5分類の内訳を確認できます。
+- 「今日の時間別」は日本時間の各時間帯の最後の状態です。日別も時間別も、更新がなければ直前の状態を引き継ぎます。開発開始前は比較画面で0とします。
+- 完全な Git 履歴の第1親をたどります。統合前は統合コミットの第1親が Bluut、第2親が Vleet です。未コミットの作業は含みません。
+- \`apps/bluut/\` と \`apps/vleet/\` はそれぞれのアプリに、\`packages/\` は共通部分に数えます。ただし \`icons/\` と \`branding/\` 内のアプリ専用ディレクトリは各アプリに含めます。ルートの運用ファイルは対象外です。
+- 同名の CSV と、分類・言語別の \`*-detail.csv\` も保存します。全体の日別・時間別の PNG は Bluut の Playwright と Chromium がある場合に生成します。出力先は Git の管理対象外です。
+
+## アイコンの管理
+
+- 保存や検索など、両アプリで使う図形は [icons/common](packages/icons/common/index.tsx) に置きます。操作名やショートカットは各ボタンが指定します。アプリごとの図形と表示方法は [Bluut](packages/icons/bluut/index.tsx) と [Vleet](packages/icons/vleet/index.tsx) に分けています。
+- ブランドの原本は [Bluut](packages/branding/bluut/) の `icon.svg` と `file-icon.svg`、[Vleet](packages/branding/vleet/) の `icon.svg` です。`public/` と `site/` のコピーは直接編集しません。
+- 原本の変更後はルートで `npm run icons` を実行します。片方だけなら対象の `app/web` で同じコマンドを実行します。Bluut は Playwright の Chromium が必要です。未導入なら Bluut の `app/web` で `npx playwright install chromium` を実行します。
+- [共通の生成処理](packages/branding/generate.ts) が PNG の寸法を確認し、各用途のファイルを書き出します。Bluut は Windows 用 ICO と Mac 用素材も生成します。Vleet はサイトの SVG を更新し、オフラインキャッシュも含めて Web 版をビルドします。生成後は Git の差分で原本と配布用画像を一緒に確認します。
+
 ## 検証と公開
 
 [検証用ワークフロー](.github/workflows/)は変更したアプリを対象にします。ルートの npm 設定、共通パッケージ用の `packages/`、ワークフローの変更では両方が対象です。Web の成果物は各アプリの `app/web/dist/` に出力します。
@@ -67,7 +84,7 @@ Node.js 26、npm、Git、対象リポジトリに書き込める GitHub CLI を�
 2. 最初に表示された一時ディレクトリで `git diff --cached origin/main` と `git diff --cached origin/develop` を確認します。公開側だけの変更は先に office に取り込みます。確認用ディレクトリは確認後に削除できます。
 3. office 直下で `bash tools/release.sh vleet --publish 確認ID "変更の要約"` のように、アプリ名、表示された確認ID、公開用の要約を指定します。対象のツリーや公開先の先端が変わった場合は再確認が必要です。
 
-[切り出し処理](tools/export.mjs)は選択したアプリ、共通の2パッケージ、必要なライセンス・ポリシーだけを取り出します。公開先のクローンでコミットを作るため、office のコミット履歴やリモート設定は含まれません。公開先の `develop` に検証済みソースを送り、`main` は公開ごとに1コミット進めます。
+[切り出し処理](tools/export.mjs)は選択したアプリ、共通コードと対象アプリ用のアイコン・ブランド原本、必要なライセンス・ポリシーだけを取り出します。公開先のクローンでコミットを作るため、office のコミット履歴やリモート設定は含まれません。公開先の `develop` に検証済みソースを送り、`main` は公開ごとに1コミット進めます。
 
 - [Bluut](https://github.com/tomy5/bluut/actions) は `integration/nightly` に候補を登録し、Mac 版と軽量チェックの成功後に夜間統合を起動します。コマンド終了後に全件検査、統合、GitHub Pages の順で成功を確認します。別の未公開候補がある場合は停止します。
 - [Vleet](https://github.com/tomy5/vleet/actions) は `develop` の検査成功後に `main` を更新し、GitHub Pages の配信まで待ちます。

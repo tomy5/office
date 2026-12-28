@@ -89,7 +89,6 @@ nav button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .historyButtons{display:flex;flex:none;margin-left:auto;gap:2px}
 .historyButtons button{padding:7px}
 .historyButtons button:disabled{opacity:.35;cursor:default;background:transparent;color:inherit}
-#redo svg{transform:scaleX(-1)}
 footer span:last-child{color:var(--muted)}
 header .open svg{color:var(--muted);fill:color-mix(in srgb,var(--muted) 20%,transparent)}
 .modes{margin-left:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;color:var(--muted)}

@@ -79,6 +79,7 @@ function permits(file: string, { spec, kind }: Edge): boolean {
     if (kind === "worker") return false;
     if (spec === "@office/core/pwa") return from === "main.tsx" || from === "ui";
     if (spec === "@office/core/tabs") return from === "engine" || from === "ui";
+    if (spec === "@office/icons/bluut" || spec === "@office/icons/common") return from === "ui";
     if (spec.startsWith("@office/core/")) return from === "ui";
     if (spec.startsWith("@office/")) {
       return (spec === "@office/search/pattern" && from === "engine") ||

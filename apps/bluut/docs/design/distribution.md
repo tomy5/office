@@ -216,11 +216,11 @@ PWA は独立したウィンドウで開き、初回のキャッシュ作成後�
 
 ### manifest とアイコン
 
-manifest は public/manifest.webmanifest。`npm run icons` で、app/web/tools/packaging/gen-icons.ts が Playwright の Chromium を使って各サイズの画像を書き出す。
+manifest は public/manifest.webmanifest。`npm run icons` で、packages/branding/bluut/ の原本から Playwright の Chromium と共通の生成処理で各サイズの画像を書き出す。
 
 [Chrome 144 以降のアイコン更新](https://developer.chrome.com/blog/improvements-to-web-app-updates)に対応するため、ビルド時にアプリとファイルの各アイコンの URL に画像の SHA-256 の先頭12桁を付ける。画像が変わったときだけ URL が変わる。Service Worker はこの URL でも画像をキャッシュする。インストール済みのアプリでは、新しいアイコンの適用に利用者の確認が必要な場合がある。
 
-| アイコン | 元 | 使うところ |
+| アイコン | 配布用 SVG | 使うところ |
 | --- | --- | --- |
 | アプリ | public/icon.svg | タブ・紹介ページ・ハンドブック。192・512px の PNG は PWA、180px は iPhone のホーム画面 |
 | ファイル | public/file-icon.svg | .bluut のファイル。256・512px の PNG を、file_handlers の icons に書く |

@@ -2,9 +2,12 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bluut｜開発規模の日別推移</title>
+<title>{{title}}｜開発規模の日別推移</title>
 <style>
 * { box-sizing:border-box }
+nav { display:flex; flex-wrap:wrap; gap:8px; padding:18px 3% 0 }
+nav a { padding:8px 13px; font-weight:600; font-size:14px; color:#405abd; text-decoration:none; background:#eef2fa; border-radius:7px }
+nav a[aria-current],nav a:hover { color:white; background:#405abd }
 body { margin:0; background:#eef2fa; color:#142642; font:15px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif; font-variant-numeric:tabular-nums }
 main { max-width:1170px; margin:auto; padding:0; background:#fff }
 #picture { padding:32px 36px 24px }
@@ -42,6 +45,7 @@ input { min-width:100% }
 
 </style>
 <main>
+  <!--NAV-->
   <div id="picture">
     <header>
       <div><b id="period"></b><h1>開発規模の日別推移</h1></div>
@@ -64,7 +68,7 @@ input { min-width:100% }
 </main>
 <script>
   // 日付、コミット、分類別のファイル数と行数を stats.ts で埋め込む。
-  const { rows, labels } = /*DATA*/;
+  const { rows, labels, hourly } = /*DATA*/;
   const colors = ["#4059c2", "#007d76", "#a6500d", "#7845ad", "#b02f59"];
   const fmt = n => n.toLocaleString("ja-JP");
   const slider = document.querySelector("input");
@@ -75,7 +79,7 @@ input { min-width:100% }
   const x = i => left + width * (last ? i / last : 0.5);
   slider.max = String(last);
   slider.value = slider.max;
-  document.querySelector("#period").textContent = "Bluut　/　" + rows[0][0] + " — " + rows[last][0];
+  document.querySelector("#period").textContent = "{{title}}　/　" + rows[0][0] + " — " + rows[last][0];
 
   function plot(column, color) {
     const values = rows.map(row => row[column]);
@@ -99,7 +103,7 @@ input { min-width:100% }
     for (let j = 0; j <= ticks; j++) {
       const i = Math.round(last * j / (ticks || 1));
       const date = rows[i][0];
-      const label = sameMonth ? Number(date.slice(8)) + "日" : date.slice(sameYear ? 5 : 2).replaceAll("-", "/");
+      const label = hourly ? Number(date.slice(11,13)) + "時" : sameMonth ? Number(date.slice(8)) + "日" : date.slice(sameYear ? 5 : 2).replaceAll("-", "/");
       svg += `<text x="${x(i)}" y="135" text-anchor="middle">${label}</text>`;
     }
     if (last < 35) {
@@ -154,7 +158,7 @@ input { min-width:100% }
   slider.oninput = render;
   render();
   document.querySelector("#numbers").innerHTML =
-    "<tr><th>日付</th>" + labels.map(l => `<th>${l}（ファイル数）</th><th>行数</th>`).join("") + "</tr>" +
+    "<tr><th>日時</th>" + labels.map(l => `<th>${l}（ファイル数）</th><th>行数</th>`).join("") + "</tr>" +
     rows.map(r => `<tr><td>${r[0]}</td>` + r.slice(2).map(n => `<td>${fmt(n)}</td>`).join("") + "</tr>").join("");
 </script>
 </html>

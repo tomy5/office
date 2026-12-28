@@ -208,7 +208,7 @@ F5 では[テスト専用の Worker](../../app/web/src/engine/formula/trialWorke
 
 ### アイコン
 
-線だけのアイコンを、app/web/src/ui/components/icons.tsx に SVG で自作する。依存ライブラリを増やさないため。
+操作アイコンは SVG で描く。保存や検索などの共通図形は packages/icons/common/、Bluut の部品は packages/icons/bluut/ で管理する。
 
 - リボンのボタンは名前の上に、エラーの「閉じる」は文言の前に付ける
 - 「検索」と「操作を探す」は、アイコンだけでも区別できるように形を変える

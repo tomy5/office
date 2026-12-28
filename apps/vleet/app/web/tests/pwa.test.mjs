@@ -1,3 +1,4 @@
+import {brandSvg} from '@office/branding/generate'
 import {buildServiceWorker} from '@office/core/pwa-worker'
 import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
@@ -131,4 +132,15 @@ test('同じファイル名でも配布内容が変わればキャッシュを�
   const first = {'index.html':'a','src/app.js':'bc'}
   assert.equal(version(first),version({...first}))
   assert.notEqual(version(first),version({'index.html':'ab','src/app.js':'c'}))
+})
+
+test('Vleet の紹介用 SVG と配信用 PNG はブランド原本と各用途に対応する', () => {
+  assert.equal(readFileSync('../../site/images/icon.svg','utf8'),brandSvg('vleet'))
+  for (const name of [32,128,180,192,512,'maskable']) {
+    const png = readFileSync('dist/assets/icons/'+name+'.png')
+    const size = name === 'maskable' ? 512 : name
+    assert.equal(png.readUInt32BE(16),size)
+    assert.equal(png.readUInt32BE(20),size)
+  }
+  assert.notDeepEqual(readFileSync('dist/assets/icons/maskable.png'),readFileSync('dist/assets/icons/512.png'))
 })

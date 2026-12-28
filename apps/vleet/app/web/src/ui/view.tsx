@@ -2,7 +2,9 @@ import {PanelResizer} from '@office/core/panels'
 import {formatShortcut} from '@office/core/keyboard'
 import {Palette} from '@office/core/palette'
 import type {Command} from '@office/core/commands'
-import {glyphs, SettingRow, PanelButton, DialogActions, OfficeButton, ShortcutHint} from '@office/core/controls'
+import {Icons} from '@office/icons/vleet'
+import {glyphs} from '@office/icons/common'
+import {SettingRow, PanelButton, DialogActions, OfficeButton, ShortcutHint} from '@office/core/controls'
 export {getPreference, setPreference} from '@office/core/preferences'
 import {useState, useLayoutEffect} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -55,37 +57,6 @@ export const browserSave = channel({busy: false, warning: ''})
 export const left = channel(true)
 export const right = channel(true)
 export const darkMode = channel(false)
-
-function Icons() {
-  return (
-    <svg style={{display: 'none'}} xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <g id="clock">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l4 2" />
-        </g>
-        <path id="panel" d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16" />
-        <g id="file">{glyphs.file}</g>
-        <g id="eye">
-          <path d="M2 12Q12-4 22 12Q12 28 2 12Z" />
-          <circle cx="12" cy="12" r="3" />
-        </g>
-        <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />
-        <g id="moon">{glyphs.moon}</g>
-        <g id="sun">{glyphs.sun}</g>
-        <g id="folder">{glyphs.folder}</g>
-        <path id="list" d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5" />
-        <path id="upload" d="M12 16V3M7 8l5-5 5 5M3 14v6h18v-6" />
-        <path id="lock" d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3" />
-        <g id="saveIcon">{glyphs.saveIcon}</g>
-        <path id="book" d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
-        <g id="undoIcon">{glyphs.undoIcon}</g>
-        <g id="plus">{glyphs.plus}</g>
-        <g id="down">{glyphs.down}</g>
-      </defs>
-    </svg>
-  )
-}
 
 async function installApp() {
   const prompt = installPrompt.get()
@@ -148,7 +119,7 @@ function Header() {
           hidden={!canReopen}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2" />
+            {glyphs.history}
           </svg>
         </button>
         <div className="historyButtons" role="group" aria-label="編集履歴">
@@ -160,8 +131,7 @@ function Header() {
             aria-controls="search"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="10" cy="10" r="6.5" />
-              <path d="m15 15 6 6" />
+              {glyphs.search}
             </svg>
           </button>
           <HistoryButtons />
@@ -255,7 +225,7 @@ function HistoryButtons() {
           onClick={() => editor[action]()}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#undoIcon" />
+            {action === 'undo' ? glyphs.undoIcon : glyphs.redo}
           </svg>
         </button>
       ))}
@@ -587,8 +557,7 @@ function Footer() {
       </span>
       <button id="helpKeys" onClick={() => showKeys()} aria-label="操作を探す・ショートカット">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="1" y="5" width="22" height="14" rx="2" />
-          <path d="M5 9h.2M9 9h.2M13 9h.2M17 9h.2M5 12h.2M9 12h.2M13 12h.2M17 12h.2M8 15h8" />
+          {glyphs.keyboard}
         </svg>
       </button>
       <button
@@ -600,8 +569,7 @@ function Footer() {
         aria-controls="settings"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="3.4" />
-          <path d="M10 2h4l.6 2.6 2.2 1.2 2.5-.7 2 3.5-1.9 1.8v3.2l1.9 1.8-2 3.5-2.5-.7-2.2 1.2L14 22h-4l-.6-2.6-2.2-1.2-2.5.7-2-3.5 1.9-1.8v-3.2L2.7 8.6l2-3.5 2.5.7 2.2-1.2Z" />
+          {glyphs.gear}
         </svg>
       </button>
       <span>

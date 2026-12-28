@@ -29,6 +29,7 @@ jobs:
           APP: ${{ matrix.app }}
         run: |
           bash -n tools/release.sh
+          node --test tools/metrics/office.test.ts
           out="$RUNNER_TEMP/$APP"
           node tools/export.mjs "$APP" "$out"
           test ! -e "$out/.git"
@@ -37,6 +38,13 @@ jobs:
           test -f "$out/NOTICE"
           diff -r packages/office "$out/app/web/packages/office"
           diff -r packages/search "$out/app/web/packages/search"
+          for pkg in icons branding; do
+            diff -r "packages/$pkg/$APP" "$out/app/web/packages/$pkg/$APP"
+            for other in bluut vleet; do
+              if [ "$other" != "$APP" ]; then test ! -e "$out/app/web/packages/$pkg/$other"; fi
+            done
+          done
+          diff -r packages/icons/common "$out/app/web/packages/icons/common"
           cd "$out"
           npm run setup
           npm run build

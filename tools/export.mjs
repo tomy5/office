@@ -7,7 +7,11 @@ if (!['bluut', 'vleet'].includes(app) || !output) throw Error('node tools/export
 const out = resolve(output)
 process.chdir(join(import.meta.dirname, '..'))
 const shared = ['packages/office', 'packages/search']
-const paths = ['apps/' + app, ...shared, 'package-lock.json']
+const workspaces = [...shared, 'packages/icons', 'packages/branding']
+const paths = ['apps/' + app, ...shared, 'package-lock.json',
+  'packages/icons/package.json', 'packages/icons/common', 'packages/icons/' + app,
+  'packages/branding/package.json', 'packages/branding/generate.ts', 'packages/branding/' + app]
+if (app === 'bluut') paths.push('tools/metrics/core.ts', 'tools/metrics/stats.html')
 if (app === 'vleet') paths.push('LICENSE', '.github/PRIVACY.md', '.github/SECURITY.md')
 
 // Only committed, ordinary files from the selected paths may cross the boundary.
@@ -35,8 +39,8 @@ try {
   const lock = JSON.parse(read(join(tmp,'package-lock.json'))).packages
   const manifest = JSON.parse(read(join(web,'package.json')))
   const local = JSON.parse(read(join(web,'package-lock.json')))
-  manifest.workspaces = local.packages[''].workspaces = shared
-  for (const path of shared) {
+  manifest.workspaces = local.packages[''].workspaces = workspaces
+  for (const path of workspaces) {
     const link = 'node_modules/' + lock[path].name
     if (!lock[link]?.link || lock[link].resolved !== path) throw Error(path)
     local.packages[path] = lock[path]
@@ -46,8 +50,17 @@ try {
     writeFileSync(join(web,file), JSON.stringify(data,null,2) + '\n')
   }
 
+  const iconDocs = app === 'bluut'
+    ? ['app/README.md', 'docs/design/distribution.md', 'docs/design/screen.md']
+    : ['docs/README.md']
+  for (const file of iconDocs) edit(file, [/packages\/(branding|icons)\//g, 'app/web/packages/$1/'])
+
   const setup = ['初回は office 直下で `npm ci --ignore-scripts` を実行して共通の検索パッケージをリンクします。', '共通コードは `app/web/packages/` に同梱しています。']
   if (app === 'bluut') {
+    for (const file of ['core.ts', 'stats.html']) {
+      renameSync(join(tmp,'tools/metrics',file), join(web,'tools/metrics',file))
+    }
+    edit('app/web/tools/metrics/stats.ts', ['../../../../../../tools/metrics/core.ts','./core.ts'])
     edit('app/web/src/ui/app.css', ['../../../../../../packages/', '../../packages/'])
     edit('app/web/tests/unit/architecture/engine-boundary.test.ts', ['../../../../../packages/', '../packages/'])
     edit('app/README.md', ['office の GitHub Actions](../../../.github/workflows/bluut.yml','GitHub Actions](../.github/workflows/ci.yml'],

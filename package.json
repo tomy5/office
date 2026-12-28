@@ -1,5 +1,6 @@
 {
   "name": "office",
+  "type": "module",
   "private": true,
   "license": "Apache-2.0",
   "engines": {
@@ -9,14 +10,18 @@
     "apps/bluut",
     "apps/vleet",
     "packages/search",
-    "packages/office"
+    "packages/office",
+    "packages/icons",
+    "packages/branding"
   ],
   "scripts": {
+    "stats": "node tools/metrics/office.ts",
     "setup": "npm run setup --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm test --workspaces --if-present",
-    "check": "npm run build && npm test"
+    "test": "node --test tools/metrics/office.test.ts && npm test --workspaces --if-present",
+    "check": "npm run build && npm test",
+    "icons": "npm --prefix apps/bluut/app/web run icons && npm --prefix apps/vleet/app/web run icons"
   },
   "devDependencies": {
     "@types/react": "19.3.4",
