@@ -55,6 +55,17 @@ async function buildSite(dir:string) {
     build({entryPoints:['src/editor.ts'],bundle:true,minify:true,outfile:join(vendor,'editor.min.js')}),
     buildExports(vendor)
   ])
+  const notices = readdirSync(vendor).filter(file =>
+    file === 'LICENSE' || file === 'THIRD-PARTY.txt' || /-LICENSES?\.txt$/.test(file)
+  ).sort().map(file => {
+    const label = file === 'LICENSE' ? 'markdown-it' : file
+    return label+'\n\n'+readFileSync(join(vendor,file),'utf8').trim()
+  })
+  writeFileSync(join(dir,'licenses.txt'),[
+    readFileSync('../../NOTICE','utf8').trim(),
+    readFileSync('../../../../LICENSE','utf8').trim(),
+    ...notices
+  ].join('\n\n\n')+'\n')
   await serviceWorker(dir)
 }
 

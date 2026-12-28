@@ -22,6 +22,13 @@ test("アプリとしてインストールできる情報（manifest）とアイ
   }
 });
 
+test("配布版に本体のライセンス全文、著作権表示、第三者の表示を含める", async ({ request }) => {
+  const text = await (await request.get("/licenses.txt")).text();
+  for (const path of ["../../LICENSE", "../../NOTICE", "public/fonts/Outfit-OFL.txt", "node_modules/react/LICENSE"]) {
+    expect(text).toContain(readFileSync(path, "utf8").trim());
+  }
+});
+
 test("更新時に同じ場所の古いキャッシュだけを削除し、旧URLと別の設置先は残す", async ({ page }) => {
   await page.goto("/licenses.txt");
   const base = new URL("/", page.url()).href;

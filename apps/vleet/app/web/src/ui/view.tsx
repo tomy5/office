@@ -515,6 +515,9 @@ function Settings() {
       >
         ハンドブック ↗
       </a>
+      <a className="handbook" href="licenses.txt" target="_blank" rel="noopener" aria-label="ライセンスを別のタブで開く">
+        ライセンス ↗
+      </a>
       <div>
         <button id="cancelSettings" onClick={() => fontSettings.cancel()}>
           キャンセル

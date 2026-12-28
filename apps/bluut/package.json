@@ -1,6 +1,7 @@
 {
   "name": "bluut",
   "private": true,
+  "license": "Apache-2.0",
   "scripts": {
     "setup": "npm --prefix app/web ci --ignore-scripts",
     "dev": "npm --prefix app/web run dev",

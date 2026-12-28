@@ -2,6 +2,7 @@
   "name": "bluut-desktop",
   "productName": "Bluut",
   "private": true,
+  "license": "Apache-2.0",
   "main": "src/main.cjs",
   "files": [
     "src/main.cjs",

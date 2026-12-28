@@ -199,8 +199,8 @@ function licensesText(): string {
       return [`${path.slice("node_modules/".length)} ${info.version}（${info.license}）`, "=".repeat(60), ...texts].join("\n\n");
     });
   const head = [
-    "Bluut",
-    "Copyright 2026 tomy5",
+    readFileSync("../../NOTICE", "utf-8").trim(),
+    readFileSync("../../LICENSE", "utf-8").trim(),
     "Apache License 2.0 で公開しています（https://www.apache.org/licenses/LICENSE-2.0）。",
     "",
     "Bluut には、次のライブラリ、アイコン、フォントが入っています。それぞれのライセンスの全文を載せます。",

@@ -74,7 +74,7 @@ test('Web版とPWAが同じページと配布ファイルを使う',() => {
   runInNewContext(worker,{self,URL,Request,caches})
   listeners.install({waitUntil:promise => {pending = promise}})
   return pending.then(() => {
-    for (const file of ['index.html','src/pwa.js','src/searchWorker.js','src/search.css','vendor/pdf.min.js','vendor/word.min.js',...resources,...manifest.icons.map(icon => icon.src)]) {
+    for (const file of ['index.html','licenses.txt','src/pwa.js','src/searchWorker.js','src/search.css','vendor/pdf.min.js','vendor/word.min.js',...resources,...manifest.icons.map(icon => icon.src)]) {
       assert.ok(cached.has(scope+file),file)
     }
     for (const url of cached) assert.ok(readFileSync(new URL('../dist/'+url.slice(scope.length),import.meta.url)).length)
@@ -99,4 +99,17 @@ test('ハンドブックの目次・画像・書体はオフラインでも参�
   for (const [,url] of read('docs/handbook.css').matchAll(/url\(([^)]+)\)/g)) {
     assert.ok(worker.includes(new URL(url,scope+page).href.slice(scope.length)),url)
   }
+})
+
+test('設定から本体、ライブラリ、同梱書体のライセンス全文を開ける',()=>{
+  assert.match(renderToStaticMarkup(createElement(App)),/href="licenses\.txt"/)
+  const text = readFileSync('dist/licenses.txt','utf8')
+  const files = ['../../../../LICENSE','../../NOTICE','node_modules/markdown-it/LICENSE']
+  for (const file of ['EDITOR-LICENSES','PDF-LICENSES','REACT-LICENSES','WORD-LICENSES','THIRD-PARTY']) {
+    files.push('public/vendor/'+file+'.txt')
+  }
+  for (const font of ['outfit','inter','jetbrains-mono','noto-sans-jp','zen-old-mincho','zen-kaku-gothic-new']) {
+    files.push('dist/vendor/'+font+'-LICENSE.txt')
+  }
+  for (const file of files) assert.ok(text.includes(readFileSync(file,'utf8').trim()),file)
 })

@@ -2,6 +2,10 @@
 
 [Bluut](apps/bluut/README.md) は表計算、[Vleet](apps/vleet/README.md) は文書作成のアプリです。両方の開発をこのリポジトリの `develop` で行います。
 
+[ライセンス](LICENSE) ・ [著作権表示](NOTICE) ・ [セキュリティと非公開の報告窓口](.github/SECURITY.md) ・ [データの取り扱い](.github/PRIVACY.md)
+
+office の独自コードは Bluut、Vleet、共通パッケージを含めて Apache License 2.0 で提供します。同梱する第三者のコード、フォント、アイコンにはそれぞれのライセンスが適用されます。[Bluut](apps/bluut/NOTICE) と [Vleet](apps/vleet/NOTICE) の配布物にはそれぞれライセンス全文をまとめた `licenses.txt` が入ります。
+
 ## 初回の準備
 
 Node.js 26 と npm を使い、office 直下で実行します。
