@@ -1,3 +1,4 @@
+import { ariaShortcut, primaryShortcut } from "@office/core/keyboard";
 import { afterEach, describe, expect, it } from "vitest";
 import { msg, READY_LOCALES, setLocale } from "../../shared/i18n";
 import { matchesQuery, type Command } from "./commandSearch";
@@ -104,6 +105,25 @@ describe("matchesShortcut", () => {
 });
 
 describe("formatShortcut", () => {
+  it("検索キーは OS に合わせて表示と判定をそろえ、矢印は読み上げ用の名前を残す", () => {
+    expect(ariaShortcut(SHORTCUTS.replace, true)).toBe("Meta+Alt+F");
+    expect(ariaShortcut(SHORTCUTS.replace, false)).toBe("Control+H");
+    expect(ariaShortcut(SHORTCUTS.moveTableUp, true)).toBe("Meta+Alt+Shift+ArrowUp");
+    expect(ariaShortcut(SHORTCUTS.toggleSidebar, false)).toBe("Control+Alt+1");
+    expect(ariaShortcut(SHORTCUTS.findPrevious, false)).toBe("Shift+F3");
+    const replace = primaryShortcut(SHORTCUTS.replace, false);
+    expect(matchesShortcut(key("KeyH", { ctrl: true }), replace, false)).toBe(true);
+    expect(matchesShortcut(key("KeyF", { ctrl: true, alt: true }), replace, false)).toBe(false);
+    expect(matchesShortcut(key("KeyF", { ctrl: true, alt: true }), SHORTCUTS.replace, false)).toBe(true);
+  });
+
+  it("Mac でも Control を指定したキーは Command と区別する", () => {
+    const shortcut = { keys: ["KeyL"], ctrl: true, shift: true };
+    expect(ariaShortcut(shortcut, true)).toBe("Control+Shift+L");
+    expect(matchesShortcut(key("KeyL", { ctrl: true, shift: true }), shortcut, true)).toBe(true);
+    expect(matchesShortcut(key("KeyL", { meta: true, shift: true }), shortcut, true)).toBe(false);
+  });
+
   it("Mac は記号を ⇧⌥⌘ の順に並べる", () => {
     expect(formatShortcut(SHORTCUTS.save, true)).toBe("⌘S");
     expect(formatShortcut(SHORTCUTS.deleteRows, true)).toBe("⇧⌥⌘G");

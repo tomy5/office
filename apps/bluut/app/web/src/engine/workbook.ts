@@ -1,3 +1,4 @@
+import { moveTab } from "@office/core/tabs";
 import type { CurrencySource } from "../shared/cellClipboard";
 import { changeTypeStep } from "./operations/changeType";
 import { prepareGroupReplacement } from "./operations/group";
@@ -780,10 +781,7 @@ export class Workbook {
     const from = this.tables.indexOf(table);
     if (!Number.isInteger(to) || to < 0 || to > this.tables.length - 1) throw new Error(msg.workbook.badMoveTarget);
     if (to === from) return;
-    const apply = (at: number) => {
-      this.tables.splice(this.tables.indexOf(table), 1);
-      this.tables.splice(at, 0, table);
-    };
+    const apply = (at: number) => moveTab(this.tables, table, at);
     apply(to);
     this.commit({
       label: msg.history.moveTable,

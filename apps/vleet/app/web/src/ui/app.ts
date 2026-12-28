@@ -327,11 +327,9 @@ function openDocument(filename:string,raw:string,source?:TreeFile,revision?:stri
 
 function tabKey(tab:FileTab,event:KeyboardEvent) {
   if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-  const i = tabs.indexOf(tab)
-  const n = tabs.length
-  const targets:Record<string,number> = {ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}
+  const target = VleetUI.tabKeyIndex(tabs.indexOf(tab),tabs.length,event.key)
   if (event.key === 'Delete' || event.key === 'Backspace') closeTab(tab)
-  else if (event.key in targets) activate(tabs[targets[event.key]])
+  else if (target !== null) activate(tabs[target])
   else return
   event.preventDefault()
   if (tabs.length) $('#'+current.id).focus()

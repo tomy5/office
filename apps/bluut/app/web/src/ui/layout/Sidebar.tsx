@@ -1,5 +1,6 @@
 // 左サイドパネル（ファイル・テーブル・定数）
 
+import { adjacentTabIndex } from "@office/core/tabs";
 import { useState, type ReactNode, type RefObject } from "react";
 import { msg } from "../../shared/i18n";
 import type { TableInfo, WorkbookInfo } from "../../shared/protocol";
@@ -174,8 +175,9 @@ export function TableList({
                   // ↑↓：上下のテーブルを開く。Shift+↑↓：選ぶ範囲を広げる・縮める（開いているテーブルは変えない）
                   if (plain && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
                     e.preventDefault();
-                    const next = tables[i + (e.key === "ArrowUp" ? -1 : 1)];
-                    if (!next) return;
+                    const index = adjacentTabIndex(i, tables.length, e.key === "ArrowUp" ? -1 : 1);
+                    if (index === null) return;
+                    const next = tables[index]!;
                     if (e.shiftKey) {
                       pickTableRange(pickedTables?.anchor ?? t.id, next.id);
                     } else {

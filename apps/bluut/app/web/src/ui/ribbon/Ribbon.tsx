@@ -1,5 +1,6 @@
 // リボンの枠（タブ・隠す・重ねて出す）と、ボタンのまとまり。ボタンの内容は App.tsx が渡す
 
+import { tabKeyIndex } from "@office/core/tabs";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { msg } from "../../shared/i18n";
 import { ChevronDownIcon, ChevronUpIcon } from "../components/icons";
@@ -80,11 +81,6 @@ export function Ribbon({
     if (collapsed) setPeek(next === tab ? !peek : true);
     onTab(next);
   };
-  const move = (index: number) => {
-    const next = (index + RIBBON_TAB_IDS.length) % RIBBON_TAB_IDS.length;
-    onTab(RIBBON_TAB_IDS[next]!);
-    tabs.current[next]?.focus();
-  };
   const current = RIBBON_TAB_IDS.findIndex((t) => t === tab);
   const toggleLabel = collapsed ? msg.commands.ribbonShow : msg.commands.ribbonHide;
   return (
@@ -106,10 +102,11 @@ export function Ribbon({
               className={`ribbon-tab${t.id === tab && shown ? " active" : ""}`}
               onClick={() => choose(t.id)}
               onKeyDown={(e) => {
-                const to = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: RIBBON_TAB_IDS.length - 1 }[e.key];
-                if (to === undefined) return;
+                const to = tabKeyIndex(current, RIBBON_TAB_IDS.length, e.key);
+                if (to === null) return;
                 e.preventDefault();
-                move(to);
+                onTab(RIBBON_TAB_IDS[to]!);
+                tabs.current[to]?.focus();
               }}
             >
               {t.label}
