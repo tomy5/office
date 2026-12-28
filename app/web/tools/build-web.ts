@@ -44,6 +44,8 @@ async function buildSite(dir:string) {
   copyFonts(vendor)
   await embedStartFonts(dir)
   await Promise.all([
+    build({entryPoints:['src/ui/view.tsx'],bundle:true,globalName:'VleetUI',minify:true,
+      outfile:join(dir,'src/view.js'),charset:'utf8'}),
     build({entryPoints:['src/ui/*.ts'],outdir:join(dir,'src'),charset:'utf8'}),
     build({entryPoints:['pwa/client.ts'],bundle:true,outfile:join(dir,'src/pwa.js'),charset:'utf8'}),
     build({entryPoints:['src/samples.ts'],bundle:true,loader:{'.md':'text'},globalName:'VleetSamples',outfile:join(vendor,'samples.js')}),

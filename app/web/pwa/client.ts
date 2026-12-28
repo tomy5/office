@@ -6,35 +6,28 @@ interface Window {
 }
 
 function setupWebApp() {
-  const install = $<HTMLButtonElement>('#installApp')
-  const status = $('#offlineStatus')
   window.addEventListener('beforeinstallprompt',event => {
     if (matchMedia('(display-mode: standalone)').matches) return
     event.preventDefault()
-    install.hidden = false
-    install.onclick = async () => {
-      install.hidden = true
-      try { await (event as InstallPrompt).prompt() }
-      catch { alert('ブラウザのメニューからインストールしてください。') }
-    }
+    VleetUI.installPrompt.set(event as InstallPrompt)
   })
-  window.addEventListener('appinstalled',() => { install.hidden = true })
+  window.addEventListener('appinstalled',() => VleetUI.installPrompt.set(null))
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
-    status.textContent = 'オフライン利用の準備中…'
+    VleetUI.offline.set('オフライン利用の準備中…')
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration => {
       const update = () => {
-        if (registration.waiting) status.textContent = 'すべてのVleet画面を閉じて開き直すと更新されます。'
-        else if (registration.active?.state === 'activated') status.textContent = 'オフラインで使用できます。'
-        else if (!registration.installing && !registration.active) status.textContent = 'オフラインの準備ができませんでした。'
+        if (registration.waiting) VleetUI.offline.set('すべてのVleet画面を閉じて開き直すと更新されます。')
+        else if (registration.active?.state === 'activated') VleetUI.offline.set('オフラインで使用できます。')
+        else if (!registration.installing && !registration.active) VleetUI.offline.set('オフラインの準備ができませんでした。')
       }
       const watch = () => registration.installing?.addEventListener('statechange',update)
       registration.addEventListener('updatefound',watch)
       watch()
       update()
       navigator.serviceWorker.ready.then(update)
-    }).catch(() => { status.textContent = 'オフラインの準備ができませんでした。' })
-  } else status.textContent = 'この環境ではオフラインで使用できません。'
+    }).catch(() => { VleetUI.offline.set('オフラインの準備ができませんでした。') })
+  } else VleetUI.offline.set('この環境ではオフラインで使用できません。')
 
   window.launchQueue?.setConsumer(async ({files}) => {
     for (const handle of files) {

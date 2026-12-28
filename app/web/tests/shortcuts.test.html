@@ -63,7 +63,7 @@ async function run() {
   check(find('#keys').open && count()===1,'一覧の表示中は背後にタブを追加しない')
   check(mod('KeyS') && mod('KeyR') && !mod('KeyZ'),'ダイアログではブラウザ操作を抑止し入力履歴を維持')
   find('#dismissKeys').click()
-  find('#tabStrip').dispatchEvent(new win.MouseEvent('dblclick'))
+  find('#tabStrip').dispatchEvent(new win.MouseEvent('dblclick',{bubbles:true}))
   check(count()===2,'余白のダブルクリック')
   find('#startSample').click()
   const font = selector => win.getComputedStyle(find(selector)).fontFamily

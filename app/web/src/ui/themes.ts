@@ -1,5 +1,4 @@
 function setupThemes() {
-  const mode = document.querySelector<HTMLButtonElement>('#theme')!
   // 改名前の表示設定を引き継ぐ。
   const preference = 'leet.appearance'
   function read() {
@@ -8,12 +7,9 @@ function setupThemes() {
   }
   function apply(dark:boolean) {
     document.body.classList.toggle('dark',dark)
-    mode.querySelector('use')!.setAttribute('href',dark ? '#sun' : '#moon')
-    const label = dark ? 'ライトモード' : 'ダークモード'
-    setHint(mode,label)
-    mode.setAttribute('aria-label',label)
+    VleetUI.darkMode.set(dark)
   }
-  mode.onclick = () => {
+  function toggle() {
     const dark = !document.body.classList.contains('dark')
     apply(dark)
     try { localStorage.setItem(preference,JSON.stringify({dark})) } catch {}
@@ -22,6 +18,7 @@ function setupThemes() {
     if (event.key === preference || event.key === null) apply(read())
   })
   apply(read())
+  return toggle
 }
 
 function setupFonts() {
@@ -30,10 +27,8 @@ function setupFonts() {
     ['明朝体',{pkg:'zen-old-mincho',css:'"Zen Old Mincho Latin","Zen Old Mincho","Noto Sans JP",serif'}]
   ])
   const dialog = $<HTMLDialogElement>('#settings')
-  const apply = $<HTMLButtonElement>('#applySettings')
   function bind(id:string, property:string, initial:'明朝体'|'ゴシック体') {
     const select = $<HTMLSelectElement>('#'+id)
-    for (const name of choices.keys()) select.add(new Option(name,name))
     select.value = initial
     const key = 'vleet.'+id
     try {
@@ -59,15 +54,14 @@ function setupFonts() {
   }
   const heading = bind('headingFont','--heading-font','明朝体')
   const body = bind('bodyFont','--body','ゴシック体')
-  $('#openSettings').onclick = () => {
+  function open() {
     heading.reset()
     body.reset()
-    apply.disabled = true
+    VleetUI.settingsChanged.set(false)
     dialog.showModal()
   }
-  dialog.onchange = () => { apply.disabled = !heading.changed() && !body.changed() }
-  $('#cancelSettings').onclick = () => dialog.close()
-  apply.onclick = () => {
+  function changed() { VleetUI.settingsChanged.set(heading.changed() || body.changed()) }
+  function commit() {
     heading.commit()
     body.commit()
     dialog.close()
@@ -91,8 +85,9 @@ function setupFonts() {
     loading.set(pkg,pending)
     return pending
   }
-  return async ():Promise<ExportFonts> => {
+  async function exportFonts():Promise<ExportFonts> {
     const [h,b] = await Promise.all([load(heading.pkg()),load(body.pkg())])
     return {heading:h,body:b}
   }
+  return {open,changed,commit,cancel:()=>dialog.close(),exportFonts}
 }

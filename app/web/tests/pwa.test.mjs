@@ -1,3 +1,6 @@
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {App} from '../src/ui/view.tsx'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -83,7 +86,10 @@ test('ハンドブックの目次・画像・書体はオフラインでも参�
   const read = path => readFileSync(new URL('../dist/'+path,import.meta.url),'utf8')
   const page = 'docs/index.html'
   const html = read(page)
-  assert.equal(read('index.html').match(/href="docs\/index.html" target="_blank"/g)?.length,2)
+  const markup = renderToStaticMarkup(createElement(App))
+  assert.equal(markup.match(/href="docs\/index.html" target="_blank"/g)?.length,2)
+  assert.match(read('index.html'),/src="src\/view.js"/)
+  assert.ok(read('sw.js').includes('src/view.js'))
   const worker = read('sw.js')
   assert.ok(worker.includes(page))
   for (const [,href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {

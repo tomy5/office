@@ -4,10 +4,6 @@
 type RecentHandle = FileSystemDirectoryHandle | FileSystemFileHandle
 type RecentItem = {handle:RecentHandle,time:number}
 function createRecents(reopen:(handle:RecentHandle)=>Promise<void>) {
-  const list = document.querySelector<HTMLElement>('#recent')!
-  const empty = document.querySelector<HTMLElement>('#empty')!
-  const clear = document.querySelector<HTMLElement>('#clearRecent')!
-  const note = document.querySelector<HTMLElement>('.welcome small')!
   const database = new Promise<IDBDatabase>((resolve,reject) => {
     // 既存の履歴を引き継ぐため、データベース名は変更しない。
     const request = indexedDB.open('MarkZ',1)
@@ -32,17 +28,9 @@ function createRecents(reopen:(handle:RecentHandle)=>Promise<void>) {
     return then.toLocaleDateString('ja-JP')
   }
   function render(items:RecentItem[]) {
-    list.replaceChildren()
-    clear.hidden = !items.length
-    empty.hidden = !!items.length
-    for (const {handle,time} of items) {
-      const button = document.createElement('button')
-      button.className = 'recent ' + handle.kind
-      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use/></svg><span></span><time></time>'
-      button.querySelector('use')!.setAttribute('href',handle.kind === 'directory' ? '#folder' : '#file')
-      button.querySelector('span')!.textContent = handle.name
-      button.querySelector('time')!.textContent = dateLabel(time)
-      button.onclick = async () => {
+    VleetUI.recentItems.set({rows:items.map(({handle,time})=>({
+      handle,date:dateLabel(time),
+      async open() {
         try {
           if (await handle.requestPermission({mode:'read'}) !== 'granted') return
           await reopen(handle)
@@ -50,8 +38,7 @@ function createRecents(reopen:(handle:RecentHandle)=>Promise<void>) {
           alert('開けませんでした。ファイルまたはフォルダを選び直してください。')
         }
       }
-      list.append(button)
-    }
+    }))})
   }
   let pending = Promise.resolve()
   function update(handle?:RecentHandle|null, reset = false) {
@@ -64,9 +51,8 @@ function createRecents(reopen:(handle:RecentHandle)=>Promise<void>) {
       }
       if (handle || reset) await transaction(db,'readwrite',store => store.put(items,'recent'))
       render(items)
-    }).catch(() => { note.textContent = 'このブラウザでは履歴を保存できませんでした。' })
+    }).catch(() => { VleetUI.recentItems.set({rows:[],error:'このブラウザでは履歴を保存できませんでした。'}) })
   }
-  clear.onclick = () => update(null,true)
   update()
   return update
 }

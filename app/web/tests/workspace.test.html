@@ -79,11 +79,14 @@ frame.onload = async () => {
       isSameEntry:async item=>item===handle
     }
     win.showOpenFilePicker = async()=>[handle]
-    await find('.open').onclick()
+    click('.open')
+    await until(()=>doc.title.startsWith('shared.md —'))
     click('[data-level="2"]')
     click('.current .closeTab')
-    await find('.open').onclick()
-    await find('#reopen').onclick()
+    click('.open')
+    await until(()=>doc.title.startsWith('shared.md —'))
+    click('#reopen')
+    await until(()=>doc.title.includes('のコピー'))
     check(doc.title.includes('のコピー') && doc.title.includes('*') && content().includes('## original'),'同じ保存先を開き直した場合は未保存のコピーとして復元')
     click('.current .closeTab')
     check(doc.title.startsWith('shared.md —') && !content().includes('##'),'開き直した文書の内容を維持')

@@ -32,10 +32,8 @@ function setupDrafts() {
       tx.onabort = () => reject(tx.error)
     })
   }
-  const status = $('#draftStatus')
   function failed() {
-    status.hidden = false
-    status.textContent = '下書きの退避に失敗しました。文書を保存してください。'
+    VleetUI.draftWarning.set('下書きの退避に失敗しました。文書を保存してください。')
   }
   function track(restored?:Draft) {
     const id = restored?.id ?? token()
@@ -67,8 +65,6 @@ function setupDrafts() {
     return {schedule,flush,clear}
   }
 
-  const panel = $('#recovery')
-  const list = $('#draftList')
   let generation = 0
   async function refresh() {
     const version = ++generation
@@ -77,27 +73,9 @@ function setupDrafts() {
       const active = new Set((await locks?.query())?.held?.map(lock=>lock.name))
       if (generation!==version) return
       const drafts = items.filter(item=>item.owner!==owner && !active.has(item.owner)).sort((a,b)=>b.time-a.time)
-      const signature = drafts.map(item=>item.revision).join(',')
-      if (list.dataset.version===signature) return
-      list.dataset.version = signature
-      panel.hidden = !drafts.length
-      list.replaceChildren()
-      for (const item of drafts) {
-        const row = document.createElement('div')
-        row.className = 'savedRow'
-        row.innerHTML = '<button class="recent"><span></span><time></time>復元</button><button class="remove">破棄</button>'
-        row.querySelector('span')!.textContent = item.name
-        row.querySelector('time')!.textContent = new Date(item.time).toLocaleString('ja-JP')
-        row.querySelector('button')!.onclick = () => take(item,true)
-        row.querySelector<HTMLButtonElement>('.remove')!.onclick = () => {
-          if (confirm('「'+item.name+'」の下書きを破棄しますか？')) take(item,false)
-        }
-        list.append(row)
-      }
+      VleetUI.recovery.set({rows:drafts})
     } catch {
-      panel.hidden = false
-      delete list.dataset.version
-      list.textContent = 'この環境では下書きの自動退避を利用できません。'
+      if (generation===version) VleetUI.recovery.set({rows:[],error:'この環境では下書きの自動退避を利用できません。'})
     }
   }
 
@@ -122,5 +100,5 @@ function setupDrafts() {
     } catch { alert('下書きを処理できませんでした。もう一度お試しください。') }
     refresh()
   }
-  return {track,refresh}
+  return {track,refresh,take}
 }

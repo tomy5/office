@@ -69,8 +69,6 @@ function browserError(error:unknown) {
 }
 
 function browserLibrary(documents:ReturnType<typeof browserDocuments>,onOpen:(entry:SavedDocument)=>void) {
-  const section = document.querySelector<HTMLElement>('#library')!
-  const list = document.querySelector<HTMLElement>('#savedDocuments')!
   let displayed:SavedInfo[]|undefined
   let request = 0
   async function refresh() {
@@ -82,36 +80,26 @@ function browserLibrary(documents:ReturnType<typeof browserDocuments>,onOpen:(en
       if (displayed?.length===items.length && displayed.every((item,i)=>
         item.name===items[i].name && item.revision===items[i].revision && item.time===items[i].time)) return
       displayed = items
-      list.replaceChildren()
-      section.hidden = !items.length
-      for (const item of items) {
-        const row = document.createElement('div')
-        row.className = 'savedRow'
-        row.innerHTML = '<button class="recent"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#file"/></svg><span></span><time></time></button><button class="remove">削除</button>'
-        row.querySelector('span')!.textContent = item.name
-        row.querySelector('time')!.textContent = new Date(item.time).toLocaleDateString('ja-JP')
-        row.querySelector('button')!.onclick = async () => {
+      VleetUI.library.set({rows:items.map(item=>({
+        name:item.name,date:new Date(item.time).toLocaleDateString('ja-JP'),
+        async open() {
           try {
             const entry = await documents.get(item.name)
             if (!entry) throw new Error('この文書は削除されました。')
             onOpen(entry)
           } catch (error) { alert(browserError(error)); refresh() }
-        }
-        const remove = row.querySelector<HTMLElement>('.remove')!
-        remove.setAttribute('aria-label',item.name+' を削除')
-        remove.onclick = async () => {
+        },
+        async remove() {
           if (!confirm('「'+item.name+'」をこのブラウザから削除しますか？ この操作は取り消せません。')) return
           try { await documents.remove(item) }
           catch (error) { alert(browserError(error)) }
           refresh()
         }
-        list.append(row)
-      }
+      }))})
     } catch (error) {
       if (id!==request) return
       displayed = undefined
-      section.hidden = false
-      list.textContent = browserError(error)
+      VleetUI.library.set({rows:[],error:browserError(error)})
     }
   }
   return refresh

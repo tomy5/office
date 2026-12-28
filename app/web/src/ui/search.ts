@@ -16,16 +16,14 @@ function setupSearch() {
   const query = $<HTMLInputElement>('#query')
   const replacement = $<HTMLInputElement>('#replacement')
   const sensitive = $<HTMLInputElement>('#caseSensitive')
-  const result = $('#matches')
-  const toggle = $('#find')
   let positions:number[] = []
   let index = 0
   let timer = 0
   let source = editor.doc
   function show() {
     const count = positions.length
-    for (const button of panel.querySelectorAll<HTMLButtonElement>('button:not(#endSearch)')) button.disabled = !count
-    result.textContent = count ? (index+1)+' / '+count : query.value ? '0 件' : ''
+    const result = count ? (index+1)+' / '+count : query.value ? '0 件' : ''
+    VleetUI.search.set({count,result})
     editor.highlightMatch(positions[index],query.value.length)
   }
   function refresh(from=0) {
@@ -62,23 +60,20 @@ function setupSearch() {
   function close() {
     if (panel.hidden) return
     clearTimeout(timer)
-    panel.hidden = true
-    toggle.setAttribute('aria-expanded','false')
+    VleetUI.searchOpen.set(false)
     positions = []
     editor.highlightMatch(undefined,0)
     editor.measure()
   }
-  toggle.onclick = () => {
+  function open() {
     const selected = editor.selected()
     if (selected && !selected.includes('\n')) query.value = selected
-    panel.hidden = false
-    toggle.setAttribute('aria-expanded','true')
+    VleetUI.searchOpen.set(true)
+    refresh(editor.cursor())
     query.focus()
     query.select()
-    refresh(editor.cursor())
   }
-  query.oninput = sensitive.onchange = () => refresh()
-  panel.onkeydown = event => {
+  function key(event:KeyboardEvent) {
     if (event.key!=='Enter' || event.isComposing || event.keyCode===229) return
     if (event.target===query || event.target===replacement) {
       event.preventDefault()
@@ -86,17 +81,13 @@ function setupSearch() {
       else move(event.shiftKey ? -1 : 1)
     }
   }
-  $('#previousMatch').onclick = () => move(-1)
-  $('#nextMatch').onclick = () => move(1)
-  $('#replaceOne').onclick = () => replace(false)
-  $('#replaceAll').onclick = () => replace(true)
-  $('#endSearch').onclick = () => {
+  function finish() {
     const pos = source===editor.doc ? positions[index] : undefined
     close()
     editor.focus()
     if (pos!==undefined) editor.jump(pos)
   }
-  return {close,changed() {
+  return {close,open,refresh,replace,key,move,finish,changed() {
     if (panel.hidden) return
     clearTimeout(timer)
     timer = window.setTimeout(()=>refresh(editor.cursor()),150)

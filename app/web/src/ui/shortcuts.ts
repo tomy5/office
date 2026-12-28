@@ -1,17 +1,16 @@
 'use strict'
 
+type ShortcutRow = string | {label:string,hint:string,run:()=>void,enabled:()=>boolean}
+
 function setupShortcuts() {
   const mac = /Mac|iPhone|iPad/.test(navigator.platform)
   const dialog = $<HTMLDialogElement>('#keys')
-  const commands = $('#commands')
   const home = () => document.body.classList.contains('home')
   const bindings = new Map<string,{run:()=>void,global:boolean}>()
-  const rows: Array<{row:HTMLButtonElement,enabled:()=>boolean}> = []
+  const rows:ShortcutRow[] = []
   const symbols:Record<string,string> = {Meta:'⌘',Alt:'⌥',Shift:'⇧',ArrowUp:'↑',ArrowDown:'↓',Backspace:'⌫',Control:'Ctrl'}
   function group(title:string) {
-    const heading = document.createElement('h3')
-    heading.textContent = title
-    commands.append(heading)
+    rows.push(title)
   }
   function bind(keys:string,label:string,action:string|(()=>void),global=false,aliases='') {
     const target = typeof action === 'string' ? $<HTMLButtonElement>(action) : null
@@ -31,16 +30,10 @@ function setupShortcuts() {
       if (!control.textContent?.trim() && !control.hasAttribute('aria-label')) control.setAttribute('aria-label',name)
       setHint(control,name)
     }
-    const row = document.createElement('button')
-    const badge = document.createElement('kbd')
-    badge.textContent = hint
-    row.append(label,badge)
-    row.onclick = () => {
+    rows.push({label,hint,run:()=>{
       dialog.close()
       if (target?.id !== 'helpKeys') run()
-    }
-    commands.append(row)
-    rows.push({row,enabled:() => (global || !home()) && !target?.disabled})
+    },enabled:() => (global || !home()) && !target?.disabled})
   }
   function switchTab(delta:number,move=false) {
     if (tabs.length < 2 || saving) return
@@ -50,8 +43,8 @@ function setupShortcuts() {
       if (!tabs[next]) return
       tabs.splice(index,1)
       tabs.splice(next,0,current)
-      tabList.insertBefore(current.row,tabs[next+1]?.row ?? null)
-      current.row.scrollIntoView({block:'nearest',inline:'nearest'})
+      updateTabs()
+      $('#'+current.id).scrollIntoView({block:'nearest',inline:'nearest'})
     } else {
       activate(tabs[(next+tabs.length)%tabs.length])
     }
@@ -101,14 +94,8 @@ function setupShortcuts() {
   bind('Mod+Shift+7','番号付きリスト','[data-format=ordered]')
   bind('Mod+Alt+Q','引用','[data-format=quote]')
   bind('Mod+Alt+Shift+C','コードブロック','[data-format=fence]')
-  styleButtons.forEach((button,index) => bind('Mod+Alt+Shift+'+index,button.textContent!,'[data-level="'+index+'"]'))
+  levels.forEach((name,index) => bind('Mod+Alt+Shift+'+index,name,'#styleList [data-level="'+index+'"]'))
 
-  $('#helpKeys').onclick = () => {
-    for (const {row,enabled} of rows) row.disabled = !enabled()
-    dialog.showModal()
-    dialog.scrollTop = 0
-  }
-  $('#dismissKeys').onclick = () => dialog.close()
   setupShortcutHints()
   document.addEventListener('contextmenu',event => event.preventDefault())
   window.addEventListener('keydown',event => {
@@ -159,6 +146,11 @@ function setupShortcuts() {
     if (key === 'P' && !event.shiftKey && !home() && !document.querySelector('dialog[open]')) return
     if (browserKeys.has((event.shiftKey ? 'Shift+' : '') + key)) event.preventDefault()
   })
+  return () => {
+    VleetUI.commands.set(rows.slice())
+    dialog.showModal()
+    dialog.scrollTop = 0
+  }
 }
 function setupShortcutHints() {
   const tip = $('#shortcutHint')
@@ -199,4 +191,4 @@ function setupShortcutHints() {
   })
   for (const event of ['pointerdown','keydown','scroll','resize','blur']) window.addEventListener(event,hide,true)
 }
-setupShortcuts()
+const showKeys = setupShortcuts()

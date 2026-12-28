@@ -1,4 +1,8 @@
 // Copy only the WOFF2 faces used by style.css, with each family's license.
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {Home} from '../src/ui/Home.tsx'
+import {workspace} from '../src/ui/view.tsx'
 import {appendFileSync,copyFileSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {CliProc,FontIo,Ot} from 'ot-builder'
@@ -26,8 +30,7 @@ export function copyFonts(vendor:string) {
 // Extract the labels from the actual start page so UI copy changes stay covered.
 // Keep the full faces available for filenames, the editor and the handbook.
 export async function embedStartFonts(dir:string) {
-  const html = readFileSync(join(dir,'index.html'),'utf8')
-  const start = html.slice(html.indexOf('<section id="start"'),html.indexOf('</main>'))
+  const start = renderToStaticMarkup(createElement(Home,{workspace}))
   const labels = start.replace(/<[^>]*>/g,'')+'インストール 編集に戻る 復元 破棄'
   async function embed(family:string,weight:number,file:string,text:string) {
     const bytes = readFileSync(join(dir,'vendor',file+'.woff2'))
