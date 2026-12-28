@@ -39,11 +39,17 @@ npm workspaces で `apps/bluut`、`apps/vleet` と `packages/` 内の共通パ�
 
 | 変更したいもの | ファイル | アプリごとに決めること |
 | --- | --- | --- |
-| ブランド書体、アイコン、設定項目のレイアウト | [controls.tsx](packages/office/controls.tsx)、[controls.css](packages/office/controls.css) | 配色、本文とセルの書体、各操作の説明 |
+| ブランド書体、ボタン、ツールチップ、ダイアログの操作部 | [controls.tsx](packages/office/controls.tsx)、[controls.css](packages/office/controls.css) | 配色、本文とセルの書体、各操作の説明 |
 | タブ選択と並べ替え | [tabs.ts](packages/office/tabs.ts) | Bluut のテーブル一覧は端で停止し、Vleet の文書切り替えは循環する |
 | 表示設定の読み書き | [preferences.ts](packages/office/preferences.ts) | 保存キー、旧版からの引き継ぎ、初期値 |
 | ショートカットの割り当て、判定、表示 | [keyboard.ts](packages/office/keyboard.ts) | 個別の操作、実行できる場面、互換キー |
+| 操作の検索とキーボード選択 | [commands.ts](packages/office/commands.ts)、[palette.tsx](packages/office/palette.tsx) | 候補、表示言語、使えない操作の案内、実行処理 |
+| パネルの幅調整 | [panels.tsx](packages/office/panels.tsx) | 最小幅と最大幅、狭い画面での表示 |
+| ファイル選択、フォルダの展開、ドロップ、ダウンロード | [files.ts](packages/office/files.ts) | 対応する拡張子、名前の並び順、同時に開く件数 |
+| PWA の登録、ファイルの受け取り、オフライン用キャッシュ | [pwa.ts](packages/office/pwa.ts)、[pwa-worker.ts](packages/office/pwa-worker.ts)、[precache.js](packages/office/precache.js) | インストールの案内、更新のタイミング、旧版を保持する条件 |
 | ファイル保存、ブラウザ内の保存、下書きの退避 | [storage/browser.ts](packages/office/storage/browser.ts) | ファイル形式、競合判定、データベース名、復元の条件と退避間隔 |
+
+両アプリで ⌘ K（Windows は Ctrl K）を押すと操作を検索できます。操作名を入力し、↑ ↓ で選択、Enter で実行、Esc で閉じます。
 
 設定や文書はアプリごとに保存されます。表計算と文書編集の処理はそれぞれのアプリに置きます。Bluut の計算処理から使える共通部分は、画面に依存しない検索パターンと並べ替えの処理に限ります。
 
