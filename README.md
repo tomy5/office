@@ -1,5 +1,7 @@
 # office
 
+[office を開く](https://tomy5.github.io/office/)
+
 [Bluut](apps/bluut/README.md) は表計算、[Vleet](apps/vleet/README.md) は文書作成のアプリです。両方の開発をこのリポジトリの `develop` で行います。
 
 [ライセンス](LICENSE) ・ [著作権表示](NOTICE) ・ [セキュリティと非公開の報告窓口](.github/SECURITY.md) ・ [データの取り扱い](.github/PRIVACY.md)
@@ -74,7 +76,13 @@ office 直下で \`npm run stats\` を実行し、\`out/stats.html\` をブラ�
 
 [検証用ワークフロー](.github/workflows/)は変更したアプリを対象にします。ルートの npm 設定、共通パッケージ用の `packages/`、ワークフローの変更では両方が対象です。Web の成果物は各アプリの `app/web/dist/` に出力します。
 
-[公開用ソースの検証](.github/workflows/export.yml)では、各アプリを別のディレクトリに取り出し、単独でビルド・テストします。office への push だけでは公開されません。
+[公開用ソースの検証](.github/workflows/export.yml)では、各アプリを別のディレクトリに取り出し、単独でビルド・テストします。office への push だけではアプリ本体は公開されません。
+
+### office の入口ページ
+
+[入口ページ](site/office/) は両アプリとハンドブックへのリンクを掲載します。初回の準備後に `bash tools/build-office.sh` を実行し、`python3 -m http.server 47831 --bind 127.0.0.1 --directory out/office` で確認できます。別の端末から `node tools/check-office.mjs` で表示を検証します。Vleet の Playwright と Chromium を使います。
+
+[office Pages](.github/workflows/office-pages.yml) は入口ページと関連ファイルが `develop` で更新されたとき、検証後に `out/office` のみを配信します。各アプリ本体の公開は別途行います。
 
 ### アプリを公開する
 

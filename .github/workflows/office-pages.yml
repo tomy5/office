@@ -1,0 +1,56 @@
+name: office Pages
+on:
+  push:
+    branches: [develop]
+    paths:
+      - site/office/**
+      - tools/build-office.sh
+      - tools/check-office.mjs
+      - packages/branding/*/icon.svg
+      - apps/vleet/app/web/package-lock.json
+      - .github/workflows/office-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci --ignore-scripts
+        working-directory: apps/vleet/app/web
+      - run: bash tools/build-office.sh
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/vleet/app/web
+      - name: リンクと画面レイアウトを確認
+        run: |
+          python3 -m http.server 47831 --bind 127.0.0.1 --directory out/office &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:47831/ -o /dev/null
+          node tools/check-office.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out/office
+
+  deploy:
+    if: github.ref == 'refs/heads/develop'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
