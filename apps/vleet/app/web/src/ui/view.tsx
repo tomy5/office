@@ -1,3 +1,4 @@
+import {GitHistory} from './GitHistory'
 import {PanelResizer} from '@office/core/panels'
 import {formatShortcut} from '@office/core/keyboard'
 import {Palette} from '@office/core/palette'
@@ -347,6 +348,7 @@ function Sidebar() {
         フォルダを開く
       </button>
       <input id="directory" type="file" hidden {...{webkitdirectory: ''}} multiple />
+      <GitHistory />
       <FolderTree />
       <h2>
         <svg viewBox="0 0 24 24" aria-hidden="true">

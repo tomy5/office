@@ -593,7 +593,7 @@ window.addEventListener('drop', async event => {
 }, true)
 window.onbeforeunload = event => {
   if (tabs.length) current.draft.flush()
-  if (saving || tabs.some(tab => tab.dirty)) {
+  if (saving || document.querySelector('#gitHistory[open][aria-busy=true]') || tabs.some(tab => tab.dirty)) {
     event.preventDefault()
     event.returnValue = true
   }

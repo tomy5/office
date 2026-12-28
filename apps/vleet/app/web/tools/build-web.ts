@@ -33,9 +33,11 @@ async function buildSite(dir:string) {
   await embedStartFonts(dir)
   await Promise.all([
     build({entryPoints:['src/searchWorker.ts'],bundle:true,outfile:join(dir,'src/searchWorker.js'),charset:'utf8'}),
-    build({entryPoints:['src/ui/view.tsx'],bundle:true,alias:{react:join(process.cwd(),'node_modules/react')},globalName:'VleetUI',minify:true,
+    build({entryPoints:['src/ui/view.tsx'],external:['./git.js'],bundle:true,alias:{react:join(process.cwd(),'node_modules/react')},globalName:'VleetUI',minify:true,
       outfile:join(dir,'src/view.js'),charset:'utf8'}),
-    build({entryPoints:['src/ui/*.ts'],outdir:join(dir,'src'),charset:'utf8'}),
+    build({entryPoints:readdirSync('src/ui').filter(f=>f.endsWith('.ts')&&f!=='git.ts').map(f=>'src/ui/'+f),outdir:join(dir,'src'),charset:'utf8'}),
+    build({entryPoints:['src/ui/git.ts'],inject:['src/history/buffer.ts'],format:'esm',bundle:true,minify:true,
+      outfile:join(dir,'src/git.js'),charset:'utf8'}),
     build({entryPoints:['pwa/client.ts'],bundle:true,outfile:join(dir,'src/pwa.js'),charset:'utf8'}),
     build({entryPoints:['src/samples.ts'],bundle:true,loader:{'.md':'text'},globalName:'VleetSamples',outfile:join(vendor,'samples.js')}),
     build({entryPoints:['src/editor.ts'],bundle:true,minify:true,outfile:join(vendor,'editor.min.js')}),

@@ -2,26 +2,36 @@
 
 // Browser documents live separately from the disposable file-handle history.
 type SavedInfo = {name:string,revision:string,time:number}
-type SavedDocument = SavedInfo & {contents:string}
+type SavedDocument = SavedInfo & {contents:string,historyId?:string}
 function browserDocuments() {
   // 改名前に保存した文書を引き続き開けるようにする。
   const transact = VleetUI.singleStore('LeetDocuments','documents',{keyPath:'name'})
 
+  async function historyRoot() {
+    if(!navigator.storage?.getDirectory || !navigator.locks) throw Error('このブラウザでは文書の履歴管理を利用できません。')
+    return (await navigator.storage.getDirectory()).getDirectoryHandle('vleet-documents',{create:true})
+  }
+
   // Compare and write in one transaction so another tab cannot overwrite a newer edit.
   async function change(name:string,revision:string|undefined,next:SavedDocument|null) {
     let conflict = false
+    let historyId:string|undefined
     await transact('readwrite',store => {
       const request = store.get(name)
       request.onsuccess = () => {
         if (request.result?.revision !== revision) conflict = true
-        else if (next) store.put(next)
-        else store.delete(name)
+        else {
+          historyId=request.result?.historyId
+          if(next) store.put({...next,historyId})
+          else store.delete(name)
+        }
       }
       return request
     })
     if (conflict) throw new Error(revision
       ? '別のタブで更新または削除されました。'
       : '同じ名前の文書があります。')
+    return historyId
   }
   return {
     async list() {
@@ -34,7 +44,34 @@ function browserDocuments() {
       await change(name,revision,next)
       return next.revision
     },
-    remove:({name,revision}:SavedInfo) => change(name,revision,null)
+    async history(name:string,revision:string) {
+      const root=await historyRoot()
+      let id:string|undefined
+      await transact('readwrite',store=>{
+        const request=store.get(name)
+        request.onsuccess=()=>{
+          const item:SavedDocument|undefined=request.result
+          if(!item || item.revision!==revision) return
+          id=item.historyId??crypto.randomUUID()
+          if(!item.historyId) store.put({...item,historyId:id})
+        }
+        return request
+      })
+      if(!id) throw Error('文書が更新または削除されました。開き直してください。')
+      return root.getDirectoryHandle(id,{create:true})
+    },
+    async remove({name,revision}:SavedInfo) {
+      const remove=async()=>{
+        const id=await change(name,revision,null)
+        if(!id) return
+        try { await (await historyRoot()).removeEntry(id,{recursive:true}) }
+        catch(e) {
+          if(!(e instanceof DOMException && e.name==='NotFoundError')) throw Error('文書を削除しましたが、ブラウザ内の Git 履歴を削除できませんでした。')
+        }
+      }
+      if(navigator.locks) await navigator.locks.request('vleet-local-git',remove)
+      else await remove()
+    }
   }
 }
 
@@ -66,7 +103,7 @@ function browserLibrary(documents:ReturnType<typeof browserDocuments>,onOpen:(en
           } catch (error) { alert(browserError(error)); refresh() }
         },
         async remove() {
-          if (!confirm('「'+item.name+'」をこのブラウザから削除しますか？ この操作は取り消せません。')) return
+          if (!confirm('「'+item.name+'」をこのブラウザから変更履歴ごと削除しますか？ この操作は取り消せません。')) return
           try { await documents.remove(item) }
           catch (error) { alert(browserError(error)) }
           refresh()

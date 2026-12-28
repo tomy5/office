@@ -22,26 +22,29 @@
     "@fontsource/zen-kaku-gothic-new": "6.0.0",
     "@fontsource/zen-old-mincho": "6.0.0",
     "@lezer/highlight": "1.2.5",
+    "buffer": "6.0.3",
+    "diff": "10.0.1",
     "docx": "9.21.0",
     "esbuild": "0.28.2",
     "highlight.js": "11.13.0",
+    "isomorphic-git": "1.46.0",
     "markdown-it": "15.2.2",
     "pdfmake": "0.3.16",
-    "wawoff2": "2.0.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "wawoff2": "2.0.1"
   },
   "devDependencies": {
     "@lezer/common": "1.5.7",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "26.6.12",
     "@types/pdfmake": "0.3.6",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "@types/wicg-file-system-access": "2023.10.7",
     "fflate": "0.8.4",
     "ot-builder": "1.8.1",
     "tsx": "4.23.16",
-    "typescript": "5.9.3",
-    "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0"
+    "typescript": "5.9.3"
   }
 }

@@ -87,7 +87,7 @@ test('Web版とPWAが同じページと配布ファイルを使う',() => {
   runInNewContext(worker,{self,URL,Request,caches})
   listeners.install({waitUntil:promise => {pending = promise}})
   return pending.then(() => {
-    for (const file of ['index.html','licenses.txt','src/pwa.js','src/searchWorker.js','src/search.css','vendor/pdf.min.js','vendor/word.min.js',...resources,...manifest.icons.map(icon => icon.src)]) {
+    for (const file of ['index.html','licenses.txt','src/pwa.js','src/git.js','src/searchWorker.js','src/search.css','vendor/pdf.min.js','vendor/word.min.js',...resources,...manifest.icons.map(icon => icon.src)]) {
       assert.ok(cached.has(scope+file),file)
     }
     for (const url of cached) assert.ok(readFileSync(new URL('../dist/'+url.slice(scope.length),import.meta.url)).length)
@@ -118,7 +118,7 @@ test('設定から本体、ライブラリ、同梱書体のライセンス全�
   assert.match(renderToStaticMarkup(createElement(App)),/href="licenses\.txt"/)
   const text = readFileSync('dist/licenses.txt','utf8')
   const files = ['../../../../LICENSE','../../NOTICE','node_modules/markdown-it/LICENSE']
-  for (const file of ['EDITOR-LICENSES','PDF-LICENSES','REACT-LICENSES','WORD-LICENSES','THIRD-PARTY']) {
+  for (const file of ['GIT-LICENSES','EDITOR-LICENSES','PDF-LICENSES','REACT-LICENSES','WORD-LICENSES','THIRD-PARTY']) {
     files.push('public/vendor/'+file+'.txt')
   }
   for (const font of ['outfit','inter','jetbrains-mono','noto-sans-jp','zen-old-mincho','zen-kaku-gothic-new']) {

@@ -83,6 +83,7 @@ function setupShortcuts() {
     else if (tabs.length) activate(current)
   },true,'.brand,#resume')
   bind(office.commandPalette,'ショートカット','#helpKeys',true)
+  bind([],'変更履歴','#gitOpen')
   bind([],'設定','#openSettings')
   group('ファイル')
   bind(office.open,'ファイルを開く','.open',true,'#startFile,#dropZone')

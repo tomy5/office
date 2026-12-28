@@ -445,3 +445,46 @@ body>.sidebar-resizer{grid-column:1;justify-self:end}
 @media(max-width:900px){body>.sidebar-resizer{display:none}}
 
 .office-hint{--border:var(--line);--text:var(--ink);--surface:var(--bg);--shadow-soft:#0002}
+
+/* Local document history */
+#gitOpen{font-size:13px;margin-top:5px}
+#gitOpen svg{width:16px;height:16px}
+#gitHistory{width:min(980px,94vw);max-height:90dvh;padding:22px;border:1px solid var(--line);border-radius:var(--office-dialog-radius);background:var(--bg);color:var(--text);font-size:14px}
+#gitHistory::backdrop{background:#13142166}
+#gitHistory h2{font-size:19px;margin:0}
+#gitHistory :is(small,p,.git-summary){color:var(--muted);overflow-wrap:anywhere}
+#gitHistory :is(input,select,button){border:1px solid var(--line);padding:8px 10px;border-radius:7px;color:inherit;background:var(--bg);font:inherit;min-width:0}
+#gitHistory button:hover,#gitHistory button[aria-pressed=true]{background:var(--soft);box-shadow:none}
+#gitHistory button:disabled{opacity:.55;cursor:default}
+#gitHistory .git-primary{background:var(--ink);color:var(--bg)}
+#gitHistory .git-primary:hover{opacity:.85}
+.git-top,.git-form,.git-target{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.git-top{justify-content:space-between}
+.git-top div{min-width:0}
+.git-form{margin:18px 0}
+.git-form input,.git-target select{flex:1 1 160px}
+.git-body{display:grid;grid-template-columns:26% minmax(0,1fr);border:1px solid var(--line);border-radius:9px;height:min(52vh,580px);overflow:hidden}
+.git-list{border-right:1px solid var(--line);overflow:auto;padding:8px}
+#gitHistory .git-list button{width:100%;display:grid;justify-content:stretch;text-align:left;gap:3px;border-color:transparent;overflow-wrap:anywhere}
+#gitHistory .git-list button[aria-pressed=true]{border-color:var(--line)}
+.git-comparison{padding:14px;min-width:0;min-height:0;display:flex;flex-direction:column}
+.git-target,.git-summary{font-size:13px}
+.git-summary{padding:12px 0}
+.git-diff{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;font:13px/1.8 var(--code),var(--ui);tab-size:4}
+.git-diff div{padding:2px 9px}
+.git-diff .delete{background:color-mix(in srgb,#cf5050 15%,var(--bg))}
+.git-diff .insert{background:color-mix(in srgb,#2eaa75 15%,var(--bg))}
+#gitHistory [role=status]:not(:empty),#gitHistory [role=alert]{margin:12px 0 0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ #gitHistory{padding:14px}
+ .git-body{grid-template-columns:1fr;grid-template-rows:110px 1fr;height:56dvh}
+ .git-list{border:0;border-bottom:1px solid var(--line)}
+ .git-comparison{padding:9px}
+}
+
+.git-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.git-remote{margin-top:12px;background:var(--paper);padding:12px;border:1px solid var(--line);border-radius:9px}
+.git-remote label{display:grid;gap:5px;font-size:12px;flex:1 1 146px;min-width:0}
+.git-remote small{display:block;margin-top:8px}
+#gitHistory .git-remote input{width:100%;font-size:14px}
+#gitHistory .git-tools [aria-expanded=true]{background:var(--soft)}
