@@ -1,0 +1,19 @@
+import type {Range} from '@codemirror/state'
+import type {Decoration} from '@codemirror/view'
+
+export interface MarkdownBlock {
+  from: number
+  to: number
+  type: string
+  stylable: boolean
+  html?: string
+  heading?: string | false
+  fence?: boolean
+  marks?: Range<Decoration>[]
+}
+
+export interface Heading {
+  name: string
+  from: number
+  level: number
+}
