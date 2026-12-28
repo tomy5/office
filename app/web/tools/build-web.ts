@@ -3,7 +3,7 @@ import {copyFileSync,cpSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renam
 import {join,relative} from 'node:path'
 import {Resvg} from '@resvg/resvg-js'
 import {build} from 'esbuild'
-import {copyFonts} from './copy-fonts.ts'
+import {copyFonts,embedStartFonts} from './copy-fonts.ts'
 import {buildExports} from './build-exports.ts'
 
 function icons(dir:string) {
@@ -42,6 +42,7 @@ async function buildSite(dir:string) {
   copyFileSync('node_modules/markdown-it/dist/browser/markdown-it.umd.min.js',join(vendor,'markdown-it.umd.min.js'))
   copyFileSync('node_modules/markdown-it/LICENSE',join(vendor,'LICENSE'))
   copyFonts(vendor)
+  await embedStartFonts(dir)
   await Promise.all([
     build({entryPoints:['src/ui/*.ts'],outdir:join(dir,'src'),charset:'utf8'}),
     build({entryPoints:['pwa/client.ts'],bundle:true,outfile:join(dir,'src/pwa.js'),charset:'utf8'}),

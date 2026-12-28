@@ -17,6 +17,6 @@ interface Window {
   VleetPDF?: typeof import('./pdf.ts')
 }
 declare module 'wawoff2' {
-  const codec: {decompress(data:Uint8Array): Promise<Uint8Array>}
+  const codec: {decompress(data:Uint8Array): Promise<Uint8Array>,compress(data:Uint8Array): Promise<Uint8Array>}
   export default codec
 }

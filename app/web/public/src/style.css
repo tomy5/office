@@ -230,6 +230,9 @@ body.home{display:block}
 .dark.home main:before{opacity:.23}
 .welcome{width:min(640px,90%);margin:auto;text-align:center;padding:clamp(44px,10vh,115px) 0 60px}
 .welcome h1,.welcome h2,.welcome small,.recentTitle{display:flex;align-items:center;justify-content:center;gap:9px}
+/* The start screen subsets arrive with this stylesheet, before first paint. */
+.welcome,.home #installApp{font-family:"Vleet Start",var(--ui)}
+.welcome h1{font-family:"Vleet Logo",Outfit,var(--ui)}
 .welcome h1{margin:0 0 32px;line-height:1.2;font-size:48px;color:var(--ink)}
 .welcome h1 img{width:48px;height:auto}
 #dropZone{width:100%;flex-direction:column;gap:10px;padding:30px 10px;border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--bg));background:color-mix(in srgb,var(--bg) 78%,transparent);border-radius:20px}
