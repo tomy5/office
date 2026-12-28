@@ -14,7 +14,7 @@ export class ChoiceList {
   /** onPick は、選択肢を押したとき */
   constructor(private readonly onPick: (label: string) => void) {
     this.element = document.createElement("div");
-    this.element.className = "choice-list";
+    this.element.className = "cell-choice-list";
     this.element.setAttribute("role", "listbox");
     this.element.hidden = true;
     // 選択肢を押しても入力欄からフォーカスを外さない

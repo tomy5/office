@@ -50,7 +50,7 @@
 }
 
 .edit-error,
-.choice-list {
+.cell-choice-list {
   position: absolute;
   top: 0;
   left: 0;
@@ -108,11 +108,11 @@
 
 .edit-count[hidden],
 .edit-error[hidden],
-.choice-list[hidden] {
+.cell-choice-list[hidden] {
   display: none;
 }
 
-.choice-list {
+.cell-choice-list {
   overflow-y: auto;
   padding: 4px;
   border: 1px solid var(--border);

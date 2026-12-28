@@ -108,6 +108,10 @@ test("選択肢セルの右端を押すと全候補が開き、今の値と異�
   await page.mouse.click(x + cell.width / 2 - 13, y);
   const list = page.getByRole("listbox", { name: "選択肢" });
   await expect(list.getByRole("option")).toHaveText(["未着手", "対応中", "完了"]);
+  const bounds = (await list.boundingBox())!;
+  expect(bounds.width).toBeGreaterThan(0);
+  expect(bounds.height).toBeGreaterThan(0);
+  await list.screenshot({ path: test.info().outputPath("cell-choices.png") });
   await list.getByRole("option", { name: "完了" }).click();
   await expect(list).toBeHidden();
   await expect.poll(() => cellText(page, 0, 1)).toBe("完了");
