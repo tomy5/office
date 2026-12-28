@@ -8,7 +8,11 @@ case "$app" in bluut|vleet) ;; *) stop 'release.sh bluut|vleet [--publish 確認
 [[ $(git branch --show-current) == develop && -z $(git status --porcelain) ]] || stop 'office の develop で変更を確定してください'
 repo=tomy5/$app
 work=$(mktemp -d)
-echo "$work/source"
+if [[ $# == 4 ]]; then
+  trap 'rm -rf "$work"' EXIT
+else
+  echo "$work/source"
+fi
 node tools/export.mjs "$app" "$work/source"
 git clone -q --no-checkout --no-tags -b develop "https://github.com/$repo.git" "$work/public"
 cd "$work/source"
@@ -37,6 +41,17 @@ git diff --cached --shortstat origin/develop
 echo "確認ID $id"
 [[ $# == 4 ]] || exit 0
 [[ "$3" == "$id" ]] || stop '公開内容または公開先が変わりました'
+if [[ $app == bluut ]]; then
+  [[ $(uname -s) == Darwin && $(node -p 'process.versions.node.split(".")[0]') == 26 ]] || stop 'macOS と Node.js 26 が必要です'
+  [[ $(gh api user --jq .login) == tomy5 ]] || stop '統合担当のアカウントで実行してください'
+  old=$(git show "$base:app/web/package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
+  node -e '
+    const next = require("./app/web/package.json").version
+    const old = process.argv[1].split(".").map(Number)
+    if (!/^(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}$/.test(next) ||
+        !(next.split(".").map((part,i) => Number(part) - old[i]).find(Boolean) > 0)) process.exit(1)
+  ' "$old" || stop 'Bluut のバージョンと変更履歴を更新してください'
+fi
 npm run setup
 npm run build
 if [[ $app == vleet ]]; then
@@ -46,6 +61,12 @@ else
 fi
 git diff --exit-code --quiet || stop 'ビルドでソースが変わりました'
 [[ $(git write-tree) == "$tree" ]] || stop '公開内容が変わりました'
+check_ref() {
+  [[ $(git ls-remote --exit-code origin "refs/heads/$1" | cut -f1) == "$2" ]] || stop "$1 が変わりました"
+}
+check_ref main "$base"
+check_ref develop "$dev"
+if [[ $app == bluut ]]; then check_ref "$queue" "$candidate"; fi
 if [[ $(git rev-parse "$dev^{tree}") != "$tree" ]]; then
   git commit -qm "$4"
   [[ $(git rev-parse 'HEAD^{tree}') == "$tree" ]] || stop 'コミット内容が変わりました'
@@ -62,6 +83,7 @@ wait_check() {
 }
 if [[ $app == vleet ]]; then
   wait_check vleet develop "$source_sha"
+  check_ref develop "$source_sha"
   sha=$(git commit-tree "$tree" -p "$base" -m "$4" -m "Source: $source_sha")
   git push origin "$sha:refs/heads/main"
   wait_check vleet main "$sha"

@@ -1,0 +1,48 @@
+name: public-source
+on:
+  push:
+    branches: [develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  standalone:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [bluut, vleet]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/${{ matrix.app }}/app/web/package-lock.json
+      - name: 公開用ソースだけで検証
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          bash -n tools/release.sh
+          out="$RUNNER_TEMP/$APP"
+          node tools/export.mjs "$APP" "$out"
+          test ! -e "$out/.git"
+          test ! -e "$out/apps"
+          test -f "$out/LICENSE"
+          test -f "$out/NOTICE"
+          diff -r packages/office "$out/app/web/packages/office"
+          diff -r packages/search "$out/app/web/packages/search"
+          cd "$out"
+          npm run setup
+          npm run build
+          if [ "$APP" = bluut ]; then
+            cd app/web
+            ./node_modules/.bin/vitest run tests/unit/architecture tests/unit/distribution
+          else
+            npm test
+          fi

@@ -57,7 +57,22 @@ npm workspaces で `apps/bluut`、`apps/vleet` と `packages/` 内の共通パ�
 
 [検証用ワークフロー](.github/workflows/)は変更したアプリを対象にします。ルートの npm 設定、共通パッケージ用の `packages/`、ワークフローの変更では両方が対象です。Web の成果物は各アプリの `app/web/dist/` に出力します。
 
-公開先と配信設定は従来の各リポジトリに残しています。各アプリ内の `.github/` は移行元の設定で、office では実行されません。office からの自動公開はありません。
+[公開用ソースの検証](.github/workflows/export.yml)では、各アプリを別のディレクトリに取り出し、単独でビルド・テストします。office への push だけでは公開されません。
+
+### アプリを公開する
+
+Node.js 26、npm、Git、対象リポジトリに書き込める GitHub CLI を使います。Bluut は統合担当の Mac で実行します。先に版番号と変更履歴を更新し、office の `develop` で変更を確定します。
+
+1. `bash tools/release.sh bluut` または `bash tools/release.sh vleet` で公開内容を確認します。両方に反映する場合はそれぞれ実行します。
+2. 最初に表示された一時ディレクトリで `git diff --cached origin/main` と `git diff --cached origin/develop` を確認します。公開側だけの変更は先に office に取り込みます。確認用ディレクトリは確認後に削除できます。
+3. office 直下で `bash tools/release.sh vleet --publish 確認ID "変更の要約"` のように、アプリ名、表示された確認ID、公開用の要約を指定します。対象のツリーや公開先の先端が変わった場合は再確認が必要です。
+
+[切り出し処理](tools/export.mjs)は選択したアプリ、共通の2パッケージ、必要なライセンス・ポリシーだけを取り出します。公開先のクローンでコミットを作るため、office のコミット履歴やリモート設定は含まれません。公開先の `develop` に検証済みソースを送り、`main` は公開ごとに1コミット進めます。
+
+- [Bluut](https://github.com/tomy5/bluut/actions) は `integration/nightly` に候補を登録し、Mac 版と軽量チェックの成功後に夜間統合を起動します。コマンド終了後に全件検査、統合、GitHub Pages の順で成功を確認します。別の未公開候補がある場合は停止します。
+- [Vleet](https://github.com/tomy5/vleet/actions) は `develop` の検査成功後に `main` を更新し、GitHub Pages の配信まで待ちます。
+
+中断した場合は Actions と各ブランチを確認し、同じ内容で手順1から再開します。反映済みの `main` にはコミットを追加しません。配信だけが失敗した場合は対象の Actions を再実行します。
 
 ## 統合時の履歴
 
