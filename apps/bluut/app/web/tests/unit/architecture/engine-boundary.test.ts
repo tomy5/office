@@ -77,6 +77,8 @@ function permits(file: string, { spec, kind }: Edge): boolean {
   const from = file.split("/")[0]!;
   if (!spec.startsWith(".")) {
     if (kind === "worker") return false;
+    if (spec === "@office/core/tabs") return from === "engine" || from === "ui";
+    if (spec.startsWith("@office/core/")) return from === "ui";
     if (spec.startsWith("@office/")) {
       return (spec === "@office/search/pattern" && from === "engine") ||
         (spec === "@office/search/SearchBar" && from === "ui");
@@ -121,6 +123,14 @@ it("共通の検索処理は画面や実行環境に依存しない", () => {
   const pattern = join(SRC, "../../../../../packages/search/pattern.ts");
   expect(imports(pattern, readFileSync(pattern, "utf8"))).toEqual([]);
   expect(permits("engine/search/matcher.ts", { spec: "@office/search/SearchBar", kind: "static" })).toBe(false);
+});
+
+it("エンジンから参照できる共通のタブ操作は画面や保存処理に依存しない", () => {
+  const tabs = join(SRC, "../../../../../packages/office/tabs.ts");
+  expect(imports(tabs, readFileSync(tabs, "utf8"))).toEqual([]);
+  for (const name of ["controls", "keyboard", "preferences", "storage/browser"]) {
+    expect(permits("engine/workbook.ts", { spec: "@office/core/" + name, kind: "static" })).toBe(false);
+  }
 });
 
 const sources = new Map(listSourceFiles(SRC)

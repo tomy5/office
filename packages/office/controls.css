@@ -1,0 +1,14 @@
+:root {
+  --office-brand-font: "Outfit", system-ui, sans-serif;
+  --office-brand-weight: 700;
+}
+.office-setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+.office-setting :is(select, input):focus-visible {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: 2px;
+}

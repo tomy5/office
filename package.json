@@ -7,7 +7,8 @@
   "workspaces": [
     "apps/bluut",
     "apps/vleet",
-    "packages/search"
+    "packages/search",
+    "packages/office"
   ],
   "scripts": {
     "setup": "npm run setup --workspaces --if-present",

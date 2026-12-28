@@ -1,0 +1,13 @@
+{
+  "name": "@office/core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./storage/*": "./storage/*.ts",
+    "./keyboard": "./keyboard.ts",
+    "./tabs": "./tabs.ts",
+    "./preferences": "./preferences.ts",
+    "./controls": "./controls.tsx"
+  },
+  "peerDependencies": { "react": "19.3.1" }
+}
