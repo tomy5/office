@@ -1,6 +1,6 @@
 # Vleet の開発
 
-Node.js 22 以降を使います。`apps/vleet/` から次の手順でビルドし、生成したサイトも含めてテストします。
+Node.js 26 を使います。初回は office 直下で `npm ci --ignore-scripts` を実行して共通の検索パッケージをリンクします。`apps/vleet/` から次の手順でビルドし、生成したサイトも含めてテストします。
 
 ```sh
 cd app/web

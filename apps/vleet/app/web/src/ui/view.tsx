@@ -24,7 +24,9 @@ export const counts = channel('')
 export const message = channel('')
 export const draftWarning = channel('')
 export const searchOpen = channel(false)
-export const search = channel({result: '', count: 0})
+export {findOffsets} from '../documentSearch'
+export const searchOptions = channel({expanded:false, sensitive:false, regex:false})
+export const search = channel({result: '', count: 0, problem: null as string|null})
 type FormatState = {
   current: number | null
   enabled: boolean
@@ -390,18 +392,7 @@ function Outline() {
 }
 
 function Search() {
-  const state = search.useValue()
-  return (
-    <SearchPanel
-      open={searchOpen.useValue()}
-      {...state}
-      onKey={(event) => searchPanel.key(event)}
-      onQuery={() => searchPanel.refresh()}
-      onMove={(delta) => searchPanel.move(delta)}
-      onClose={() => searchPanel.finish()}
-      onReplace={(all) => searchPanel.replace(all)}
-    />
-  )
+  return <SearchPanel open={searchOpen.useValue()} {...search.useValue()} {...searchOptions.useValue()} />
 }
 
 function Styles() {

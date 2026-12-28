@@ -13,7 +13,7 @@
 @import "./styles/grid-overlay.css";
 @import "./styles/commands.css";
 @import "./styles/help.css";
-@import "./styles/search.css";
+@import "../../../../../../packages/search/search.css";
 @import "./styles/filter.css";
 @import "./styles/column-types.css";
 @import "./styles/formula.css";

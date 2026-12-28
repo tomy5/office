@@ -52,6 +52,10 @@ function setupShortcuts() {
   }
   group('編集')
   bind('Mod+F','検索と置換','#find')
+  bind(mac?'Mod+Alt+F':'Mod+H','置換の欄を切り替え',()=>{
+    if ($('#search').hidden) searchPanel.open()
+    searchPanel.toggle('expanded')
+  })
   bind('Mod+Z','元に戻す','#undo')
   bind(mac ? 'Mod+Shift+Z' : 'Mod+Y Mod+Shift+Z','やり直す','#redo')
   group('タブ')
@@ -107,8 +111,15 @@ function setupShortcuts() {
       $('#endSearch').click()
       return
     }
-    if (event.target instanceof HTMLInputElement && event.target.closest('#search') &&
-        ['z','y','b','i'].includes(event.key.toLowerCase())) return
+    if (!$('#search').hidden) {
+      if (event.target instanceof HTMLInputElement && event.target.closest('#search') &&
+          ['z','y','b','i','enter'].includes(event.key.toLowerCase())) return
+      if (!event.altKey && (mac ? event.metaKey && event.code==='KeyG' : event.key==='F3')) {
+        event.preventDefault()
+        searchPanel.move(event.shiftKey?-1:1)
+        return
+      }
+    }
     if (event.key === 'Escape') {
       if (narrow.matches) showStyles(false)
       if (compact.matches) sidebar(false)

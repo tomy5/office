@@ -27,6 +27,10 @@ npm workspaces の単位は `apps/bluut` と `apps/vleet` です。それぞれ�
 - [Bluut の開発手順](apps/bluut/app/README.md)と[デスクトップ版](apps/bluut/app/desktop/README.md)
 - [Vleet の開発手順とブラウザテスト](apps/vleet/docs/README.md)
 
+## 共通の検索と置換
+
+[packages/search](packages/search/) に検索欄、スタイル、正規表現の判定と置換文字列の展開をまとめています。Bluut はセルの照合と移動、Vleet は原文の一致位置と編集履歴をそれぞれ管理します。初回とワークスペース変更後には office 直下で `npm ci --ignore-scripts` を実行してください。
+
 ## 検証と公開
 
 [検証用ワークフロー](.github/workflows/)は変更したアプリを対象にします。ルートの npm 設定、共通パッケージ用の `packages/`、ワークフローの変更では両方が対象です。Web の成果物は各アプリの `app/web/dist/` に出力します。

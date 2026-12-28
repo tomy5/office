@@ -6,6 +6,8 @@
 
 ブラウザ版とデスクトップ版は画面と計算エンジンを共有する。どちらの開発にも **Node.js 26 と npm** を使う。[office の GitHub Actions](../../../.github/workflows/bluut.yml) も Node.js 26 でテストする。手元のバージョンは `node -v` と `npm -v` で確認できる。
 
+初回は office 直下で `npm ci --ignore-scripts` を実行し、共通の検索パッケージをリンクします。
+
 共通の画面をブラウザで確認するには、office 内の `apps/bluut/` から次のコマンドを実行し、ターミナルに表示された URL をブラウザで開く。
 
 ```sh

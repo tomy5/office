@@ -1,13 +1,23 @@
 {
   "name": "office",
   "private": true,
-  "engines": { "node": ">=26" },
-  "workspaces": ["apps/bluut", "apps/vleet"],
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "apps/bluut",
+    "apps/vleet",
+    "packages/search"
+  ],
   "scripts": {
-    "setup": "npm run setup --workspaces",
-    "build": "npm run build --workspaces",
-    "typecheck": "npm run typecheck --workspaces",
-    "test": "npm test --workspaces",
+    "setup": "npm run setup --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
     "check": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "react": "19.3.1"
   }
 }

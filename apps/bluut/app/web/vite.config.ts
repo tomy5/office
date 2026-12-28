@@ -268,6 +268,7 @@ export default defineConfig({
   // 置く場所のパスによらず動くよう、相対パスでビルドする（GitHub Pages の /bluut/ にも、社内のサーバーの
   // /tools/bluut/ のような途中のパスにも、同じビルドをそのまま置ける。2026-12-10）
   base: "./",
+  resolve: { dedupe: ["react", "react-dom"] },
   // licenses は serviceWorker より先に置く（licenses.txt も取り置く一覧に入れるため）
   plugins: [emitCompiler, resolveCompiler, react(), contentSecurityPolicy(), licenses(), serviceWorker(), introSite(appBuild.version)],
   worker: {

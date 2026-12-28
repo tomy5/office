@@ -5,7 +5,7 @@ import type { FindQuery, MatchMode, ReplacePreviewResult, ReplaceResult, TableIn
 import type { EngineClient } from "../engineClient";
 import { indexOfCell, stepFrom } from "./findNav";
 import { ActionButton } from "../components/ActionButton";
-import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon } from "../components/icons";
+import { SearchBar } from "@office/search/SearchBar";
 import type { ConfirmRequest } from "../components/Modal";
 import { IS_MAC, formatShortcut, matchesShortcut, SHORTCUTS, withShortcut } from "../commands/shortcuts";
 import { msg } from "../../shared/i18n";
@@ -361,168 +361,132 @@ export function FindBar({ engine, table, grid, initialReplace, handleRef, commit
   else count = msg.find.count(current >= 0 ? nf.format(current + 1) : null, nf.format(found.total), found.capped);
 
   return (
-    <div className="find-bar" role="search" aria-label={msg.find.region} data-testid="find-bar">
-      <button
-        type="button"
-        className="find-toggle-replace"
-        aria-label={showReplace ? msg.find.closeReplace : msg.find.openReplace}
-        title={withShortcut(showReplace ? msg.find.closeReplace : msg.find.openReplace, "replace")}
-        aria-expanded={showReplace}
-        onClick={() => setShowReplace((v) => !v)}
-      >
-        {showReplace ? <ChevronDownIcon size={14} /> : <ChevronRightIcon size={14} />}
-      </button>
-      <div className="find-rows">
-        <div className="find-row">
-          <div className={`find-field${problem ? " invalid" : ""}`}>
-            <input
-              ref={findInput}
-              type="text"
-              value={query}
-              placeholder={msg.find.placeholder}
-              aria-label={msg.find.query}
-              title={regex ? msg.find.regexHint : msg.find.hint}
-              spellCheck={false}
-              data-testid="find-input"
-              onChange={(e) => {
-                moveOnResult.current = "query";
-                setQuery(e.target.value);
-              }}
-              onKeyDown={(e) => {
-                if (commonKeys(e)) return;
-                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  step(e.shiftKey ? -1 : 1);
-                }
-              }}
-            />
-            <button
-              type="button"
-              className={`find-option${regex ? " on" : ""}`}
-              aria-pressed={regex}
-              aria-label={msg.find.regex}
-              title={msg.find.regex}
-              data-testid="find-regex"
-              onClick={() => {
-                moveOnResult.current = "query";
-                setRegex((v) => !v);
-                findInput.current?.focus();
-              }}
-            >
-              .*
-            </button>
-          </div>
-          <select
-            className="find-match-mode"
-            aria-label={msg.find.matchMode}
-            data-testid="find-match-mode"
-            value={matchMode}
-            disabled={replacing !== null}
-            onChange={(e) => {
-              moveOnResult.current = "query";
-              setMatchMode(e.target.value as MatchMode);
-              findInput.current?.focus();
-            }}
-          >
-            {(["contains", "prefix", "suffix", "exact"] as const).map((mode) => (
-              <option key={mode} value={mode}>{msg.find.modes[mode]}</option>
-            ))}
-          </select>
-          <span className="find-count" data-testid="find-count" aria-live="polite">
-            {count}
-          </span>
-          <button
-            type="button"
-            className="find-button"
-            aria-label={msg.find.previous}
-            title={msg.find.previousTitle(formatShortcut(SHORTCUTS.findPrevious))}
-            disabled={!found || found.total === 0}
-            onClick={() => step(-1)}
-          >
-            <ArrowUpIcon size={14} />
+    <SearchBar
+      region={msg.find.region}
+      expanded={showReplace}
+      toggleLabel={showReplace ? msg.find.closeReplace : msg.find.openReplace}
+      toggleTitle={withShortcut(showReplace ? msg.find.closeReplace : msg.find.openReplace, "replace")}
+      onToggle={() => setShowReplace((v) => !v)}
+      query={
+        <input
+          ref={findInput}
+          type="text"
+          value={query}
+          placeholder={msg.find.placeholder}
+          aria-label={msg.find.query}
+          title={regex ? msg.find.regexHint : msg.find.hint}
+          spellCheck={false}
+          data-testid="find-input"
+          onChange={(e) => {
+            moveOnResult.current = "query";
+            setQuery(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (commonKeys(e)) return;
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              step(e.shiftKey ? -1 : 1);
+            }
+          }}
+        />
+      }
+      regex={regex}
+      regexLabel={msg.find.regex}
+      onRegex={() => {
+        moveOnResult.current = "query";
+        setRegex((v) => !v);
+        findInput.current?.focus();
+      }}
+      matchMode={
+        <select
+          className="find-match-mode"
+          aria-label={msg.find.matchMode}
+          data-testid="find-match-mode"
+          value={matchMode}
+          disabled={replacing !== null}
+          onChange={(e) => {
+            moveOnResult.current = "query";
+            setMatchMode(e.target.value as MatchMode);
+            findInput.current?.focus();
+          }}
+        >
+          {(["contains", "prefix", "suffix", "exact"] as const).map((mode) => (
+            <option key={mode} value={mode}>{msg.find.modes[mode]}</option>
+          ))}
+        </select>
+      }
+      count={count}
+      hasMatches={!!found && found.total > 0}
+      previous={msg.find.previous}
+      previousTitle={msg.find.previousTitle(formatShortcut(SHORTCUTS.findPrevious))}
+      next={msg.find.next}
+      nextTitle={msg.find.nextTitle(formatShortcut(SHORTCUTS.findNext))}
+      close={msg.find.close}
+      closeTitle={msg.find.closeTitle}
+      onStep={step}
+      onClose={onClose}
+      replacement={
+        <input
+          ref={replaceInput}
+          type="text"
+          value={replacement}
+          placeholder={msg.find.replacePlaceholder}
+          aria-label={msg.find.replacement}
+          title={regex ? msg.find.replacementRegexHint : undefined}
+          spellCheck={false}
+          data-testid="replace-input"
+          onChange={(e) => {
+            replacementVersion.current++;
+            setReplacement(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (commonKeys(e)) return;
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              if (IS_MAC ? e.metaKey : e.ctrlKey) void replaceAll();
+              else void replaceOne();
+            }
+          }}
+        />
+      }
+      actions={<>
+        {replacing !== null && replacing < 100 ? (
+          <button type="button" className="find-text-button" data-testid="replace-cancel" onClick={() => activeReplace.current?.abort()}>
+            {msg.filter.cancel}
           </button>
-          <button
-            type="button"
-            className="find-button"
-            aria-label={msg.find.next}
-            title={msg.find.nextTitle(formatShortcut(SHORTCUTS.findNext))}
-            disabled={!found || found.total === 0}
-            onClick={() => step(1)}
+        ) : (
+          <ActionButton
+            name={msg.find.replaceOne}
+            reason={readOnly}
+            className="find-text-button"
+            title={readOnly ?? msg.find.replaceOneTitle}
+            disabled={!readOnly && (!found || found.total === 0 || stale || replacing !== null)}
+            data-testid="replace-one"
+            onClick={() => void replaceOne()}
           >
-            <ArrowDownIcon size={14} />
-          </button>
-          <button type="button" className="find-button" aria-label={msg.find.close} title={msg.find.closeTitle} onClick={onClose}>
-            <CloseIcon size={14} />
-          </button>
-        </div>
-        {showReplace && (
-          <div className="find-row">
-            <div className="find-field">
-              <input
-                ref={replaceInput}
-                type="text"
-                value={replacement}
-                placeholder={msg.find.replacePlaceholder}
-                aria-label={msg.find.replacement}
-                title={regex ? msg.find.replacementRegexHint : undefined}
-                spellCheck={false}
-                data-testid="replace-input"
-                onChange={(e) => {
-                  replacementVersion.current++;
-                  setReplacement(e.target.value);
-                }}
-                onKeyDown={(e) => {
-                  if (commonKeys(e)) return;
-                  if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-                    e.preventDefault();
-                    if (IS_MAC ? e.metaKey : e.ctrlKey) void replaceAll();
-                    else void replaceOne();
-                  }
-                }}
-              />
-            </div>
-            {replacing !== null && replacing < 100 ? (
-              <button type="button" className="find-text-button" data-testid="replace-cancel" onClick={() => activeReplace.current?.abort()}>
-                {msg.filter.cancel}
-              </button>
-            ) : (
-              <ActionButton
-                name={msg.find.replaceOne}
-                reason={readOnly}
-                className="find-text-button"
-                title={readOnly ?? msg.find.replaceOneTitle}
-                disabled={!readOnly && (!found || found.total === 0 || stale || replacing !== null)}
-                data-testid="replace-one"
-                onClick={() => void replaceOne()}
-              >
-                {msg.find.replaceOne}
-              </ActionButton>
-            )}
-            <ActionButton
-              name={msg.find.replaceAll}
-              reason={readOnly}
-              className="find-text-button"
-              title={readOnly ?? msg.find.replaceAllTitle(IS_MAC ? "⌘Enter" : "Ctrl+Enter", IS_MAC ? "⌘Z" : "Ctrl+Z")}
-              disabled={!readOnly && (query === "" || problem !== null || stale || !found || found.total === 0 || replacing !== null)}
-              data-testid="replace-all"
-              onClick={() => void replaceAll()}
-            >
-              {replacing === null ? msg.find.replaceAll : previewing ? msg.changePreview.checking : msg.find.replacing(replacing)}
-            </ActionButton>
-          </div>
+            {msg.find.replaceOne}
+          </ActionButton>
         )}
-        {problem && (
-          <p className="find-problem" role="alert" data-testid="find-problem">
-            {problem}
-          </p>
-        )}
+        <ActionButton
+          name={msg.find.replaceAll}
+          reason={readOnly}
+          className="find-text-button"
+          title={readOnly ?? msg.find.replaceAllTitle(IS_MAC ? "⌘Enter" : "Ctrl+Enter", IS_MAC ? "⌘Z" : "Ctrl+Z")}
+          disabled={!readOnly && (query === "" || problem !== null || stale || !found || found.total === 0 || replacing !== null)}
+          data-testid="replace-all"
+          onClick={() => void replaceAll()}
+        >
+          {replacing === null ? msg.find.replaceAll : previewing ? msg.changePreview.checking : msg.find.replacing(replacing)}
+        </ActionButton>
+      </>}
+      problem={problem}
+    >
         {!problem && found && found.total === 0 && !searching && <p className="find-hint">{regex ? msg.find.regexHint : msg.find.hint}</p>}
         {table.filter && (
           <p className="find-filtered" data-testid="find-filtered">
             {msg.find.filteredOnly}
           </p>
         )}
-      </div>
-    </div>
+    </SearchBar>
   );
 }

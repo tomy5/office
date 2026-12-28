@@ -74,7 +74,7 @@ test('Web版とPWAが同じページと配布ファイルを使う',() => {
   runInNewContext(worker,{self,URL,Request,caches})
   listeners.install({waitUntil:promise => {pending = promise}})
   return pending.then(() => {
-    for (const file of ['index.html','src/pwa.js','vendor/pdf.min.js','vendor/word.min.js',...resources,...manifest.icons.map(icon => icon.src)]) {
+    for (const file of ['index.html','src/pwa.js','src/searchWorker.js','src/search.css','vendor/pdf.min.js','vendor/word.min.js',...resources,...manifest.icons.map(icon => icon.src)]) {
       assert.ok(cached.has(scope+file),file)
     }
     for (const url of cached) assert.ok(readFileSync(new URL('../dist/'+url.slice(scope.length),import.meta.url)).length)

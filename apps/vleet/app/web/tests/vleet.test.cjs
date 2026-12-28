@@ -150,10 +150,8 @@ test('混在改行の挿入と削除、Undo・Redo、同じ内容の行',async()
   assert.equal(save(),'追加\r\na\nb\rc')
 })
 
-test('原文を文字どおりに検索し、大小文字・絵文字・重複を区別する',()=>{
-  const ctx = {}
-  vm.runInNewContext(readSite('src/search.js'),ctx)
-  const find = (...args)=>Array.from(ctx.findOffsets(...args))
+test('原文を文字どおりに検索し、大小文字・絵文字・重複を区別する',async()=>{
+  const {findOffsets:find} = await import('../src/documentSearch.ts')
   assert.deepEqual(find('a.b A.B aab','a.b',false),[0,4])
   assert.deepEqual(find('a.b A.B aab','a.b',true),[0])
   assert.deepEqual(find('😀***','**',true),[2])

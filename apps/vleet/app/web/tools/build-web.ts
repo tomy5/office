@@ -42,9 +42,11 @@ async function buildSite(dir:string) {
   copyFileSync('node_modules/markdown-it/dist/browser/markdown-it.umd.min.js',join(vendor,'markdown-it.umd.min.js'))
   copyFileSync('node_modules/markdown-it/LICENSE',join(vendor,'LICENSE'))
   copyFonts(vendor)
+  copyFileSync('../../../../packages/search/search.css',join(dir,'src/search.css'))
   await embedStartFonts(dir)
   await Promise.all([
-    build({entryPoints:['src/ui/view.tsx'],bundle:true,globalName:'VleetUI',minify:true,
+    build({entryPoints:['src/searchWorker.ts'],bundle:true,outfile:join(dir,'src/searchWorker.js'),charset:'utf8'}),
+    build({entryPoints:['src/ui/view.tsx'],bundle:true,alias:{react:join(process.cwd(),'node_modules/react')},globalName:'VleetUI',minify:true,
       outfile:join(dir,'src/view.js'),charset:'utf8'}),
     build({entryPoints:['src/ui/*.ts'],outdir:join(dir,'src'),charset:'utf8'}),
     build({entryPoints:['pwa/client.ts'],bundle:true,outfile:join(dir,'src/pwa.js'),charset:'utf8'}),

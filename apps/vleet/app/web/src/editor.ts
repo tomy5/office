@@ -128,6 +128,14 @@ function codeMarks(block:MarkdownBlock, doc:CMText) {
   return marks
 }
 
+class InsertionPoint extends WidgetType {
+  toDOM() {
+    const node = document.createElement('span')
+    node.className = 'searchPoint'
+    return node
+  }
+}
+
 type Hit = {from:number,to:number}|null
 const matchEffect = StateEffect.define<Hit>()
 const focus = StateEffect.define<boolean>()
@@ -137,7 +145,7 @@ function present(doc:CMText, parsed:ReturnType<typeof parse>, preview:boolean, f
   for (const block of parsed.blocks) {
     const {from,to,html} = block
     if (html == null) continue
-    if (preview && !(hit && hit.from < to && hit.to > from) && !(focused && selection.from <= to && selection.to >= from)) {
+    if (preview && !(hit && hit.from <= to && hit.to >= from) && !(focused && selection.from <= to && selection.to >= from)) {
       ranges.push(Decoration.replace({block:true,widget:new Block(html,to-from)}).range(from,to))
     } else if (preview && block.heading) {
       ranges.push(Decoration.line({class:'editing-' + block.heading}).range(from))
@@ -151,7 +159,9 @@ function present(doc:CMText, parsed:ReturnType<typeof parse>, preview:boolean, f
       if (block.fence) ranges.push(...codeMarks(block,doc))
     }
   }
-  if (hit) ranges.push(Decoration.mark({class:'searchHit'}).range(hit.from,hit.to))
+  if (hit) ranges.push(hit.from===hit.to
+    ? Decoration.widget({widget:new InsertionPoint()}).range(hit.from)
+    : Decoration.mark({class:'searchHit'}).range(hit.from,hit.to))
   return {...parsed,preview,focused,hit,decorations:Decoration.set(ranges,true)}
 }
 
