@@ -1,3 +1,4 @@
+import { setPreference } from "@office/core/preferences";
 // テーマ（ライト・ダーク）。配色とは別に、ブックごとではなくブラウザに覚えさせる（localStorage）。
 // 一度もスイッチを触っていないとき（初めて開いたとき）だけ OS の色に合わせ、その色を覚える。あとは OS が変わっても合わせない
 // （「OS に合わせる」の設定は置かない。2026-12-08 に開発者が決めた）。
@@ -38,11 +39,7 @@ export function loadColorScheme(): ColorScheme {
 }
 
 export function saveColorScheme(scheme: ColorScheme): void {
-  try {
-    localStorage.setItem(COLOR_SCHEME_KEY, scheme);
-  } catch {
-    // 覚えられないとき（プライベートブラウズなど）は、開いているあいだだけ効く
-  }
+  setPreference(COLOR_SCHEME_KEY, scheme);
 }
 
 const prefersDarkQuery = (): MediaQueryList | null =>

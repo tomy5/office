@@ -43,6 +43,7 @@ async function buildSite(dir:string) {
   copyFileSync('node_modules/markdown-it/LICENSE',join(vendor,'LICENSE'))
   copyFonts(vendor)
   copyFileSync('../../../../packages/search/search.css',join(dir,'src/search.css'))
+  copyFileSync('../../../../packages/office/controls.css',join(dir,'src/controls.css'))
   await embedStartFonts(dir)
   await Promise.all([
     build({entryPoints:['src/searchWorker.ts'],bundle:true,outfile:join(dir,'src/searchWorker.js'),charset:'utf8'}),

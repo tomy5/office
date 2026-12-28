@@ -1,3 +1,5 @@
+import { SettingRow } from "@office/core/controls";
+import { tabKeyIndex } from "@office/core/tabs";
 import { useId, useState } from "react";
 import type { HealthDots } from "../../grid/gridTypes";
 import { msg } from "../../shared/i18n";
@@ -25,7 +27,7 @@ export function SettingsDialog({
   // 復旧データの削除確認中はモーダルだけを閉じ、戻ったときに同じタブを開く。
   if (confirming) return null;
   const check = (label: string, checked: boolean, onChange: () => void, disabled = false) => (
-    <label><input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} />{label}</label>
+    <SettingRow><input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} />{label}</SettingRow>
   );
   const tabs = [
     { label: msg.ribbon.detect, panel: <>
@@ -59,9 +61,7 @@ export function SettingsDialog({
               tabIndex={index === selected ? 0 : -1} onClick={() => setSelected(index)}
               onKeyDown={event => {
                 if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-                const next = event.key === "ArrowDown" ? (index + 1) % tabs.length
-                  : event.key === "ArrowUp" ? (index + tabs.length - 1) % tabs.length
-                  : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
+                const next = tabKeyIndex(index, tabs.length, event.key, "vertical");
                 if (next === null) return;
                 event.preventDefault();
                 setSelected(next);

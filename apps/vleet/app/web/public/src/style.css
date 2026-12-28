@@ -60,7 +60,7 @@ svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.8;fill:n
 button{background:none;border:none;font:inherit;font-weight:500;color:inherit;border-radius:8px;cursor:pointer;padding:9px;justify-content:center}
 button:hover{background:var(--tint);color:var(--accent)}
 #toggle{margin-left:-8px}
-.brand,.welcome h1{font-family:Outfit,var(--ui);font-weight:700;letter-spacing:-.0167em}
+.brand,.welcome h1{font-family:var(--office-brand-font);font-weight:var(--office-brand-weight);letter-spacing:-.0167em}
 .brand{font-size:23px;color:var(--ink)}
 .brand img{width:30px;height:auto}
 nav button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -362,7 +362,7 @@ body.home{display:block}
 #settings h2{font-size:18px;margin:0 0 20px}
 #settings h3{font-size:14px;margin:0}
 #settings p{font-size:13px;color:var(--muted);margin:6px 0 16px}
-#settings label{display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+#settings label{justify-content:space-between;margin:12px 0}
 #settings select{width:58%;padding:8px;background:var(--paper);color:inherit;font:inherit;border:1px solid var(--line);border-radius:7px}
 #settings div{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 #applySettings{background:var(--action);color:var(--on-action);padding-inline:22px}

@@ -135,10 +135,9 @@
 .app-settings [role="tabpanel"] { grid-area: 1 / 2; }
 .app-settings [role="tabpanel"][inert] { visibility: hidden; }
 
-.app-settings label { min-height: 36px; }
 .app-settings label + label { margin-top: 4px; }
 
-.app-settings label,
+.app-settings label { padding: 4px 0; }
 .settings-recovery {
   display: flex;
   align-items: center;

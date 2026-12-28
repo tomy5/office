@@ -1,5 +1,6 @@
 /* 読み込み順は上書きの優先順位に影響する。色とフォントは tokens.css に集約する。 */
 @import "./styles/tokens.css";
+@import "../../../../../../packages/office/controls.css";
 @import "./styles/base.css";
 @import "./styles/ribbon.css";
 @import "./styles/workspace.css";

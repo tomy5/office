@@ -1,3 +1,5 @@
+import {glyphs, SettingRow} from '@office/core/controls'
+export {getPreference, setPreference} from '@office/core/preferences'
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
@@ -5,6 +7,9 @@ import {SearchPanel} from './SearchPanel'
 import {Home} from './Home'
 import {FolderTree} from './FolderTree'
 import {channel} from './channel'
+export * from '@office/core/storage/browser'
+export * from '@office/core/keyboard'
+export * from '@office/core/tabs'
 export {recentItems, library, recovery} from './Home'
 export {folder, selectedFile} from './FolderTree'
 
@@ -55,26 +60,23 @@ function Icons() {
           <path d="M12 7v5l4 2" />
         </g>
         <path id="panel" d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16" />
-        <path id="file" d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4" />
+        <g id="file">{glyphs.file}</g>
         <g id="eye">
           <path d="M2 12Q12-4 22 12Q12 28 2 12Z" />
           <circle cx="12" cy="12" r="3" />
         </g>
         <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />
-        <path id="moon" d="M20.9 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 10.9 11Z" />
-        <g id="sun">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />
-        </g>
-        <path id="folder" d="M3 19V5h7l2 2h8v3M3 19l3-9h16l-3 9Z" />
+        <g id="moon">{glyphs.moon}</g>
+        <g id="sun">{glyphs.sun}</g>
+        <g id="folder">{glyphs.folder}</g>
         <path id="list" d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5" />
         <path id="upload" d="M12 16V3M7 8l5-5 5 5M3 14v6h18v-6" />
         <path id="lock" d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3" />
-        <path id="saveIcon" d="M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8" />
+        <g id="saveIcon">{glyphs.saveIcon}</g>
         <path id="book" d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
-        <path id="undoIcon" d="m9 5-6 6 6 6M3 11h11a7 7 0 0 1 7 7v1" />
-        <path id="plus" d="M12 4v16M4 12h16" />
-        <path id="down" d="m6 9 6 6 6-6" />
+        <g id="undoIcon">{glyphs.undoIcon}</g>
+        <g id="plus">{glyphs.plus}</g>
+        <g id="down">{glyphs.down}</g>
       </defs>
     </svg>
   )
@@ -490,20 +492,20 @@ function Settings() {
       </p>
       <h3>フォント</h3>
       <p>すべてのタブと、PDF・Wordの書き出しに適用されます。</p>
-      <label>
+      <SettingRow>
         見出し
         <select id="headingFont">
           <option>ゴシック体</option>
           <option>明朝体</option>
         </select>
-      </label>
-      <label>
+      </SettingRow>
+      <SettingRow>
         本文
         <select id="bodyFont">
           <option>ゴシック体</option>
           <option>明朝体</option>
         </select>
-      </label>
+      </SettingRow>
       <a
         className="handbook"
         href="docs/index.html"

@@ -1,3 +1,4 @@
+import { glyphs } from "@office/core/controls";
 /**
  * ボタンのアイコン。基本は線だけの小さな SVG（24×24 の座標で描き、文字の色を使う）。
  * GitHub マーク以外は自前で描く。読み上げはボタンの文言か aria-label に任せる
@@ -53,17 +54,11 @@ export const ImportIcon = (p: Props) => (
 
 /** 開く：開いたフォルダ */
 export const OpenIcon = (p: Props) => (
-  <Icon {...p}>
-    <path d="M3 19V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2" />
-    <path d="M3 19l3-8h15l-3 8z" />
-  </Icon>
+  <Icon {...p}>{glyphs.folder}</Icon>
 );
 
 export const FileIcon = (p: Props) => (
-  <Icon {...p}>
-    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-    <path d="M14 3v5h5M9 12h6M9 16h4" />
-  </Icon>
+  <Icon {...p}>{glyphs.file}</Icon>
 );
 
 /** 新しいブック：プラスの付いた書類 */
@@ -86,11 +81,7 @@ export const DownloadIcon = (p: Props) => (
 
 /** 保存：フロッピーディスク */
 export const SaveIcon = (p: Props) => (
-  <Icon {...p}>
-    <path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
-    <path d="M7 3v5h8V3" />
-    <path d="M7 21v-7h10v7" />
-  </Icon>
+  <Icon {...p}>{glyphs.saveIcon}</Icon>
 );
 
 /** 名前を付けて保存：フロッピーディスクと鉛筆 */
@@ -105,10 +96,7 @@ export const SaveAsIcon = (p: Props) => (
 
 /** 元に戻す：左へ戻る矢印 */
 export const UndoIcon = (p: Props) => (
-  <Icon {...p}>
-    <path d="M9 14L4 9l5-5" />
-    <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
-  </Icon>
+  <Icon {...p}>{glyphs.undoIcon}</Icon>
 );
 
 export const GroupTableIcon = (p: Props) => (
@@ -182,9 +170,7 @@ export const GearIcon = (p: Props) => (
 );
 
 export const PlusIcon = (p: Props) => (
-  <Icon {...p}>
-    <path d="M12 5v14M5 12h14" />
-  </Icon>
+  <Icon {...p}>{glyphs.plus}</Icon>
 );
 
 export const MinusIcon = (p: Props) => (
@@ -408,9 +394,7 @@ export const ChevronUpIcon = (p: Props) => (
 );
 
 export const ChevronDownIcon = (p: Props) => (
-  <Icon {...p}>
-    <path d="M6 9l6 6 6-6" />
-  </Icon>
+  <Icon {...p}>{glyphs.down}</Icon>
 );
 
 /** 上向きの矢印（前を検索） */
@@ -451,17 +435,12 @@ export const BugIcon = (p: Props) => (
 
 /** 画面の色（明るい）：太陽 */
 export const SunIcon = (p: Props) => (
-  <Icon {...p}>
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-  </Icon>
+  <Icon {...p}>{glyphs.sun}</Icon>
 );
 
 /** 画面の色（暗い）：月 */
 export const MoonIcon = (p: Props) => (
-  <Icon {...p}>
-    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
-  </Icon>
+  <Icon {...p}>{glyphs.moon}</Icon>
 );
 
 export const CustomFunctionsIcon = (p: Props) => (

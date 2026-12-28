@@ -2,7 +2,7 @@ function setupThemes() {
   // 改名前の表示設定を引き継ぐ。
   const preference = 'leet.appearance'
   function read() {
-    try { return JSON.parse(localStorage.getItem(preference) ?? 'null')?.dark === true }
+    try { return JSON.parse(VleetUI.getPreference(preference) ?? 'null')?.dark === true }
     catch { return false }
   }
   function apply(dark:boolean) {
@@ -12,7 +12,7 @@ function setupThemes() {
   function toggle() {
     const dark = !document.body.classList.contains('dark')
     apply(dark)
-    try { localStorage.setItem(preference,JSON.stringify({dark})) } catch {}
+    VleetUI.setPreference(preference,JSON.stringify({dark}))
   }
   window.addEventListener('storage',event => {
     if (event.key === preference || event.key === null) apply(read())
@@ -31,11 +31,9 @@ function setupFonts() {
     const select = $<HTMLSelectElement>('#'+id)
     select.value = initial
     const key = 'vleet.'+id
-    try {
-      const stored = localStorage.getItem(key)
-      // 旧設定の書体名も明朝体とゴシック体の区分で引き継ぐ。
-      if (stored) select.value = stored.endsWith('明朝') || stored === '明朝体' ? '明朝体' : 'ゴシック体'
-    } catch {}
+    const stored = VleetUI.getPreference(key)
+    // 旧設定の書体名も明朝体とゴシック体の区分で引き継ぐ。
+    if (stored) select.value = stored.endsWith('明朝') || stored === '明朝体' ? '明朝体' : 'ゴシック体'
     let saved = select.value
     function render() {
       $('#reader').style.setProperty(property,choices.get(saved)!.css)
@@ -48,7 +46,7 @@ function setupFonts() {
       commit() {
         saved = select.value
         render()
-        try { localStorage.setItem(key,saved) } catch {}
+        VleetUI.setPreference(key,saved)
       }
     }
   }
