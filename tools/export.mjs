@@ -71,8 +71,10 @@ try {
       renameSync(join(tmp,'.github',file), join(out,'.github',file))
       edit('.github/'+file, ['../apps/bluut/.github/SECURITY.md','https://github.com/tomy5/bluut/security/policy'])
     }
-    edit('.github/PRIVACY.md', ['../apps/vleet/README.md','../README.md'])
-    edit('README.md', ['../../LICENSE','LICENSE'], ['../../.github/', '.github/'])
+    edit('.github/PRIVACY.md', ['../apps/vleet/README.ja.md','../README.ja.md'])
+    for (const file of ['README.md', 'README.ja.md']) {
+      edit(file, ['../../LICENSE','LICENSE'], ['../../.github/', '.github/'])
+    }
     edit('docs/README.md', setup, ['`apps/vleet/`','リポジトリ直下'], ['office の `.github/', '`.github/'],
       ['office からの自動公開は設定していません。','main の更新時に GitHub Pages に配信します。'])
     edit('app/web/tools/build-web.ts', ['../../../../packages/', './packages/'], ['../../../../LICENSE','../../LICENSE'])

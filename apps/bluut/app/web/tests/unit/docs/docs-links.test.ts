@@ -90,7 +90,7 @@ const DESIGN_INDEX = "docs/design/README.md";
 const DESIGN = documents("docs/design");
 const DESKTOP_README = "app/desktop/README.md";
 const COMMAND_DOCS = [
-  "README.md", "app/README.md", DESKTOP_README,
+  "README.md", "README.ja.md", "app/README.md", DESKTOP_README,
   ...documents("docs").filter(file => file !== "docs/CHANGELOG.md"),
   ...documents("site/samples"), ...documents("site/handbook", ".html"),
 ];
