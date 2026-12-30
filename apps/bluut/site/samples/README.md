@@ -1,6 +1,6 @@
 # Bluut のサンプル
 
-[アプリ](https://tomy5.github.io/bluut/)を開き、試したいファイルを表にドラッグするか、「ファイル」→「開く」で選びます。人物や取引は架空の例です。元のサンプルを残すには、別の名前で保存してください。
+[アプリ](https://unhurriedhelix129.github.io/bluut/)を開き、試したいファイルを表にドラッグするか、「ファイル」→「開く」で選びます。人物や取引は架空の例です。元のサンプルを残すには、別の名前で保存してください。
 
 ## 最初に試す
 
@@ -14,14 +14,14 @@
 
 ## 問い合わせの対応費用を計算する
 
-[紹介動画](https://tomy5.github.io/bluut/about/#video)と同じ9件の[問い合わせ](csv/22_問い合わせ対応.csv)を使います。
+[紹介動画](https://unhurriedhelix129.github.io/bluut/about/#video)と同じ9件の[問い合わせ](csv/22_問い合わせ対応.csv)を使います。
 
 1. 「時間（分）」の見出しを右クリックし、「右に列を挿入」を選びます。
 2. 追加した列のヘッダーをダブルクリックして「費用」に変えます。列名の左のアイコンから「数式」を選んで `[時間（分）] / 60 * 3000` を入力し、「計算列にする」を押します。1行目は15分なので750円です。
 3. 左の「定数」の「＋」で「時給」を作り、値を `3000` にします。費用の式を `[時間（分）] / 60 * {時給}` に変え、定数の値を `3600` にすると1行目は900円になります。
 4. 表の下の集計行で「費用」に「合計」を選びます。「担当」列を選び、列名の右の絞り込みボタンで「佐藤」だけを残すと、3件で3,900円になります。
 
-[英語版の動画](https://tomy5.github.io/bluut/about/en/#video)を試す場合は [23_English_inquiries.csv](csv/23_English_inquiries.csv) を開き、追加した列を `Cost`、時給の定数を `HourlyRate` とします。式は `[Minutes] / 60 * {HourlyRate}` です。時給を3,600にして `Owner` を `Alice` に絞ると、合計は3,900です。
+[英語版の動画](https://unhurriedhelix129.github.io/bluut/about/en/#video)を試す場合は [23_English_inquiries.csv](csv/23_English_inquiries.csv) を開き、追加した列を `Cost`、時給の定数を `HourlyRate` とします。式は `[Minutes] / 60 * {HourlyRate}` です。時給を3,600にして `Owner` を `Alice` に絞ると、合計は3,900です。
 
 数式と定数を残す場合は [Bluut 形式で保存](../handbook/index.html#screens-files-formats)してください。CSV に書き出すと費用は計算結果だけになります。
 

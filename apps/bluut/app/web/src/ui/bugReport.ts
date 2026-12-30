@@ -4,7 +4,7 @@
 import { LOCALES, msg, type Locale } from "../shared/i18n";
 
 /** ソースコードを公開している GitHub のページ */
-export const GITHUB_URL = "https://github.com/tomy5/bluut";
+export const GITHUB_URL = "https://github.com/unhurriedhelix129/bluut";
 
 export type BugReportInfo = {
   build: { version: string; commit: string; date: string };

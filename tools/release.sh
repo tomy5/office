@@ -6,7 +6,7 @@ app=${1:-}
 case "$app" in bluut|vleet) ;; *) stop 'release.sh bluut|vleet [--publish 確認ID 要約]' ;; esac
 [[ $# == 1 || ($# == 4 && "$2" == --publish && -n "$4" && "$4" != *$'\n'*) ]] || stop '引数が正しくありません'
 [[ $(git branch --show-current) == develop && -z $(git status --porcelain) ]] || stop 'office の develop で変更を確定してください'
-repo=tomy5/$app
+repo=unhurriedhelix129/$app
 work=$(mktemp -d)
 if [[ $# == 4 ]]; then
   trap 'rm -rf "$work"' EXIT
@@ -43,7 +43,7 @@ echo "確認ID $id"
 [[ "$3" == "$id" ]] || stop '公開内容または公開先が変わりました'
 if [[ $app == bluut ]]; then
   [[ $(uname -s) == Darwin && $(node -p 'process.versions.node.split(".")[0]') == 26 ]] || stop 'macOS と Node.js 26 が必要です'
-  [[ $(gh api user --jq .login) == tomy5 ]] || stop '統合担当のアカウントで実行してください'
+  [[ $(gh api user --jq .login) == unhurriedhelix129 ]] || stop '統合担当のアカウントで実行してください'
   old=$(git show "$base:app/web/package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
   node -e '
     const next = require("./app/web/package.json").version

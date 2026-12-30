@@ -132,7 +132,7 @@ test("紹介ページ（about/・英語版 about/en/）とハンドブック（d
     await expect(preview).toHaveAttribute("href", await preview.locator("img").getAttribute("src") ?? "");
     await expect(preview.locator("img")).toBeVisible();
     await expect(page.locator("#features h3")).toHaveCount(3);
-    await expect(page.locator(".hero .actions a").nth(1)).toHaveAttribute("href", "https://github.com/tomy5/bluut/releases/latest");
+    await expect(page.locator(".hero .actions a").nth(1)).toHaveAttribute("href", "https://github.com/unhurriedhelix129/bluut/releases/latest");
   };
   const jaTagline = "データを扱う人のためのスプレッドシート。";
   await checkHero(jaTagline);
@@ -145,8 +145,8 @@ test("紹介ページ（about/・英語版 about/en/）とハンドブック（d
     await expect(home).toHaveAttribute("href", "#top");
     const links = page.locator(".site-nav a");
     await expect(links).toHaveText(lang === "ja" ? ["ハンドブック", "GitHub", "English"] : ["Handbook", "GitHub", "日本語"]);
-    await expect(links.nth(0)).toHaveAttribute("href", "https://tomy5.github.io/bluut/docs/");
-    await expect(links.nth(1)).toHaveAttribute("href", "https://github.com/tomy5/bluut");
+    await expect(links.nth(0)).toHaveAttribute("href", "https://unhurriedhelix129.github.io/bluut/docs/");
+    await expect(links.nth(1)).toHaveAttribute("href", "https://github.com/unhurriedhelix129/bluut");
     await expect(links.nth(2)).toHaveAttribute("href", lang === "ja" ? "en/index.html" : "../index.html");
     const root = lang === "ja" ? "../" : "../../";
     for (const img of await page.locator("img").all()) {
@@ -166,7 +166,7 @@ test("紹介ページ（about/・英語版 about/en/）とハンドブック（d
   await checkMedia("ja");
   // アプリとサンプルへのリンクは公開した場所の URL（ファイルのまま開いても、手元のパスに飛ばない）。
   // 同じ内容がこのビルドの中にもあることを確かめる
-  const PUBLIC = "https://tomy5.github.io/bluut/";
+  const PUBLIC = "https://unhurriedhelix129.github.io/bluut/";
   await expect(page.getByRole("link", { name: "アプリを開く" }).first()).toHaveAttribute("href", PUBLIC);
   // 2種類のリンクが同じデータを指し、従来の公開 URL で元ファイルを取得できることを確認する。
   // 取得先が誤っていても、開発サーバーが HTML を 200 で返すことがある。

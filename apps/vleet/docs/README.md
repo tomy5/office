@@ -44,6 +44,6 @@ Chrome と Edge もインストール済みなら環境変数 `BRANDED=1` を設
 
 ## 検証と公開
 
-office の `.github/workflows/vleet.yml` でビルドとテストを実行します。現在の公開先は [Vleet](https://tomy5.github.io/vleet/) です。office からの自動公開は設定していません。
+office の `.github/workflows/vleet.yml` でビルドとテストを実行します。現在の公開先は [Vleet](https://unhurriedhelix129.github.io/vleet/) です。office からの自動公開は設定していません。
 
 [改善計画と検証記録](roadmap.md)

@@ -14,14 +14,14 @@
 
 Bluut は、列ごとにデータ型を指定できるスプレッドシートです。ブラウザやデスクトップで、100万行の CSV や長い文章を含む表を扱えます。Excel ファイルの読み込みと書き出しにも対応しています。
 
-[Web 版を開く](https://tomy5.github.io/bluut/) ・ [デスクトップ版をダウンロード](https://github.com/tomy5/bluut/releases/latest) ・ [紹介ページ](https://tomy5.github.io/bluut/about/)（[English](https://tomy5.github.io/bluut/about/en/)）
+[Web 版を開く](https://unhurriedhelix129.github.io/bluut/) ・ [デスクトップ版をダウンロード](https://github.com/unhurriedhelix129/bluut/releases/latest) ・ [紹介ページ](https://unhurriedhelix129.github.io/bluut/about/)（[English](https://unhurriedhelix129.github.io/bluut/about/en/)）
 
 Web 版は一度開くとオフラインでも使えます。
 
 ## 使い方
 
-- [ハンドブック](https://tomy5.github.io/bluut/docs/) ・ [数式リファレンス](https://tomy5.github.io/bluut/docs/formulas.html) ・ [サンプルデータとマクロ](site/samples/README.md)
-- [設計思想](https://tomy5.github.io/bluut/docs/philosophy.html) ・ [企業で使うとき](https://tomy5.github.io/bluut/docs/enterprise.html) ・ [変更履歴](docs/CHANGELOG.md)
+- [ハンドブック](https://unhurriedhelix129.github.io/bluut/docs/) ・ [数式リファレンス](https://unhurriedhelix129.github.io/bluut/docs/formulas.html) ・ [サンプルデータとマクロ](site/samples/README.md)
+- [設計思想](https://unhurriedhelix129.github.io/bluut/docs/philosophy.html) ・ [企業で使うとき](https://unhurriedhelix129.github.io/bluut/docs/enterprise.html) ・ [変更履歴](docs/CHANGELOG.md)
 
 ## 開発
 

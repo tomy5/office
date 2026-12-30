@@ -1582,7 +1582,7 @@ export default {
     constantInUse: (name: string, n: number, what: string, names: string, more: boolean) => `“${name}” is used in ${n} ${what}, so it can’t be deleted. Remove it from the formulas first. Used in: ${names}${more ? ", etc." : ""}`,
   },
   bugReport: {
-    publicNote: "Anyone can read this report. Please do not include table contents, file names or personal information. For security problems, do not write here; follow https://github.com/tomy5/bluut/security/policy instead.",
+    publicNote: "Anyone can read this report. Please do not include table contents, file names or personal information. For security problems, do not write here; follow https://github.com/unhurriedhelix129/bluut/security/policy instead.",
     what: "What happened?",
     steps: "How can it be reproduced?",
     expected: "What did you expect?",

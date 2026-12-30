@@ -56,7 +56,7 @@
         <div class="table-wrap"><table class="row-heads">
           <thead><tr><th>通信</th><th>内容</th></tr></thead>
           <tbody>
-            <tr><td>ブラウザ版の読み込み</td><td>アプリを置いた場所（公開版なら <code>tomy5.github.io</code>、社内に置いたらそのサーバー）から、画面・計算エンジンのプログラム、フォント、アイコンを読み込むだけです。外のフォント・アクセス解析・エラーの報告は使っていません。</td></tr>
+            <tr><td>ブラウザ版の読み込み</td><td>アプリを置いた場所（公開版なら <code>unhurriedhelix129.github.io</code>、社内に置いたらそのサーバー）から、画面・計算エンジンのプログラム、フォント、アイコンを読み込むだけです。外のフォント・アクセス解析・エラーの報告は使っていません。</td></tr>
             <tr><td>デスクトップ版の更新</td><td>起動の5秒後に GitHub API（<code>api.github.com</code>）で GitHub Releases の最新版を確認します。Windows インストーラー版は更新ファイルも自動でダウンロードします。ブックの内容は送信しません。</td></tr>
             <tr><td>リンクを開いたときの通信</td><td>「Bluut について」の紹介ページ・ハンドブック・ライセンス、「関数一覧」の数式リファレンス、「GitHub」、「不具合を報告」、セル内の URL（⌘ または Ctrl を押しながらクリック）は、ブラウザ版では新しいタブで開きます。ブックのデータは送信しません。「不具合を報告」を押すと、GitHub の入力画面に Bluut のバージョンとビルド日、ブラウザと OS の情報、表示言語を渡します。ビルド時にコミット ID を取得できた場合は、それも渡します。</td></tr>
             <tr><td>ブックのデータの送信</td><td><strong>ありません。</strong></td></tr>
@@ -83,11 +83,11 @@
         <div class="table-wrap"><table class="row-heads">
           <thead><tr><th></th><th>ブラウザで公開版を使う</th><th>社内サーバーへの配備</th><th>デスクトップ版を使う</th></tr></thead>
           <tbody>
-            <tr><td>場所</td><td><code>https://tomy5.github.io/bluut/</code></td><td>社内の Web サーバーの好きな場所（<a href="#intranet">置き方</a>）</td><td>利用者のパソコン</td></tr>
+            <tr><td>場所</td><td><code>https://unhurriedhelix129.github.io/bluut/</code></td><td>社内の Web サーバーの好きな場所（<a href="#intranet">置き方</a>）</td><td>利用者のパソコン</td></tr>
             <tr><td>準備</td><td>要りません</td><td>zip の中身を置くだけ（サーバーのプログラムやデータベースは要りません。HTTPS が要ります）</td><td>Mac 版または Windows 版を GitHub Releases から取得します</td></tr>
             <tr><td>バージョン</td><td>いつも最新。開発者が更新するたびに変わります</td><td>置いたバージョンのまま。更新する時期を自分で決められます</td><td>Windows インストーラー版は「再起動して更新」で適用します。ほかは手動で入れ替えます</td></tr>
             <tr><td>ネット</td><td>一度開けば、つながらなくても使えます</td><td>インターネットにつながらない社内でも使えます</td><td>オフラインでも使えます。更新の確認と取得には接続が必要です</td></tr>
-            <tr><td>気をつけること</td><td>アプリのプログラムは GitHub から届きます。CSP も配信される HTML に含まれ、配信内容の改変や同一オリジンへの送信は防げません</td><td>新しいバージョンで直ったことを取り込むには、置き直しが要ります（<a href="https://github.com/tomy5/bluut/blob/main/docs/CHANGELOG.md">変更の履歴</a>）</td><td>Mac 版（Apple Silicon）は通常アドホック署名、Windows 版（x64）は未署名です。OS の設定により警告が表示されたり、起動が制限されたりすることがあります</td></tr>
+            <tr><td>気をつけること</td><td>アプリのプログラムは GitHub から届きます。CSP も配信される HTML に含まれ、配信内容の改変や同一オリジンへの送信は防げません</td><td>新しいバージョンで直ったことを取り込むには、置き直しが要ります（<a href="https://github.com/unhurriedhelix129/bluut/blob/main/docs/CHANGELOG.md">変更の履歴</a>）</td><td>Mac 版（Apple Silicon）は通常アドホック署名、Windows 版（x64）は未署名です。OS の設定により警告が表示されたり、起動が制限されたりすることがあります</td></tr>
           </tbody>
         </table></div>
 
@@ -137,7 +137,7 @@
         <h2 id="update">配布と更新</h2>
         <ul>
           <li><strong>社内サーバー上の Bluut を更新する</strong>：先に下記の「ファイル形式」を確認し、必要なデータの移行を済ませてから、配布用フォルダの中身を新しい zip の内容に入れ替えます。利用者が次に Bluut を開くと、新しいバージョンが適用されます。</li>
-          <li><strong>バージョン</strong>：「ヘルプ」→「バージョン」で、使用中のバージョンとビルド日を確認できます。ビルド時に取得できた場合はコミット ID も表示されます。1.0.0 が最初の正式版で、それまでは開発版です。バージョンごとの変更は<a href="https://github.com/tomy5/bluut/blob/main/docs/CHANGELOG.md">変更の履歴</a>に書きます。</li>
+          <li><strong>バージョン</strong>：「ヘルプ」→「バージョン」で、使用中のバージョンとビルド日を確認できます。ビルド時に取得できた場合はコミット ID も表示されます。1.0.0 が最初の正式版で、それまでは開発版です。バージョンごとの変更は<a href="https://github.com/unhurriedhelix129/bluut/blob/main/docs/CHANGELOG.md">変更の履歴</a>に書きます。</li>
           <li><strong>ファイル形式</strong>：正式版の公開までは、.bluut ファイルの仕様が変わることがあります。注意点はハンドブックの<a href="index.html#screens-files-formats">形式ごとに残るもの</a>にあります。更新する前に、変更の履歴の「専用ファイルの形」を確かめてください。</li>
         </ul>
 
@@ -145,7 +145,7 @@
 
         <h2 id="license">ライセンスと費用</h2>
         <ul>
-          <li><strong>Apache License 2.0</strong>：費用はかからず、会社の仕事でも使えます。ソースコードはすべて <a href="https://github.com/tomy5/bluut">GitHub</a> で読めます。</li>
+          <li><strong>Apache License 2.0</strong>：費用はかからず、会社の仕事でも使えます。ソースコードはすべて <a href="https://github.com/unhurriedhelix129/bluut">GitHub</a> で読めます。</li>
           <li><strong>同梱ライブラリとフォント</strong>：React と QuickJS 関連のライブラリ（MIT License）、TypeScript（Apache License 2.0）、フォントの Noto Sans JP、Noto Sans Mono、Outfit（SIL Open Font License 1.1）を同梱しています。全文は「ヘルプ」→「Bluut について」からライセンスのリンクを開くと読めます。開発だけで使うものも含めた一覧は、<code>app/web/</code> で <code>npm run licenses</code> で出せます。</li>
         </ul>
 
@@ -153,7 +153,7 @@
 
         <h2 id="support">保守体制</h2>
         <ul>
-          <li><strong>体制</strong>：個人で開発しています。不具合や要望は <a href="https://github.com/tomy5/bluut/issues">GitHub の Issues</a> へ。脆弱性は公開の Issue に書かず、<a href="https://github.com/tomy5/bluut/security/policy">セキュリティの方針</a>のとおり非公開で知らせてください。直すのは最新のバージョンだけです。</li>
+          <li><strong>体制</strong>：個人で開発しています。不具合や要望は <a href="https://github.com/unhurriedhelix129/bluut/issues">GitHub の Issues</a> へ。脆弱性は公開の Issue に書かず、<a href="https://github.com/unhurriedhelix129/bluut/security/policy">セキュリティの方針</a>のとおり非公開で知らせてください。直すのは最新のバージョンだけです。</li>
         </ul>
     </main>
   </div>

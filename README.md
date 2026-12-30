@@ -1,6 +1,6 @@
 # office
 
-[office を開く](https://tomy5.github.io/office/)
+[office を開く](https://unhurriedhelix129.github.io/office/)
 
 [Bluut](apps/bluut/README.md) は表計算、[Vleet](apps/vleet/README.md) は文書作成のアプリです。両方の開発をこのリポジトリの `develop` で行います。
 
@@ -94,8 +94,8 @@ Node.js 26、npm、Git、対象リポジトリに書き込める GitHub CLI を�
 
 [切り出し処理](tools/export.mjs)は選択したアプリ、共通コードと対象アプリ用のアイコン・ブランド原本、必要なライセンス・ポリシーだけを取り出します。公開先のクローンでコミットを作るため、office のコミット履歴やリモート設定は含まれません。公開先の `develop` に検証済みソースを送り、`main` は公開ごとに1コミット進めます。
 
-- [Bluut](https://github.com/tomy5/bluut/actions) は `integration/nightly` に候補を登録し、Mac 版と軽量チェックの成功後に夜間統合を起動します。コマンド終了後に全件検査、統合、GitHub Pages の順で成功を確認します。別の未公開候補がある場合は停止します。
-- [Vleet](https://github.com/tomy5/vleet/actions) は `develop` の検査成功後に `main` を更新し、GitHub Pages の配信まで待ちます。
+- [Bluut](https://github.com/unhurriedhelix129/bluut/actions) は `integration/nightly` に候補を登録し、Mac 版と軽量チェックの成功後に夜間統合を起動します。コマンド終了後に全件検査、統合、GitHub Pages の順で成功を確認します。別の未公開候補がある場合は停止します。
+- [Vleet](https://github.com/unhurriedhelix129/vleet/actions) は `develop` の検査成功後に `main` を更新し、GitHub Pages の配信まで待ちます。
 
 中断した場合は Actions と各ブランチを確認し、同じ内容で手順1から再開します。反映済みの `main` にはコミットを追加しません。配信だけが失敗した場合は対象の Actions を再実行します。
 

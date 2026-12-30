@@ -12,7 +12,7 @@ try {
   const cards=page.locator('section')
   const bounds=async()=>cards.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()))
   const links=await page.locator('a').evaluateAll(nodes=>nodes.map(a=>a.href))
-  assert.deepEqual(links,['https://github.com/tomy5/office',...['bluut','vleet'].flatMap(app=>['','docs/'].map(path=>'https://tomy5.github.io/'+app+'/'+path))])
+  assert.deepEqual(links,['https://github.com/unhurriedhelix129/office',...['bluut','vleet'].flatMap(app=>['','docs/'].map(path=>'https://unhurriedhelix129.github.io/'+app+'/'+path))])
   assert(await page.evaluate(()=>Array.from(document.images).every(i=>i.naturalWidth>0)))
   for(const href of links){
     await page.keyboard.press('Tab')

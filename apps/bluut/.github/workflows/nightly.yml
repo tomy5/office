@@ -89,8 +89,8 @@ jobs:
             [.jobs[] | select(.conclusion == "success") | .name] |
             contains(["dependencies", "test", "desktop (windows-latest)", "windows-exe / package (win)"])
           ' || stop "必要な検査結果が揃っていません。"
-          gh api "$repo/commits/$sha/statuses?per_page=100" | jq -e '
-            first(.[] | select(.context == "desktop (local macOS)")) | .creator.login == "tomy5" and .state == "success"
+          gh api "$repo/commits/$sha/statuses?per_page=100" | jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" '
+            first(.[] | select(.context == "desktop (local macOS)")) | .creator.login == $owner and .state == "success"
           ' || stop "統合担当の Mac でこの候補の単体テストが成功していません。"
           quick=$(gh api "$repo/actions/workflows/quick.yml/runs?branch=$queue&event=push&head_sha=$sha&per_page=1" --jq '.workflow_runs[0].conclusion')
           [[ "$quick" == success ]] || stop "軽量チェックが成功していません。"

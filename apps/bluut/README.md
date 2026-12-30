@@ -8,7 +8,7 @@
 
 Bluut is a spreadsheet for the browser and desktop. Set a data type for each column, work with million-row CSV files or tables with long passages of text, and import and export Excel workbooks.
 
-[Open Bluut](https://tomy5.github.io/bluut/) · [Download the desktop app](https://github.com/tomy5/bluut/releases/latest) · [Explore Bluut](https://tomy5.github.io/bluut/about/en/) · [製品紹介](https://tomy5.github.io/bluut/about/)
+[Open Bluut](https://unhurriedhelix129.github.io/bluut/) · [Download the desktop app](https://github.com/unhurriedhelix129/bluut/releases/latest) · [Explore Bluut](https://unhurriedhelix129.github.io/bluut/about/en/) · [製品紹介](https://unhurriedhelix129.github.io/bluut/about/)
 
 > [!WARNING]
 > **Bluut is still a prototype.** Until the first stable release, updates may prevent you from opening older `.bluut` files.
@@ -21,8 +21,8 @@ Open the web app once while connected to the internet to use it offline later.
 
 These guides and examples are in Japanese.
 
-- [Handbook](https://tomy5.github.io/bluut/docs/) · [Formula reference](https://tomy5.github.io/bluut/docs/formulas.html) · [Sample data and macros](site/samples/README.md)
-- [Design principles](https://tomy5.github.io/bluut/docs/philosophy.html) · [Using Bluut at work](https://tomy5.github.io/bluut/docs/enterprise.html) · [Changelog](docs/CHANGELOG.md)
+- [Handbook](https://unhurriedhelix129.github.io/bluut/docs/) · [Formula reference](https://unhurriedhelix129.github.io/bluut/docs/formulas.html) · [Sample data and macros](site/samples/README.md)
+- [Design principles](https://unhurriedhelix129.github.io/bluut/docs/philosophy.html) · [Using Bluut at work](https://unhurriedhelix129.github.io/bluut/docs/enterprise.html) · [Changelog](docs/CHANGELOG.md)
 
 ## Development
 

@@ -1588,7 +1588,7 @@ Haz clic para cambiar`,
     constantInUse: (name: string, n: number, what: string, names: string, more: boolean) => `“${name}” se utiliza en ${n} ${what}, por lo que no se puede eliminar. Elimínala de las fórmulas primero. Utilizado en: ${names}${more ? ", etc." : ""}`,
   },
   bugReport: {
-    publicNote: "Cualquiera puede leer este informe. Por favor, no incluya el índice de la tabla, los nombres de los archivos ni información personal. Por problemas de seguridad, no escriba aquí; siga en su lugar https://github.com/tomy5/bluut/security/policy.",
+    publicNote: "Cualquiera puede leer este informe. Por favor, no incluya el índice de la tabla, los nombres de los archivos ni información personal. Por problemas de seguridad, no escriba aquí; siga en su lugar https://github.com/unhurriedhelix129/bluut/security/policy.",
     what: "¿Qué pasó?",
     steps: "¿Cómo se puede reproducir?",
     expected: "¿Qué esperabas?",

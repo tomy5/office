@@ -83,7 +83,7 @@ vite.config.ts の base を "./" にする。同じビルドを、GitHub Pages �
 
 - index.html のアイコン・manifest・スクリプトは ./ から、CSS のフォントは ../fonts/ から、Worker は import.meta.url から読む
 - Service Worker は import.meta.env.BASE_URL で登録する。受け持つ範囲は、置いた場所になる
-- 紹介ページへのリンクは、https://tomy5.github.io/bluut/about/ の絶対アドレスにする。公開の場所のための宣伝のページで、開けなくてもアプリの動きには関わらないため
+- 紹介ページへのリンクは、https://unhurriedhelix129.github.io/bluut/about/ の絶対アドレスにする。公開の場所のための宣伝のページで、開けなくてもアプリの動きには関わらないため
 
 ### 配布用の zip
 
@@ -95,7 +95,7 @@ vite.config.ts の base を "./" にする。同じビルドを、GitHub Pages �
 
 ### ハンドブックの配置と配信
 
-[ハンドブック](https://tomy5.github.io/bluut/docs/)は利用者や情報システム担当者に単独で共有できるよう、アプリとは別のパスに置く。
+[ハンドブック](https://unhurriedhelix129.github.io/bluut/docs/)は利用者や情報システム担当者に単独で共有できるよう、アプリとは別のパスに置く。
 
 原稿の書き方は[開発ガイドライン](../development-guidelines.md#変更したときの記録先)、各ページの配置は[公開の場所](../marketing/website.md#公開の場所)を参照。
 
