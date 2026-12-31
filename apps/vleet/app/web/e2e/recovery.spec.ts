@@ -110,3 +110,27 @@ test('外部変更との差分を確認し、編集を残すか最新を読む�
   await page.click('#confirmAccept')
   await expect.poll(()=>page.evaluate(()=>[editor.value,current.raw,current.dirty])).toEqual(['theirs','theirs',false])
 })
+
+test('未保存の文書タブはブラウザの警告を使わずアプリ内で閉じるか確認する',async({page},info)=>{
+  const dialogs:string[]=[]
+  page.on('dialog',async dialog=>{
+    dialogs.push(dialog.type())
+    await dialog.dismiss()
+  })
+  await page.goto('/dist/')
+  await page.click('#startNew')
+  await page.keyboard.insertText('書きかけの文章')
+  const close=page.locator('.closeTab')
+  const confirmation=page.locator('#confirmation')
+  await close.click()
+  await expect(confirmation).toBeVisible()
+  await expect(page.locator('#confirmationText')).toContainText('Untitled')
+  await page.screenshot({path:info.outputPath('close-unsaved.png')})
+  await page.keyboard.press('Escape')
+  await expect(confirmation).toBeHidden()
+  expect(await page.evaluate(()=>[editor.value,current.dirty])).toEqual(['書きかけの文章',true])
+  await close.click()
+  await page.click('#confirmAccept')
+  await expect(page.locator('#startNew')).toBeVisible()
+  expect(dialogs).toEqual([])
+})
