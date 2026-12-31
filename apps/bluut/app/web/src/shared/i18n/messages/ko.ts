@@ -1590,7 +1590,7 @@ Shift+클릭으로 범위 선택, ${mod}+클릭으로 하나씩 선택. ${mac ? 
     constantInUse: (name: string, n: number, what: string, names: string, more: boolean) => `“${name}”은 ${n} ${what}에서 사용되므로 삭제할 수 없습니다. 먼저 수식을에서 제거하십시오. 사용된 곳: ${names}${more ? ", 등." : ""}`,
   },
   bugReport: {
-    publicNote: "이 보고서는 누구나 읽을 수 있습니다. 테이블 내용, 파일 이름 또는 개인 정보를 포함하지 마십시오. 보안 문제로 인해 여기에서 작성하지 마시고, 대신 https://github.com/tomy5/bluut/security/policy 를 따르십시오.",
+    publicNote: "이 보고서는 누구나 읽을 수 있습니다. 테이블 내용, 파일 이름 또는 개인 정보를 포함하지 마십시오. 보안 문제로 인해 여기에서 작성하지 마시고, 대신 https://github.com/unhurriedhelix129/bluut/security/policy 를 따르십시오.",
     what: "무슨 일이 있었나요?",
     steps: "어떻게 복제할 수 있나요?",
     expected: "당신은 무엇을 기대했나요?",

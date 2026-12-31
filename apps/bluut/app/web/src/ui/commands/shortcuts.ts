@@ -19,44 +19,24 @@
 // - 行と列を入れ替えた表示は ⇧⌥⌘X（X は縦と横が交わる形。⌥⌘X は切り取りの ⌘X と押し間違えやすいので Shift を足す）
 // - ⌥ を押すと Mac では e.key が別の文字（⌥G →「©」）になるので、文字のキーは e.code（キーの位置）で見る
 
+import { IS_MAC, OFFICE_SHORTCUTS as office, formatShortcut, type KeyLike, type Shortcut } from "@office/core/keyboard";
 import { msg } from "../../shared/i18n";
-
-export const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-
-export type Shortcut = {
-  /** 文字・数字のキーは e.code（"KeyN"、"Digit0"）、矢印などは e.key（"ArrowDown"）。keys に複数書けば、どれでもよい */
-  keys: readonly string[];
-  /** Mac は ⌘、Windows は Ctrl */
-  mod?: boolean;
-  alt?: boolean;
-  shift?: boolean;
-  /** Shift を押していてもいなくてもよい（「:」のように、キーボードによって Shift が要る文字） */
-  anyShift?: boolean;
-  /** Mac だけで使う（Windows では windows のキーだけ） */
-  macOnly?: boolean;
-  /** 画面に出すときのキーの書き方（keys[0] が "Quote" でも「:」と出すときなど） */
-  label?: string;
-  /** ほかに合うキー（キーボードによって押し方が違う文字など）。画面には出さない */
-  also?: readonly ShortcutKeys[];
-  /** Windows だけで使う別のキー（やり直す：Ctrl+Y） */
-  windows?: ShortcutKeys;
-};
-type ShortcutKeys = Omit<Shortcut, "windows" | "also">;
+export { IS_MAC, formatShortcut, matchesShortcut, type Shortcut } from "@office/core/keyboard";
 
 export const SHORTCUTS = {
-  commandPalette: { keys: ["KeyK"], mod: true },
-  find: { keys: ["KeyF"], mod: true },
-  replace: { keys: ["KeyF"], mod: true, alt: true, windows: { keys: ["KeyH"], mod: true } },
-  findNext: { keys: ["KeyG"], mod: true, windows: { keys: ["F3"] } },
-  findPrevious: { keys: ["KeyG"], mod: true, shift: true, windows: { keys: ["F3"], shift: true } },
-  openSample: { keys: ["KeyN"], mod: true, alt: true, shift: true },
-  open: { keys: ["KeyO"], mod: true },
-  newBook: { keys: ["KeyN"], mod: true, alt: true },
-  save: { keys: ["KeyS"], mod: true },
-  saveAs: { keys: ["KeyS"], mod: true, shift: true },
+  commandPalette: office.commandPalette,
+  find: office.find,
+  replace: office.replace,
+  findNext: office.findNext,
+  findPrevious: office.findPrevious,
+  openSample: office.openSample,
+  open: office.open,
+  newBook: office.newDocument,
+  save: office.save,
+  saveAs: office.saveAs,
   download: { keys: ["KeyS"], mod: true, alt: true },
-  undo: { keys: ["KeyZ"], mod: true },
-  redo: { keys: ["KeyZ"], mod: true, shift: true, windows: { keys: ["KeyY"], mod: true } },
+  undo: office.undo,
+  redo: office.redo,
   cut: { keys: ["KeyX"], mod: true },
   copy: { keys: ["KeyC"], mod: true },
   paste: { keys: ["KeyV"], mod: true },
@@ -90,11 +70,11 @@ export const SHORTCUTS = {
     also: [{ keys: ["Semicolon"], mod: true, alt: true, shift: true, macOnly: true }],
     windows: { keys: [":"], mod: true, anyShift: true },
   },
-  newTable: { keys: ["KeyT"], mod: true, alt: true },
-  previousTable: { keys: ["ArrowUp"], mod: true, alt: true },
-  nextTable: { keys: ["ArrowDown"], mod: true, alt: true },
-  moveTableUp: { keys: ["ArrowUp"], mod: true, alt: true, shift: true },
-  moveTableDown: { keys: ["ArrowDown"], mod: true, alt: true, shift: true },
+  newTable: office.newTab,
+  previousTable: office.previousTab,
+  nextTable: office.nextTab,
+  moveTableUp: office.moveTabBackward,
+  moveTableDown: office.moveTabForward,
   zoomIn: {
     keys: ["Equal", "NumpadAdd"],
     mod: true,
@@ -104,10 +84,10 @@ export const SHORTCUTS = {
   },
   zoomOut: { keys: ["Minus", "NumpadSubtract"], mod: true },
   zoomReset: { keys: ["Digit0", "Numpad0"], mod: true },
-  toggleTheme: { keys: ["KeyD"], mod: true, alt: true, shift: true },
+  toggleTheme: office.toggleTheme,
   transpose: { keys: ["KeyX"], mod: true, alt: true, shift: true },
-  toggleSidebar: { keys: ["Digit1"], mod: true, alt: true },
-  togglePanelCollapsed: { keys: ["Digit2"], mod: true, alt: true },
+  toggleSidebar: office.toggleSidebar,
+  togglePanelCollapsed: office.togglePanel,
   activeBands: { keys: ["KeyX"], mod: true, alt: true },
   rowStripes: { keys: ["Digit3"], mod: true, alt: true },
   columnStripes: { keys: ["Digit4"], mod: true, alt: true },
@@ -125,8 +105,6 @@ export const SHORTCUTS = {
 
 export type ShortcutId = keyof typeof SHORTCUTS;
 
-type KeyLike = Pick<KeyboardEvent, "key" | "code" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">;
-
 // Excel の挿入は Mac でも Control。日本語配列の「＋」は Shift+; で入力する。
 export const INSERT_SHORTCUT = IS_MAC ? "⌃⇧+" : "Ctrl+Shift++";
 export function matchesInsertShortcut(e: KeyLike, mac = IS_MAC): boolean {
@@ -135,46 +113,6 @@ export function matchesInsertShortcut(e: KeyLike, mac = IS_MAC): boolean {
   // Mac の日本語配列では Control と併用しても「＋」の文字が届くとは限らない。
   // Windows の英語配列では Ctrl+Shift+; が日時入力なので区別する。
   return e.shiftKey && (e.code === "Equal" || (mac && (e.code === "Semicolon" || e.key === ";")));
-}
-
-function matchesOne(e: KeyLike, s: ShortcutKeys, mac: boolean): boolean {
-  if (s.macOnly && !mac) return false;
-  const mod = mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
-  if (mod !== !!s.mod || e.altKey !== !!s.alt || (!s.anyShift && e.shiftKey !== !!s.shift)) return false;
-  return s.keys.some((k) => k === e.code || k === e.key);
-}
-
-/** キーの押し方がショートカットに合うか */
-export function matchesShortcut(e: KeyLike, s: Shortcut, mac = IS_MAC): boolean {
-  if (matchesOne(e, s, mac) || s.also?.some((a) => matchesOne(e, a, mac))) return true;
-  return !mac && s.windows !== undefined && matchesOne(e, s.windows, mac);
-}
-
-const KEY_LABELS: Record<string, string> = {
-  ArrowUp: "↑",
-  ArrowDown: "↓",
-  ArrowLeft: "←",
-  ArrowRight: "→",
-  Equal: "+",
-  Minus: "-",
-  Semicolon: ";",
-  Backspace: "⌫",
-  Enter: "Enter",
-};
-
-function keyLabel(key: string): string {
-  if (KEY_LABELS[key]) return KEY_LABELS[key];
-  if (key.startsWith("Key")) return key.slice(3);
-  if (key.startsWith("Digit")) return key.slice(5);
-  return key;
-}
-
-/** 画面に出す書き方。Mac は「⌥⌘N」、Windows は「Ctrl+Alt+N」 */
-export function formatShortcut(s: Shortcut, mac = IS_MAC): string {
-  const target = !mac && s.windows ? s.windows : s;
-  const key = target.label ?? keyLabel(target.keys[0]!);
-  if (mac) return `${target.shift ? "⇧" : ""}${target.alt ? "⌥" : ""}${target.mod ? "⌘" : ""}${key}`;
-  return [target.mod ? "Ctrl" : "", target.alt ? "Alt" : "", target.shift ? "Shift" : "", key].filter(Boolean).join("+");
 }
 
 /** ボタンの名前にキーを添える形：「保存（⌘S）」 */

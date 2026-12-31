@@ -45,13 +45,13 @@ test("リボンのボタンには割り当てたキーだけを表示し、ヘ�
     for (const [name, key] of Object.entries(shortcuts)) {
       const button = menu.getByRole("button", { name, exact: true });
       await button.hover();
-      if (key === null) await expect(button, name).not.toHaveAttribute("title");
-      else await expect(button, name).toHaveAttribute("title", key);
+      if (key === null) await expect(button, name).not.toHaveAttribute("data-hint");
+      else await expect(button, name).toHaveAttribute("data-hint", key);
     }
   }
   await (await ribbonButton(page, "履歴")).click();
   for (const [i, name] of ["履歴に残す", "履歴を表示", "履歴なしで保存"].entries()) {
-    await expect(page.getByRole("menuitem", { name, exact: true })).toHaveAttribute("title", both + (i + 1));
+    await expect(page.getByRole("menuitem", { name, exact: true })).toHaveAttribute("data-hint", both + (i + 1));
   }
   await page.keyboard.press("Escape");
   await expect(await ribbonButton(page, "保存")).toHaveAttribute("aria-description", "Bluut 形式のファイルをダウンロード");
@@ -78,10 +78,10 @@ test("ヘルプの旧キーを処理せず、一覧にも表示しない", async
 test("左サイドパネルの追加ボタンにキーだけが出て、定数のキーで設定画面が開く", async ({ page }) => {
   const isMac = await page.evaluate(() => /Mac/.test(navigator.platform));
   const key = isMac ? "⇧⌥⌘K" : "Ctrl+Alt+Shift+K";
-  await expect(page.getByRole("button", { name: "新しいテーブル" })).toHaveAttribute("title", isMac ? "⌥⌘T" : "Ctrl+Alt+T");
+  await expect(page.getByRole("button", { name: "新しいテーブル" })).toHaveAttribute("data-hint", isMac ? "⌥⌘T" : "Ctrl+Alt+T");
   const add = page.getByRole("button", { name: "新しい定数" });
   await add.hover();
-  await expect(add).toHaveAttribute("title", key);
+  await expect(add).toHaveAttribute("data-hint", key);
   await page.keyboard.press("ControlOrMeta+Alt+Shift+KeyK");
   await expect(page.locator(".constant-item")).toHaveCount(1);
   const name = page.getByTestId("constant-panel").locator("[data-field=name]");
@@ -157,14 +157,14 @@ test("左右のパネルを個別に開閉でき、ボタンの説明とヘル�
   const rightKey = isMac ? "⌥⌘2" : "Ctrl+Alt+2";
   const left = page.getByTestId("sidebar-toggle");
   const right = page.getByTestId("panel-expand");
-  await expect(left).toHaveAttribute("title", `左サイドパネルを閉じる（${leftKey}）`);
-  await expect(right).toHaveAttribute("title", `右サイドパネルを開く（${rightKey}）`);
+  await expect(left).toHaveAttribute("data-hint", `左サイドパネルを閉じる（${leftKey}）`);
+  await expect(right).toHaveAttribute("data-hint", `右サイドパネルを開く（${rightKey}）`);
 
   await page.keyboard.press("ControlOrMeta+Alt+Digit1");
-  await expect(left).toHaveAttribute("title", `左サイドパネルを開く（${leftKey}）`);
+  await expect(left).toHaveAttribute("data-hint", `左サイドパネルを開く（${leftKey}）`);
   await expect(right).toBeVisible();
   await page.keyboard.press("ControlOrMeta+Alt+Digit2");
-  await expect(page.getByTestId("panel-collapse")).toHaveAttribute("title", `右サイドパネルを閉じる（${rightKey}）`);
+  await expect(page.getByTestId("panel-collapse")).toHaveAttribute("data-hint", `右サイドパネルを閉じる（${rightKey}）`);
   await expect(left).toHaveAttribute("aria-expanded", "false");
   await page.keyboard.press("ControlOrMeta+Alt+Digit1");
   await expect(left).toHaveAttribute("aria-expanded", "true");
@@ -179,7 +179,7 @@ test("左右のパネルを個別に開閉でき、ボタンの説明とヘル�
 test("直接保存できないときはショートカット一覧にもダウンロードの形式とキーを表示する", async ({ page }) => {
   const isMac = await page.evaluate(() => /Mac/.test(navigator.platform));
   const download = await ribbonButton(page, "ダウンロード");
-  await expect(download).toHaveAttribute("title", isMac ? /⌥⌘S \/ ⇧⌘S/ : /Ctrl\+Alt\+S \/ Ctrl\+Shift\+S/);
+  await expect(download).toHaveAttribute("data-hint", isMac ? /⌥⌘S \/ ⇧⌘S/ : /Ctrl\+Alt\+S \/ Ctrl\+Shift\+S/);
   await (await ribbonButton(page, "ショートカットキー")).click();
   const dialog = page.getByRole("dialog", { name: "ショートカットキー" });
   await expect(dialog.getByRole("row", { name: /^名前を付けて保存/ })).toHaveCount(0);
@@ -399,7 +399,7 @@ test("狭い画面でも設定の各項目を操作できる", async ({ page }) 
   await page.setViewportSize({ width: 390, height: 600 });
   await page.getByRole("button", { name: "リボンを隠す" }).click();
   const gear = page.getByRole("banner").getByRole("button", { name: "設定", exact: true });
-  await expect(gear).toHaveAttribute("title", "設定");
+  await expect(gear).toHaveAttribute("data-hint", "設定");
   await expect(gear).toHaveText("");
   await expect(gear).toBeInViewport({ ratio: 1 });
   const locale = await page.getByTestId("locale-button").boundingBox();

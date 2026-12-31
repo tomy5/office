@@ -106,7 +106,7 @@ test("重複がある列でも右クリックには重複削除を出さず、�
   const rect = await page.evaluate(() => window.__bluut!.grid!.headerScreenRect(0)!);
   const hoverMark = async () => {
     await page.mouse.move((rect.left + rect.right) / 2, rect.top + CHECK_HEIGHT / 2);
-    return grid.getAttribute("title");
+    return grid.getAttribute("data-hint");
   };
   const title = "重複する値があります";
   await expect.poll(hoverMark).toBe(title);

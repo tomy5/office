@@ -24,7 +24,7 @@ export function MacroWatch({ paused, previous, expressions, update }: Props) {
       (item.children && JSON.stringify(item.children) !== JSON.stringify(old.children)));
     const value = item ? (item.kind === "string" ? JSON.stringify(item.value) + (item.truncated ? "…" : "") : item.value) : paused ? t.unavailable : "—";
     return <div key={path} className="watch-row">
-      <dt title={name}>
+      <dt data-hint={name}>
         {!!item?.children?.length && <button type="button" aria-expanded={open} aria-label={name}
           onClick={() => {
             const next = new Set(expanded);
@@ -33,10 +33,10 @@ export function MacroWatch({ paused, previous, expressions, update }: Props) {
           }}>{open ? <ChevronDownIcon size={13} /> : <ChevronRightIcon size={13} />}</button>}
         <span>{name}</span>
       </dt>
-      <dd data-changed={changed || undefined} title={changed ? t.valueChanged + " · " + value : value}>{value}</dd>
+      <dd data-changed={changed || undefined} data-hint={changed ? t.valueChanged + " · " + value : value}>{value}</dd>
       {index !== undefined && <dd className="watch-actions">
-        <button title={t.editWatch} aria-label={t.editWatch + " " + name} onClick={() => setEdit({ original: name, text: name })}><MacroIcon kind="edit" size={14} /></button>
-        <button title={t.removeWatch} aria-label={t.removeWatch + " " + name} onClick={() => {
+        <button data-hint={t.editWatch} aria-label={t.editWatch + " " + name} onClick={() => setEdit({ original: name, text: name })}><MacroIcon kind="edit" size={14} /></button>
+        <button data-hint={t.removeWatch} aria-label={t.removeWatch + " " + name} onClick={() => {
           update(expressions.filter((_, i) => i !== index));
           setEdit(null);
         }}><TrashIcon size={14} /></button>
@@ -50,7 +50,7 @@ export function MacroWatch({ paused, previous, expressions, update }: Props) {
   return <section className="macro-watch" data-testid="macro-variables" aria-label={t.watch}>
     <div className="sidebar-heading">
       <h2><MacroIcon kind="watch" />{t.watch}</h2>
-      <button className="btn icon" title={t.addWatch} aria-label={t.addWatch} onClick={() => setEdit({ text: "" })}><PlusIcon size={14} /></button>
+      <button className="btn icon" data-hint={t.addWatch} aria-label={t.addWatch} onClick={() => setEdit({ text: "" })}><PlusIcon size={14} /></button>
     </div>
     <div className="watch-scroll">
       {edit && <form className="watch-form" key={edit.original ?? ""} onSubmit={event => {
@@ -67,8 +67,8 @@ export function MacroWatch({ paused, previous, expressions, update }: Props) {
               setEdit(null);
             }
           }} />
-        <button type="submit" disabled={!text || duplicate} title={!edit.original ? t.addWatch : t.editWatch} aria-label="OK"><MacroIcon kind="check" /></button>
-        <button type="button" title={msg.common.cancel} aria-label={msg.common.cancel} onClick={() => setEdit(null)}><CloseIcon size={14} /></button>
+        <button type="submit" disabled={!text || duplicate} data-hint={!edit.original ? t.addWatch : t.editWatch} aria-label="OK"><MacroIcon kind="check" /></button>
+        <button type="button" data-hint={msg.common.cancel} aria-label={msg.common.cancel} onClick={() => setEdit(null)}><CloseIcon size={14} /></button>
         {duplicate && <small>{t.duplicateWatch}</small>}
       </form>}
       <dl data-testid="watch-list">{expressions.map((expr, i) =>

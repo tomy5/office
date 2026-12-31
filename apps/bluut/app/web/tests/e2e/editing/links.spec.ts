@@ -68,14 +68,14 @@ test("リンクのセルにマウスを乗せると、行き先と開き方が�
   let nudge = 0;
   await expect(async () => {
     await page.mouse.move(site.x + (nudge++ % 2), site.y);
-    await expect(canvas).toHaveAttribute("title", /^https:\/\/example\.com\/bluut\n(⌘|Ctrl\+)クリックで開く$/, { timeout: 500 });
+    await expect(canvas).toHaveAttribute("data-hint", /^https:\/\/example\.com\/bluut\n(⌘|Ctrl\+)クリックで開く$/, { timeout: 500 });
   }).toPass();
   const mail = await cellPoint(page, 0, 2);
   await page.mouse.move(mail.x, mail.y);
-  await expect(canvas).toHaveAttribute("title", /^taro@example\.com\n/);
+  await expect(canvas).toHaveAttribute("data-hint", /^taro@example\.com\n/);
   const plain = await cellPoint(page, 0, 0);
   await page.mouse.move(plain.x, plain.y);
-  await expect(canvas).not.toHaveAttribute("title");
+  await expect(canvas).not.toHaveAttribute("data-hint");
 });
 
 test("行と列を入れ替えた表示でも Ctrl+クリックで開ける", async ({ page }) => {

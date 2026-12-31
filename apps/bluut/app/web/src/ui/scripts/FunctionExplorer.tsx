@@ -144,18 +144,18 @@ export function FunctionExplorer({ selected, setSelected, source, functions, tab
 
   return <aside className="function-explorer" aria-label={title}>
     <header><CustomFunctionsIcon size={16} />{title}
-      <button className="btn icon" aria-label={add} title={add} data-testid="function-add"
+      <button className="btn icon" aria-label={add} data-hint={add} data-testid="function-add"
         disabled={!ready || functions.length >= 32} onClick={create}><PlusIcon /></button>
     </header>
     <div className="function-list">
       {functions.map(f => <button key={f.name} className="function-link" aria-current={current === f || undefined}
-        title={f.usage} disabled={locked} onClick={() => jump(f.name, f.nameStart)}>{f.name}</button>)}
+        data-hint={f.usage} disabled={locked} onClick={() => jump(f.name, f.nameStart)}>{f.name}</button>)}
     </div>
     {current && <div className="function-tools">
       {name === null ? <>
-        <button className="btn icon" aria-label={msg.app.rename} title={msg.app.rename} disabled={!ready || !!locations.length}
+        <button className="btn icon" aria-label={msg.app.rename} data-hint={msg.app.rename} disabled={!ready || !!locations.length}
           data-testid="function-rename" onClick={() => { setAction(null); setName(current.name); }}><MacroIcon kind="edit" /></button>
-        <button className="btn icon" aria-label={msg.scripts.remove} title={msg.scripts.remove} disabled={!ready || !!used.length}
+        <button className="btn icon" aria-label={msg.scripts.remove} data-hint={msg.scripts.remove} disabled={!ready || !!used.length}
           data-testid="function-delete" onClick={() => setAction({ kind: "delete", target: current })}><TrashIcon /></button>
       </> : <>
         <input autoFocus data-local-escape="" aria-label={msg.app.rename} data-testid="function-name" value={name}
@@ -173,8 +173,8 @@ export function FunctionExplorer({ selected, setSelected, source, functions, tab
     {action?.kind === "delete" && confirmation}
     {!!used.length && <section><strong>{uses}</strong>{used.map((path, i) => <div key={i}>{path}</div>)}</section>}
     <section>
-      <header title={t.libraryHint}><MacroIcon kind="library" />{t.library}
-        <button className="btn icon" data-testid="function-library-save" aria-label={msg.commands.save} title={t.libraryHint}
+      <header data-hint={t.libraryHint}><MacroIcon kind="library" />{t.library}
+        <button className="btn icon" data-testid="function-library-save" aria-label={msg.commands.save} data-hint={t.libraryHint}
           disabled={!ready || !entries || !bundle || existing?.raw === bundle}
           onClick={() => {
             if (existing) setAction({ kind: "overwrite", target: existing });
@@ -185,10 +185,10 @@ export function FunctionExplorer({ selected, setSelected, source, functions, tab
       {action?.kind !== "delete" && confirmation}
       {entries?.length === 0 && <span>{empty}</span>}
       {entries?.map(item => <div className="function-tools" key={item.name}>
-        <span title={item.definitions.map(d => d.name).join(", ")}>{item.name}</span>
-        <button className="btn icon" data-testid="function-library-load" aria-label={t.load + " " + item.name} title={t.load}
+        <span data-hint={item.definitions.map(d => d.name).join(", ")}>{item.name}</span>
+        <button className="btn icon" data-testid="function-library-load" aria-label={t.load + " " + item.name} data-hint={t.load}
           disabled={!ready} onClick={() => load(item)}><OpenIcon /></button>
-        <button className="btn icon" aria-label={forget + " " + item.name} title={forget}
+        <button className="btn icon" aria-label={forget + " " + item.name} data-hint={forget}
           disabled={locked} onClick={() => setAction({ kind: "forget", target: item })}><TrashIcon /></button>
       </div>)}
     </section>

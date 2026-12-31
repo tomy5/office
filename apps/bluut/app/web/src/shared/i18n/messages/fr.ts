@@ -1582,7 +1582,7 @@ export default {
     constantInUse: (name: string, n: number, what: string, names: string, more: boolean) => `« ${name} » est utilisée dans ${n} ${what} : suppression impossible. Retirez-la d’abord des formules. Utilisée dans : ${names}${more ? ", etc." : ""}`,
   },
   bugReport: {
-    publicNote: "Tout le monde peut lire ce signalement. N’y mettez ni contenu de table, ni nom de fichier, ni information personnelle. Pour un problème de sécurité, n’écrivez pas ici ; suivez https://github.com/tomy5/bluut/security/policy",
+    publicNote: "Tout le monde peut lire ce signalement. N’y mettez ni contenu de table, ni nom de fichier, ni information personnelle. Pour un problème de sécurité, n’écrivez pas ici ; suivez https://github.com/unhurriedhelix129/bluut/security/policy",
     what: "Que s’est-il passé ?",
     steps: "Comment reproduire le problème ?",
     expected: "Quel résultat attendiez-vous ?",

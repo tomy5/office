@@ -106,7 +106,7 @@ export function HeaderMenu<T extends { id: string; name: string }>({
         ref={button}
         type="button"
         className={`header-menu-button${open ? " pressed" : ""}`}
-        title={title}
+        data-hint={title}
         aria-label={buttonLabel}
         aria-haspopup="menu"
         aria-expanded={open}

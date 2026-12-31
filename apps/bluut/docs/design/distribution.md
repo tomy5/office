@@ -83,7 +83,7 @@ vite.config.ts の base を "./" にする。同じビルドを、GitHub Pages �
 
 - index.html のアイコン・manifest・スクリプトは ./ から、CSS のフォントは ../fonts/ から、Worker は import.meta.url から読む
 - Service Worker は import.meta.env.BASE_URL で登録する。受け持つ範囲は、置いた場所になる
-- 紹介ページへのリンクは、https://tomy5.github.io/bluut/about/ の絶対アドレスにする。公開の場所のための宣伝のページで、開けなくてもアプリの動きには関わらないため
+- 紹介ページへのリンクは、https://unhurriedhelix129.github.io/bluut/about/ の絶対アドレスにする。公開の場所のための宣伝のページで、開けなくてもアプリの動きには関わらないため
 
 ### 配布用の zip
 
@@ -95,7 +95,7 @@ vite.config.ts の base を "./" にする。同じビルドを、GitHub Pages �
 
 ### ハンドブックの配置と配信
 
-[ハンドブック](https://tomy5.github.io/bluut/docs/)は利用者や情報システム担当者に単独で共有できるよう、アプリとは別のパスに置く。
+[ハンドブック](https://unhurriedhelix129.github.io/bluut/docs/)は利用者や情報システム担当者に単独で共有できるよう、アプリとは別のパスに置く。
 
 原稿の書き方は[開発ガイドライン](../development-guidelines.md#変更したときの記録先)、各ページの配置は[公開の場所](../marketing/website.md#公開の場所)を参照。
 
@@ -216,11 +216,11 @@ PWA は独立したウィンドウで開き、初回のキャッシュ作成後�
 
 ### manifest とアイコン
 
-manifest は public/manifest.webmanifest。`npm run icons` で、app/web/tools/packaging/gen-icons.ts が Playwright の Chromium を使って各サイズの画像を書き出す。
+manifest は public/manifest.webmanifest。`npm run icons` で、packages/branding/bluut/ の原本から Playwright の Chromium と共通の生成処理で各サイズの画像を書き出す。
 
 [Chrome 144 以降のアイコン更新](https://developer.chrome.com/blog/improvements-to-web-app-updates)に対応するため、ビルド時にアプリとファイルの各アイコンの URL に画像の SHA-256 の先頭12桁を付ける。画像が変わったときだけ URL が変わる。Service Worker はこの URL でも画像をキャッシュする。インストール済みのアプリでは、新しいアイコンの適用に利用者の確認が必要な場合がある。
 
-| アイコン | 元 | 使うところ |
+| アイコン | 配布用 SVG | 使うところ |
 | --- | --- | --- |
 | アプリ | public/icon.svg | タブ・紹介ページ・ハンドブック。192・512px の PNG は PWA、180px は iPhone のホーム画面 |
 | ファイル | public/file-icon.svg | .bluut のファイル。256・512px の PNG を、file_handlers の icons に書く |

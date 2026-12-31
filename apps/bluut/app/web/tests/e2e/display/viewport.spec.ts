@@ -28,7 +28,7 @@ test("幅390pxでも操作の検索ボタンと先頭セル全体が見える", 
   expect((await search.boundingBox())!.height).toBeLessThanOrEqual(48);
   // 初回の自動復旧の通知が届く前に判定すると、表示倍率のはみ出しを見逃す。
   const notice = page.getByTestId("notice");
-  await expect(notice).toHaveAttribute("title", /自動復旧/);
+  await expect(notice).toHaveAttribute("data-hint", /自動復旧/);
   await expect(notice).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".zoom-control")).toBeInViewport({ ratio: 1 });
   const space = await page.evaluate(() => {

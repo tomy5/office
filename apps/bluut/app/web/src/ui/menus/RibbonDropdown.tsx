@@ -130,7 +130,7 @@ export function RibbonDropdown<T extends string>({
         name={label}
         reason={disabledReason}
         className={`ribbon-button${open ? " pressed" : ""}`}
-        title={title}
+        data-hint={title}
         aria-description={disabledReason ?? description}
         aria-haspopup="menu"
         aria-expanded={open}

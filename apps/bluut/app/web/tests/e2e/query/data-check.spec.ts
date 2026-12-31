@@ -63,7 +63,7 @@ async function hoverIssue(page: Page, col: number, issue: keyof typeof issueTitl
     // 数式を確定すると列幅が変わることがあるので、現在の位置を使う。
     const rect = await page.evaluate(c => window.__bluut!.grid!.headerScreenRect(c)!, col);
     await page.mouse.move((rect.left + rect.right) / 2 + offset, rect.top + CHECK_HEIGHT / 2);
-    return grid.getAttribute("title");
+    return grid.getAttribute("data-hint");
   }).toBe(issueTitles[issue]);
 }
 
@@ -163,7 +163,7 @@ test("点の真下の列番号を押すと、診断を開かず列全体を選�
   const rect = await page.evaluate(() => window.__bluut!.grid!.headerScreenRect(1)!);
   await page.mouse.click((rect.left + rect.right) / 2, rect.top + COLUMN_NUMBER_Y);
   await expect(menu(page)).toBeHidden();
-  await expect(gridCanvas(page)).not.toHaveAttribute("title", issueTitles.duplicate);
+  await expect(gridCanvas(page)).not.toHaveAttribute("data-hint", issueTitles.duplicate);
   await expect.poll(() => page.evaluate(() => window.__bluut!.grid!.selection)).toEqual({
     axis: "column", anchor: { row: 0, col: 1 }, focus: { row: 4, col: 1 },
   });
@@ -415,7 +415,7 @@ test("不可視文字の件数を押すと、末尾の空白を保持したま�
   const hint = "TRIM関数で文字列の両端から削除される空白・タブ・改行などを検出します";
   const edgeSpace = menu(page).getByRole("button", { name: /不可視文字の 1 行を見る/ });
   await expect(edgeSpace).toHaveText(/不可視文字\s*1/);
-  await expect(edgeSpace).toHaveAttribute("title", hint);
+  await expect(edgeSpace).toHaveAttribute("data-hint", hint);
   await edgeSpace.click();
   await expect.poll(() => cellPaint(page, 0, 0)).toMatchObject({ background: "yellow" });
   await expect(menu(page)).toBeHidden();
@@ -424,7 +424,7 @@ test("不可視文字の件数を押すと、末尾の空白を保持したま�
   await clickCell(page, 0, 0);
   await page.keyboard.press("ControlOrMeta+Shift+KeyL");
   await expect(page.getByTestId("filter-kind").locator("option:checked")).toHaveText("不可視文字");
-  await expect(page.getByTestId("filter-kind")).toHaveAttribute("title", hint);
+  await expect(page.getByTestId("filter-kind")).toHaveAttribute("data-hint", hint);
 });
 
 test("空の件数を押すと、空のセルがある行に絞り込む。絞り込み中に開くと見えている行だけを数え、その列の数は押せない", async ({ page }) => {

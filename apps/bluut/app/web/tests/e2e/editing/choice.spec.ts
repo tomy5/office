@@ -72,8 +72,8 @@ test("型アイコンに空欄を除いた判定件数が出て、列の設定�
   const box = (await grid.boundingBox())!;
   const icon = await page.evaluate(() => window.__bluut!.grid!.typeIconBox(1)!);
   await page.mouse.move(box.x + icon.x + icon.width / 2, box.y + icon.y + icon.height / 2);
-  await expect(grid).toHaveAttribute("title", /選択肢 · 自動判定/);
-  await expect(grid).toHaveAttribute("title", /読み込み時に6件中3種類を検出/);
+  await expect(grid).toHaveAttribute("data-hint", /選択肢 · 自動判定/);
+  await expect(grid).toHaveAttribute("data-hint", /読み込み時に6件中3種類を検出/);
 
   const { x } = await cellCenter(page, 0, 1);
   await page.mouse.click(x, box.y + COLUMN_NAME_Y);
@@ -93,7 +93,7 @@ test("1,001行目まで含めた判定結果と元の値を表に表示する", 
   for (const [col, title] of [/読み込み時に1001件中3種類を検出/, /型：テキスト/].entries()) {
     const icon = await page.evaluate((c) => window.__bluut!.grid!.typeIconBox(c)!, col);
     await page.mouse.move(box.x + icon.x + icon.width / 2, box.y + icon.y + icon.height / 2);
-    await expect(grid).toHaveAttribute("title", title);
+    await expect(grid).toHaveAttribute("data-hint", title);
   }
   await clickCell(page, 0, 1);
   await page.keyboard.press("ControlOrMeta+End");
@@ -108,6 +108,10 @@ test("選択肢セルの右端を押すと全候補が開き、今の値と異�
   await page.mouse.click(x + cell.width / 2 - 13, y);
   const list = page.getByRole("listbox", { name: "選択肢" });
   await expect(list.getByRole("option")).toHaveText(["未着手", "対応中", "完了"]);
+  const bounds = (await list.boundingBox())!;
+  expect(bounds.width).toBeGreaterThan(0);
+  expect(bounds.height).toBeGreaterThan(0);
+  await list.screenshot({ path: test.info().outputPath("cell-choices.png") });
   await list.getByRole("option", { name: "完了" }).click();
   await expect(list).toBeHidden();
   await expect.poll(() => cellText(page, 0, 1)).toBe("完了");

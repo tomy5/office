@@ -3,10 +3,10 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 36px;
+  height: var(--office-action-height);
   padding: 0 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--office-radius);
   background: var(--subtle);
   font: inherit;
   color: var(--text);

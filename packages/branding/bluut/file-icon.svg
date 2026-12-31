@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Bluut (.bluut)">
+  <g stroke="#204F91" stroke-width="5" stroke-linejoin="round">
+    <path fill="#FFF" d="M28 7H77L110 40V111Q110 121 100 121H28Q18 121 18 111V17Q18 7 28 7Z"/>
+    <path fill="#B6E5FF" d="M77 7V32Q77 40 85 40H110Z"/>
+  </g>
+  <g transform="translate(33 45) scale(.484375)">
+    <linearGradient id="blue" x2="1" y2="1">
+      <stop stop-color="#568FCD"/>
+      <stop offset="1" stop-color="#204F91"/>
+    </linearGradient>
+    <rect width="128" height="128" rx="29" fill="url(#blue)"/>
+    <path fill="#B6E5FF" d="M84 66L98 58L105 62C119 69 116 85 104 91L64 110L16 86V75L64 98L100 80Q105 77 100 74L84 66Z"/>
+    <path fill="white" d="M16 41L64 17L105 37C119 44 116 60 104 66L64 85L16 61V48L64 71L100 54Q105 51 100 48L64 65Z"/>
+    <path fill="#3872AF" transform="matrix(1 -.5 1 .5 32 41)" d="M0 0H12V13H0ZM18 0H32V13H18ZM0 19H12V32H0ZM18 19H32V32H18Z"/>
+    <path fill="#83CBFC" d="M26 52.79L41 59.98V84L33.5 75L26 77Z"/>
+  </g>
+</svg>

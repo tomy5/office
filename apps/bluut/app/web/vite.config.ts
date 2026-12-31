@@ -1,3 +1,4 @@
+import { buildServiceWorker } from "@office/core/pwa-worker";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, cpSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -79,11 +80,15 @@ function serviceWorker(): Plugin {
       }
       this.emitFile({ type: "asset", fileName: manifestName, source: JSON.stringify(manifest, null, 2) });
       const files = [...new Set([...built, ...fromPublic, ...icons.map((icon) => icon.src)])].sort();
-      const version = createHash("sha256").update(files.join("\n")).digest("hex").slice(0, 12);
-      // 印（__PRECACHE__・__VERSION__）は sw.js の中に1つずつだけ書く
-      const source = readFileSync("src/pwa/sw.js", "utf-8")
-        .replace("__PRECACHE__", JSON.stringify(files))
-        .replace("__VERSION__", JSON.stringify(version));
+      // 空文字は設置先のトップページ。内容にハッシュが付かない public ファイルも更新の判定に含める。
+      const publicFiles = new Set(fromPublic);
+      const { source } = buildServiceWorker("src/pwa/sw.js", ["", ...files], (file) => {
+        const output = bundle[file || "index.html"];
+        if (output?.type === "asset") return output.source;
+        if (output?.type === "chunk") return output.code;
+        if (!file) return readFileSync("index.html");
+        if (publicFiles.has(file)) return readFileSync(join("public", file));
+      });
       this.emitFile({ type: "asset", fileName: "sw.js", source });
     },
   };
@@ -186,10 +191,10 @@ function contentSecurityPolicy(): Plugin {
  */
 function licensesText(): string {
   const lock = JSON.parse(readFileSync("package-lock.json", "utf-8")) as {
-    packages: Record<string, { version?: string; license?: string; dev?: boolean }>;
+    packages: Record<string, { version?: string; license?: string; dev?: boolean; link?: boolean }>;
   };
   const sections = Object.entries(lock.packages)
-    .filter(([path, info]) => path.startsWith("node_modules/") && !info.dev)
+    .filter(([path, info]) => path.startsWith("node_modules/") && !info.dev && !info.link)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([path, info]) => {
       const files = readdirSync(path)
@@ -199,8 +204,8 @@ function licensesText(): string {
       return [`${path.slice("node_modules/".length)} ${info.version}（${info.license}）`, "=".repeat(60), ...texts].join("\n\n");
     });
   const head = [
-    "Bluut",
-    "Copyright 2026 tomy5",
+    readFileSync("../../NOTICE", "utf-8").trim(),
+    readFileSync("../../LICENSE", "utf-8").trim(),
     "Apache License 2.0 で公開しています（https://www.apache.org/licenses/LICENSE-2.0）。",
     "",
     "Bluut には、次のライブラリ、アイコン、フォントが入っています。それぞれのライセンスの全文を載せます。",
@@ -268,6 +273,7 @@ export default defineConfig({
   // 置く場所のパスによらず動くよう、相対パスでビルドする（GitHub Pages の /bluut/ にも、社内のサーバーの
   // /tools/bluut/ のような途中のパスにも、同じビルドをそのまま置ける。2026-12-10）
   base: "./",
+  resolve: { dedupe: ["react", "react-dom"] },
   // licenses は serviceWorker より先に置く（licenses.txt も取り置く一覧に入れるため）
   plugins: [emitCompiler, resolveCompiler, react(), contentSecurityPolicy(), licenses(), serviceWorker(), introSite(appBuild.version)],
   worker: {

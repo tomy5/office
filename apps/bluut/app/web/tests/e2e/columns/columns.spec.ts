@@ -169,7 +169,7 @@ test("エラーは下の欄に出し、表をずらさない。「×」で閉じ
   await page.keyboard.press("Enter");
   const error = page.getByRole("contentinfo").getByRole("alert");
   await expect(error).toHaveText("同じ名前の列がすでにあります：「日付」");
-  await expect(error.locator(".statusbar-error-text")).toHaveAttribute("title", "同じ名前の列がすでにあります：「日付」");
+  await expect(error.locator(".statusbar-error-text")).toHaveAttribute("data-hint", "同じ名前の列がすでにあります：「日付」");
   // 表の上下の位置と高さは変わらない（幅は、見出しを押して開いた列の設定のパネルの分だけ変わる）
   const after = await gridBox();
   expect({ y: after.y, height: after.height }).toEqual({ y: before.y, height: before.height });
@@ -306,7 +306,7 @@ test("選択肢の色は、色の見本を押して選ぶ。キーボードで�
   const tokyo = panel.getByRole("button", { name: /^「東京」の色：/ });
   await expect(tokyo).toHaveAccessibleName("「東京」の色：青");
   await expect(tokyo).toHaveText("");
-  await expect(tokyo).not.toHaveAttribute("title");
+  await expect(tokyo).not.toHaveAttribute("data-hint");
 
   // マウス：押すと8色の見本が出て、今の色に印が付く。見本を押すとその色になり、窓を閉じる
   await tokyo.click();

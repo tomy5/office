@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { type FunctionSignature } from "../../shared/functionInfo";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { flushSync } from "react-dom";
@@ -504,7 +505,7 @@ function FormulaField({
           <button
             type="button"
             className="btn"
-            title={summary ? msg.columnPanel.clearSummaryTitle : msg.columnPanel.clearFormulaTitle}
+            data-hint={summary ? msg.columnPanel.clearSummaryTitle : msg.columnPanel.clearFormulaTitle}
             onClick={() =>
               void set_(null).then((problem) => {
                 setError(problem);
@@ -608,7 +609,7 @@ function FormatFields({ column, ops }: { column: ColumnMeta; ops: PanelOps }) {
   const decimalsSelect = (autoLabel: string, max: number) => (
     <label className="field">
       <span>{msg.columnPanel.decimals}</span>
-      <select
+      <OfficeSelect
         value={f.decimals === null ? "" : String(f.decimals)}
         onChange={(e) => set({ decimals: e.target.value === "" ? null : Number(e.target.value) })}
       >
@@ -618,7 +619,7 @@ function FormatFields({ column, ops }: { column: ColumnMeta; ops: PanelOps }) {
             {msg.columnPanel.digits(i)}
           </option>
         ))}
-      </select>
+      </OfficeSelect>
     </label>
   );
 
@@ -664,13 +665,13 @@ function FormatFields({ column, ops }: { column: ColumnMeta; ops: PanelOps }) {
           ) : (
             <label className="field">
               <span>{msg.columnPanel.currency}</span>
-              <select value={f.currency} onChange={(e) => set({ currency: e.target.value as CurrencyCode })}>
+              <OfficeSelect value={f.currency} onChange={(e) => set({ currency: e.target.value as CurrencyCode })}>
                 {(Object.keys(CURRENCIES) as CurrencyCode[]).map((code) => (
                   <option key={code} value={code}>
                     {CURRENCIES[code].label}
                   </option>
                 ))}
-              </select>
+              </OfficeSelect>
             </label>
           )}
           {decimalsSelect(msg.columnPanel.decimalsCurrency(CURRENCIES[f.currency].decimals), 4)}
@@ -682,7 +683,7 @@ function FormatFields({ column, ops }: { column: ColumnMeta; ops: PanelOps }) {
           <h3>{msg.numberFormat}</h3>
           <label className="field">
             <span>{msg.columnPanel.datePattern}</span>
-            <select value={f.datePattern} onChange={(e) => set({ datePattern: e.target.value as DatePattern })}>
+            <OfficeSelect value={f.datePattern} onChange={(e) => set({ datePattern: e.target.value as DatePattern })}>
               {DATE_PATTERN_GROUPS.map((g) => (
                 <optgroup key={g.label} label={g.label}>
                   {g.patterns.map((p) => (
@@ -692,7 +693,7 @@ function FormatFields({ column, ops }: { column: ColumnMeta; ops: PanelOps }) {
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </OfficeSelect>
           </label>
         </section>
       );
@@ -702,13 +703,13 @@ function FormatFields({ column, ops }: { column: ColumnMeta; ops: PanelOps }) {
           <h3>{msg.numberFormat}</h3>
           <label className="field">
             <span>{msg.columnPanel.timePattern}</span>
-            <select value={f.timePattern ?? DEFAULT_TIME_PATTERN} onChange={(e) => set({ timePattern: e.target.value as TimePattern })}>
+            <OfficeSelect value={f.timePattern ?? DEFAULT_TIME_PATTERN} onChange={(e) => set({ timePattern: e.target.value as TimePattern })}>
               {TIME_PATTERNS.map((p) => (
                 <option key={p} value={p}>
                   {DATETIME_EXAMPLES[p]}
                 </option>
               ))}
-            </select>
+            </OfficeSelect>
           </label>
         </section>
       );
@@ -718,7 +719,7 @@ function FormatFields({ column, ops }: { column: ColumnMeta; ops: PanelOps }) {
           <h3>{msg.numberFormat}</h3>
           <label className="field">
             <span>{msg.columnPanel.datetimePattern}</span>
-            <select
+            <OfficeSelect
               value={f.datetimePattern ?? DEFAULT_FORMAT.datetimePattern}
               onChange={(e) => set({ datetimePattern: e.target.value as DatetimePattern })}
             >
@@ -731,7 +732,7 @@ function FormatFields({ column, ops }: { column: ColumnMeta; ops: PanelOps }) {
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </OfficeSelect>
           </label>
         </section>
       );
@@ -788,7 +789,7 @@ function ChoiceEditor({ column, ops, autoColors }: { column: ColumnMeta; ops: Pa
       <div className="choice-heading">
         <h3>{msg.columnPanel.choices}</h3>
         <button type="button" className="btn icon" aria-label={msg.columnPanel.choiceHelp}
-          title={msg.columnPanel.choiceHelp} aria-expanded={showRules}
+          data-hint={msg.columnPanel.choiceHelp} aria-expanded={showRules}
           onClick={() => setShowRules(!showRules)}>
           <InfoIcon size={16} />
         </button>
@@ -818,7 +819,7 @@ function ChoiceEditor({ column, ops, autoColors }: { column: ColumnMeta; ops: Pa
           {error}
         </p>
       )}
-      <ActionButton name={msg.columnPanel.addChoice} reason={full} className="btn" title={full ?? undefined} onClick={add}>
+      <ActionButton name={msg.columnPanel.addChoice} reason={full} className="btn" data-hint={full ?? undefined} onClick={add}>
         {msg.columnPanel.addChoice}
       </ActionButton>
     </section>

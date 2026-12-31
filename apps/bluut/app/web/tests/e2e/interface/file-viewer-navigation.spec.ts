@@ -26,11 +26,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("ファイル名に開き方と取り込みの可否を表示する", async ({ page }) => {
-  const title = await entry(page, "商品.csv").getAttribute("title");
+  const title = await entry(page, "商品.csv").getAttribute("data-hint");
   expect.soft(title).toContain("ダブルクリック");
   expect.soft(title).toContain("Enter");
   expect.soft(title).toContain("ドラッグ");
-  expect(await entry(page, "記録.bluut").getAttribute("title")).toContain("取り込め");
+  expect(await entry(page, "記録.bluut").getAttribute("data-hint")).toContain("取り込め");
 });
 
 test.describe("タッチ操作", () => {

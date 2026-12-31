@@ -15,10 +15,19 @@
   flex-direction: column;
   width: min(480px, calc(100vw - 32px));
   max-height: calc(100vh - 64px);
-  border-radius: 8px;
+  border-radius: var(--office-dialog-radius);
   background: var(--surface);
   box-shadow: 0 12px 32px var(--shadow-strong);
 }
+
+dialog.modal {
+  padding: 0;
+  border: none;
+  color: var(--text);
+  margin: auto;
+}
+
+dialog.modal::backdrop { background: var(--backdrop); }
 
 .modal.wide {
   width: min(760px, calc(100vw - 32px));
@@ -49,11 +58,6 @@
 }
 
 .modal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
   padding: 10px 20px 16px;
 }
 
@@ -135,10 +139,9 @@
 .app-settings [role="tabpanel"] { grid-area: 1 / 2; }
 .app-settings [role="tabpanel"][inert] { visibility: hidden; }
 
-.app-settings label { min-height: 36px; }
 .app-settings label + label { margin-top: 4px; }
 
-.app-settings label,
+.app-settings label { padding: 4px 0; }
 .settings-recovery {
   display: flex;
   align-items: center;

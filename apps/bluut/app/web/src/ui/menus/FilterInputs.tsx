@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import type { ColumnMeta } from "../../shared/schema";
 import { RELATIVE_PERIODS, type FilterCondition, type RelativePeriod } from "../../shared/protocol";
 import { filterKindLabel } from "../filterLabels";
@@ -93,11 +94,11 @@ export function FilterInputs({ column, value, change }: {
   }
   if (value.kind === "relative") {
     const labels = msg.advancedFilter;
-    return <select className="filter-input" data-autofocus data-testid="filter-period"
+    return <OfficeSelect className="filter-input" data-autofocus data-testid="filter-period"
       aria-label={labels.relative} value={value.period}
       onChange={e => change({ kind: "relative", period: e.target.value as RelativePeriod })}>
       {RELATIVE_PERIODS.map(period => <option key={period} value={period}>{labels.periods[period]}</option>)}
-    </select>;
+    </OfficeSelect>;
   }
   if (value.kind === "range" || value.kind === "outside") {
     return (["min", "max"] as const).map(key => (

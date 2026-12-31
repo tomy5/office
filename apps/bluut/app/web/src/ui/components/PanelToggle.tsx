@@ -1,3 +1,4 @@
+import { PanelButton } from "@office/core/controls";
 import { msg } from "../../shared/i18n";
 import { withShortcut } from "../commands/shortcuts";
 import { PanelToggleIcon } from "./icons";
@@ -10,16 +11,15 @@ export function PanelToggle({ side, open, onToggle }: Props) {
     ? (open ? msg.app.sidebarClose : msg.app.sidebarOpen)
     : (open ? msg.app.panelCollapse : msg.app.panelExpand);
   return (
-    <button
-      type="button"
+    <PanelButton
       className="sidebar-toggle"
       data-testid={left ? "sidebar-toggle" : open ? "panel-collapse" : "panel-expand"}
-      aria-expanded={open}
-      aria-label={label}
-      title={withShortcut(label, left ? "toggleSidebar" : "togglePanelCollapsed")}
+      open={open}
+      label={label}
+      data-hint={withShortcut(label, left ? "toggleSidebar" : "togglePanelCollapsed")}
       onClick={onToggle}
     >
       <PanelToggleIcon pointLeft={left ? open : !open} size={16} />
-    </button>
+    </PanelButton>
   );
 }

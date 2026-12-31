@@ -1,176 +1,281 @@
 <p align="center">
-  <img src="site/images/icon.svg" width="128" height="128" alt="Vleet のアイコン">
+  <img src="site/images/icon.svg" width="128" height="128" alt="Vleet icon">
 </p>
 
 # Vleet
 
-Vleet は、Markdown を読みながら同じ画面で書き直せる ブラウザで使えるエディターです。手元のファイルやフォルダをそのまま開けます。
+**English** · [日本語](README.ja.md)
 
-[Web版を開く](https://tomy5.github.io/vleet/) — そのままブラウザで使えます。アプリとして起動したい場合は、同じページから PWA をインストールできます。
+Vleet is a browser-based Markdown editor. Open a file or folder on your device and edit the formatted text directly on the page. Switch to the Markdown source whenever you need it.
 
-## アプリとして使う（PWA）
+[Open Vleet](https://unhurriedhelix129.github.io/vleet/) · [Getting started handbook (Japanese)](https://unhurriedhelix129.github.io/vleet/docs/index.html) · [Development guide (Japanese)](docs/README.md)
 
-Web版の起動画面に「インストール」が表示されたら、押してブラウザの案内に従います。ブラウザのメニューからアプリとして追加することもできます。対応環境では、端末から Markdown ファイルを Vleet で開けます。
+[Editing](#editing) · [Files and folders](#files-and-folders) · [Saving and recovery](#saving-and-recovery) · [Word and PDF](#word-and-pdf) · [Version history](#version-history) · [Keyboard shortcuts](#keyboard-shortcuts) · [Privacy](#privacy)
 
-初回はオンラインで開き、編集画面右下の歯車で「オフラインで使用できます」と表示されるまで待ちます。オフラインでも編集、ブラウザ保存、PDF・Word 書き出しができます。ブラウザのデータを消すと、オフライン用のファイルやブラウザに保存した文書も消えることがあります。大切な文書はファイルにも保存してください。
+## Get started
 
-更新の準備ができたら、文書を保存して同じサイトの Vleet のタブとアプリをすべて閉じ、開き直してください。更新のために編集中の画面が自動で再読み込みされることはありません。
+Choose **New**, **Open file**, or **Open folder** on the home screen. You can also drop a file or folder onto the page. To look around without opening your own files, choose **Open sample**.
 
-## 編集画面
+The sample opens [Introduction to Markdown](site/samples/Markdown入門.md). The sample folder on the left also contains [Meeting notes](site/samples/議事録.md) and [Development notes](site/samples/開発メモ.md). The samples are in Japanese and reset each time you open them. Save a copy to keep your changes.
 
-![グラファイトのヘッダーとモノクロの編集画面。左にサンプルと目次、中央にMarkdown入門、右にスタイルが並ぶ](site/images/editor.jpg)
+Select the Vleet logo to return home and **Back to editor** to resume work. The handbook walks you through writing a short announcement, saving it, and sharing it as a PDF or Word document. You can also open it from **Settings**.
 
-**文字を選択して、右の「スタイル」で B を押すと、選んだ部分だけが太字になります。** 上の例では「今日の予定」の部分で試せます。
-
-- **文字の装飾**　太字、斜体、取り消し線、インラインコードを使えます。同じ範囲でもう一度押すと解除できます。
-- **タイトルと見出し**　行をクリックして「タイトル」か「見出し2〜6」を選びます。「本文」で解除できます。
-- **タイトルは文書に1つ**　すでにタイトル（見出し1）があるときは、別の行では選べません。既存の文書や手入力した見出しは自動で変更しません。
-- **行の書式**　箇条書き、番号付きリスト、引用、コードブロックは、カーソルのある行や選択した複数行に適用できます。
-- ヘッダー両端のボタンで、左のファイル・目次と右のスタイルを個別に開閉できます。通常幅では開閉状態を記憶します。幅の狭い画面ではパネルを重ねて表示します。
-- 左の**目次**で見出しを選ぶと、その位置まで移動します。
-- 右上の**プレビュー**をオフにすると、全文を Markdown 記法で編集できます。
-- **保存**の横にある矢印から、別の名前で保存できます。
-
-| 起動画面 | 原文表示（ダークモード） |
+| Home | Source view in dark mode |
 | --- | --- |
-| ![新規作成、ファイル・フォルダの選択、サンプルを開くボタンがある起動画面](site/images/home.jpg) | ![プレビューをオフにして、同じMarkdown入門の見出しやコードの記法を表示した画面](site/images/source.jpg) |
+| ![Home screen with buttons to create a document, open files or folders, and try a sample](site/images/home.jpg) | ![The sample with Markdown headings and code fences visible](site/images/source.jpg) |
 
-起動画面と編集画面の右上にある月・太陽のボタンで、ライトモードとダークモードを切り替えられます。選んだモードはこのブラウザに保存されます。
+Use the moon or sun button to change themes. Vleet remembers your choice in this browser. To change the interface language, close all document tabs and use the language menu on the home screen. Vleet supports English, Japanese, Simplified Chinese, Korean, German, French, Italian, and Spanish. Some messages still appear in Japanese.
 
-## 旧拡張機能からの移行
+### Install Vleet and work offline
 
-拡張機能版の開発と配布は終了しました。**ブラウザ内に保存した文書は自動では移りません。移行を確認するまで旧拡張機能を削除しないでください。**
+Select **Install** on the home screen if available, or install the web app from your browser menu. On supported systems, you can open Markdown files directly in the installed app.
 
-1. 旧拡張機能で未保存のタブと「ブラウザに保存した文書」を確認し、必要な文書を「名前を付けて保存」で端末に Markdown ファイルとして保存します。
-2. Web版または PWA で保存したファイルを開き、内容を確認します。端末に保存済みのファイルは直接開けます。
-3. ブラウザ内にも残したい文書は、新しい画面で「ブラウザに保存」を選びます。
+Open Vleet online first. Check the gear menu at the bottom right of the editor and wait until it reports that Vleet is available offline. You can then edit, save in the browser, and export to PDF or Word without a connection. **Keep important documents on your device too.** Clearing site data can remove documents and offline files.
 
-旧版をソースから読み込んでいた場合、最後の拡張機能のファイルは Git のコミット `5ee5800` の `extension/` にあります。登録済みのフォルダを復元する際は、同じブラウザプロファイルと元の読み込み先を維持してください。Git から個人の文書を復元することはできません。
+When an update is ready, save your work, close all Vleet tabs and app windows for that site, and reopen Vleet. Updates never reload the editor while you work.
 
-## 起動画面
+### Moving from the old extension
 
-「新規作成」「ファイルを開く」「フォルダを開く」から作業を始めます。ファイルやフォルダを直接ドロップすることもできます。編集画面左上の Vleet ロゴで起動画面に戻ります。「編集に戻る」で開いているタブに戻れます。
+Development and distribution of the browser extension have ended. **Documents stored in the extension do not transfer automatically. Keep the extension installed until you verify your copies.**
 
-### ファイルタブ
+1. Check unsaved tabs and documents stored in the extension. Use **Save as** to save each document you need as a Markdown file on your device.
+2. Open each file in the web app or installed app and check its contents. You can open existing local files directly.
+3. Choose **Save in browser** if you also want a browser copy.
 
-「開く」で複数のファイルを選択するか、フォルダツリーからファイルを選ぶと、画面上部にタブが並びます。タブ横の「＋」を押すか、タブ列の余白をダブルクリックすると、新規文書を追加できます。
+If you loaded the extension from source, the last version is in `extension/` at commit `5ee5800`. Restore it using the original browser profile and directory. Git can recover the extension code, not your personal documents.
 
-- タブ列の右端の矢印で、入力や書式の変更を「元に戻す」「やり直す」ことができます。元に戻した後で新しい編集をすると、やり直しの履歴は消えます。
-- タブを切り替えても編集中の本文、カーソル位置、スクロール位置、元に戻す履歴を保持します。プレビュー設定は共通です。
-- 保存と書き出しは選択中のタブに適用します。未保存のタブには `*` が付き、「×」で閉じる前に確認します。
-- タブにフォーカスがあるときは左右キーで移動し、Delete または Backspace で閉じます。最後のタブを閉じると起動画面に戻ります。
-- タブの状態はページを開いている間だけ保持します。再読み込みや終了の前に各文書を保存してください。
+## Editing
 
-**「サンプルを開く」** を押すと、[Markdown入門](site/samples/Markdown入門.md) をその場で編集できます。左の「サンプル」フォルダから [議事録](site/samples/議事録.md) や [開発メモ](site/samples/開発メモ.md) も開けます。画面が狭い場合は左上のサイドバーを開いてください。サンプルは開くたびに元の状態に戻ります。編集内容を残すにはファイルかブラウザに保存してください。
+![The editor with files and contents on the left, a formatted document in the middle, and styles on the right](site/images/editor.jpg)
 
-「最近開いた項目」にはブラウザが再アクセスに対応したファイルとフォルダが最大8件並びます。開き直す際にアクセス許可を求められることがあります。「履歴を消去」は一覧の記録だけを消し、元ファイルは残します。
+**Select a few words and press B under Styles.** Only the selected text becomes bold. Try it on “今日の予定” in the sample. Select part of the bold text and press B again to remove bold from just that part. Other formatting stays in place. One **Undo** reverses the change.
 
-## フォルダと文書を開く
+- **Text.** Use bold, italic, strikethrough, or inline code. Vleet places emphasis markers inside punctuation where necessary. For example, formatting `「重要」` in a Japanese sentence produces `これは「**重要**」です`.
+- **Headings.** Click a line and choose **Title** or a heading level from 2 to 6. Choose **Body** to remove the heading. The Styles panel allows one title per document. Existing or manually typed level-one headings are left intact.
+- **Blocks.** Apply a bulleted list, numbered list, quote, or code block to the current line or several selected lines. Add a language such as `javascript`, `python`, or `sql` to the opening code fence for syntax highlighting.
+- **Panels.** Toggle the left and right panels independently from the ends of the header. Drag a divider to resize a panel, or focus it with Tab and use the arrow keys. Vleet remembers open panels at regular widths. On narrow screens they overlay the document.
+- **Contents.** Choose a heading to jump to it. Drag it over the upper or lower half of another heading at the same level. The insertion line shows where the section, including its text and subheadings, will move. One **Undo** puts it back. Use **Fold / expand** to collapse or reveal a section.
 
-左側の「フォルダを開く」でフォルダを選択します。サイドバーが隠れている場合は左上のボタンで表示できます。ツリーのフォルダをクリックして展開し、ファイル名を選ぶと本文が開きます。フォルダのドラッグ＆ドロップにも対応します。
+### Preview and source
 
-対象は UTF-8 の `.md`、`.markdown`、`.mdown`、`.txt` です。ドットから始まる項目と node_modules は省きます。ファイルの追加や削除を反映するにはフォルダを開き直してください。
+In **Preview**, headings, bold, italic, and strikethrough stay formatted as you type. Type `#` at the start of a heading to move it one level deeper. Backspace moves it up one level. Backspace at the start of a title turns it into body text. If a title already exists, a level-two heading goes straight back to body text.
 
-## 編集と保存
+Select **Preview** at the top right to edit the raw Markdown. Select **Source** to return to formatted editing. Switching views leaves the saved text unchanged. Hold down a letter, number, or ASCII punctuation key to repeat it. During text composition, Vleet lets your input method handle the keystrokes.
 
-- 英数字や半角記号を長押しすると連続入力できます。日本語の変換中は IME の動作を優先します。
-- 「＋」で新規作成します。単独のファイルは「開く」やドラッグ＆ドロップでも開けます。
-- コードブロックの開始行に javascript、python、sql などの言語名を書くと、構文に合わせて文字の濃淡や太さ、傾きが変わります。
-- 「保存」は開いたファイルを更新します。新規文書では保存先を選択します。元のファイルを残すには、保存ボタン横のメニューから「名前を付けて保存」で別のファイルを選びます。
-- 直接書き込めない環境では保存先を選び直すか、ダウンロードします。ダウンロードの場合は完了を確認できないため、未保存表示が残ります。
-- ファイル名の `*` は未保存の変更を表します。自動保存はありません。別のアプリで元ファイルが変更された場合は上書きを止めます。編集内容は別名で保存してください。
+### Callouts
 
-### ショートカット
+Open **Callout** in the Styles panel and choose Note (blue), Tip (green), Important (purple), Warning (orange), or Caution (red). Start on a blank line or select text to include the entire selected lines. Place the cursor inside a callout to change its type or choose **Remove callout**.
 
-Vleet 内では右クリックメニューと、再読み込み・印刷・ページ内検索・ブックマークなどのブラウザ用ショートカットを抑えています。コピーや貼り付け、拡大縮小は使えます。ブラウザや OS が優先するキーは、そのまま動作することがあります。
+In source view, put `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, or `[!CAUTION]` on the first line of a block quote by itself. Leave a blank line between callouts. Markers inside code or nested quotes stay literal.
 
-ボタンにカーソルを合わせると、操作名と割り当てられたキーが表示されます。画面右下のキーボードボタンか ⌘ K（Windows は Ctrl K）で、書式や書き出しを含む一覧を開きます。一覧から操作を選んで実行することもできます。
+```markdown
+> [!WARNING]
+> Back up your files before you start.
+```
 
-| 操作 | Mac | Windows |
+Callout headings follow the interface language. Word and PDF exports use a light background, a colored left border, an icon, and a heading. Readers without GitHub-style callout support show a quote with its marker.
+
+### Tables and images
+
+Place the cursor on a blank line or in a table and choose **Edit table**. Select a cell to add, remove, or move rows and columns, or change column alignment. Choose **Apply** to update the Markdown. The table editor supports up to 30 columns and 200 body rows. Use source view for more complex delimiters. Column widths adapt to the content in the editor and in PDF and Word exports.
+
+Use **Insert image**, paste, or drag a PNG or JPEG into the editor to embed it in the source. The input limit is 8 MiB. After conversion, the longest side is at most 1,600 pixels and the embedded data can contain up to one million characters. Anyone receiving the Markdown also receives the embedded image. Some other editors cannot display embedded images. For large figures, use a relative path such as `![Diagram](assets/diagram.png)` and share the whole folder.
+
+## Files and folders
+
+Select **Open folder** or drop a folder into Vleet. Expand folders in the left panel and select a file to open it. Vleet reads UTF-8 files with the extensions `.md`, `.markdown`, `.mdown`, and `.txt`. It skips dotfiles, hidden directories beginning with a dot, and `node_modules`. Reopen the folder to see added or deleted files.
+
+**Recently opened** lists up to eight files and folders when the browser supports reopening them. You may need to grant access again. **Clear history** clears this list and keeps your files and saved documents.
+
+### Links and folder search
+
+Select text and choose **Edit link**. Link to a heading with `[Overview](#1-overview)` for a heading named “1. Overview”. Punctuation is removed, spaces become hyphens, and duplicate names get `-1`, `-2`, and so on. Vleet reports missing destinations.
+
+A link such as `[Next chapter](notes/Chapter%202.md#overview)` opens a heading in another document. Relative paths are limited to the folder you opened. After moving files, reopen the folder and update the paths.
+
+Press **Ctrl/⌘ Shift F** to search saved documents in the open folder and its subfolders. You can match case, use a regular expression, and filter by part of a path. Choose a result to jump to the match. Vleet displays up to 500 matches. Save pending edits before searching for them across files.
+
+### Find and replace
+
+Select the magnifying glass or press **Ctrl/⌘ F** to search the current document, including Markdown syntax. Selected text fills the search box. Press Enter for the next match, Shift Enter for the previous one, and Esc to close search.
+
+Open the replacement field with the arrow on the left. **Replace** changes one match. **Replace all** asks for confirmation and can be undone in one step.
+
+Use `Aa` to match case and `.*` for regular expressions. For example, replacing `第(\d+)章` with `Chapter $1` changes `第12章` to `Chapter 12`. In a regular expression replacement, `$&` inserts the whole match, `\n` a newline, and `\t` a tab. Plain searches treat these characters literally. Patterns are limited to 1,000 characters. Vleet stops nested repetitions or expressions that take too long.
+
+### Document tabs
+
+Open multiple files at once or choose them from the folder tree. Select **+** or double-click empty space on the tab bar to create a document. The arrows at the right of the bar undo and redo edits. Editing after an undo clears the redo history.
+
+- Switching tabs preserves the text, cursor, scroll position, and undo history of each document. All tabs share the editing mode. Save and export apply to the active tab.
+- Drag tabs to reorder them. With a tab focused, use Left or Right to move between tabs, Alt + Left or Right to reorder them, and Delete or Backspace to close one. Closing the last tab returns you home.
+- An asterisk marks unsaved changes. Vleet asks before closing an unsaved tab. The clock next to **+** or **Reopen closed tab** on the home screen restores the last ten closed tabs, newest first. Unsaved edits and undo history survive only while the page stays open. If the file is already open, Vleet restores a separate copy.
+
+## Saving and recovery
+
+**Save** updates the current file or asks where to save a new document. To keep the original, choose **Save as** from the arrow beside **Save** and pick a new filename. If your browser cannot write directly, you can select a destination again or download a copy. Vleet cannot verify a download, so the unsaved indicator remains.
+
+Vleet preserves existing LF and CRLF line endings, even in a mixed file. New lines use the first line ending found in the document.
+
+### External changes
+
+Vleet checks the original file before writing and again before completing a normal save. If it detects an external change, it stops. Reopen the document from the list to load the latest version. Switching tabs alone does not reload it. If there are unsaved edits, you can keep them or discard them and reload. This also applies to documents saved in the browser.
+
+Choose **Show changes** to review differences. To keep both versions, save your edits under a new name, open both documents, and choose **Compare documents**.
+
+> [!WARNING]
+> Some browsers empty an existing file as soon as you confirm replacement in **Save as**. Always use a new filename for a backup. If the selected file is open in another tab and becomes empty, Vleet tries to restore the last version loaded or saved by that tab and reports the result. External changes may be lost.
+
+### Save in browser
+
+Choose **Save in browser** from the save menu and enter a document name. Select the Vleet logo to return home. Reopen your work under **Documents in this browser**. Returning home refreshes the list and retains button focus when the list has not changed.
+
+- **Save** or Ctrl/⌘ S updates the browser copy without writing to the original local file.
+- **Save a copy in browser** creates a separate document. **Save as** writes a file to your device. Once that succeeds, subsequent saves go to that file.
+- To remove a document, select **Delete** beside its name and confirm. This also deletes the document’s browser-based version history.
+
+The installed app and web app share documents when they use the same browser profile and site storage. Separate browsers, devices, and local servers on different ports do not sync automatically. Clearing site data or ending private browsing can remove documents. Keep a file copy of important work.
+
+### Draft recovery
+
+Vleet backs up unsaved changes to IndexedDB roughly every 0.8 seconds. It leaves the original file and any saved browser copy untouched. After the previous session ends, use **Unsaved drafts** on the home screen to restore or discard a draft. Restored drafts open in new unsaved tabs with no destination attached.
+
+Each window and tab has its own draft, even for identical names. A successful save, undoing all unsaved changes, or explicitly closing a document tab removes the draft. Backups continue after download-only saves because Vleet cannot verify completion. The last few keystrokes may be missing after an abrupt exit. Storage limits and clearing site data can prevent recovery.
+
+### Restore a session
+
+After reloading, choose **Restore previous tabs** on the home screen. Vleet tries to restore tab order, the active tab, selections, and scroll positions from the same browser tab. It opens the latest browser copies, reads accessible recent files from disk, and restores available unsaved drafts separately. It never writes drafts back to the original locations automatically.
+
+Session references live in `sessionStorage`. Restoration may be incomplete if the browser discarded the session, access needs to be granted again, or edits were not backed up in time. Check **Unsaved drafts** as well. Reloading clears undo history.
+
+## Word and PDF
+
+Open the arrow beside **Save** and choose an export format. Both formats include the entire current document, including unsaved edits, in either editing mode. **Save the Markdown separately** to keep those edits in the source file.
+
+- **Save as Word** downloads an editable `.docx` file. Fonts and page breaks may vary by viewer.
+- **Save as PDF** downloads an A4 `.pdf` directly. To print the whole document instead, press Ctrl/⌘ P in the editor. Printing is disabled on the home screen and in dialogs.
+
+**Include contents** is on by default for both formats. Turn it off in the save menu to omit the table of contents. Vleet skips it when the title is the only heading. Chapters appear in bold, subsections are indented, and dotted lines lead to page numbers. Select a heading or page number to jump to the section. Level-two headings have a fine underline and code blocks have a light gray background. The table of contents reflects the headings at export time and stays out of the Markdown.
+
+Word uses cross-reference fields for page numbers. The initial numbers are estimates. If pagination changes, select the whole document in desktop Word and update the fields.
+
+Both exports run locally and support PNG and JPEG images. If an image cannot be loaded or appears inside a heading, table, link, or formatted span, you can continue with its description or cancel.
+
+PDF export includes fallback glyphs for circled numbers, arrows, box drawing, and characters such as 髙, 﨑, and 𠮷. Box drawing in code uses a monospace font. If any characters are unsupported, including some emoji, Vleet lists them before export. Cancel to edit the text or continue knowing those characters may be missing.
+
+### Fonts
+
+Open **Settings** with the gear at the bottom right. Choose **Serif** or **Sans serif** separately for headings and body text, then select **Apply**. **Cancel** or Esc discards changes. The defaults are serif headings and sans-serif body text. Preferences apply to all tabs in this browser without changing the Markdown.
+
+Word and PDF use the heading font for the title, headings, and contents title. Body text and contents entries use the body font. Latin letters and numbers in code blocks stay monospaced. Word embeds regular and bold fonts, so even a short document can be several megabytes. Viewers that do not support embedded fonts may substitute other fonts.
+
+Vleet bundles Zen Kaku Gothic New for sans serif, Zen Old Mincho for serif, Outfit Bold for the logo, Inter for Latin interface text, and JetBrains Mono for Latin text in code and source view. No font installation or external font service is required. Emoji and missing glyphs depend on your system.
+
+## Version history
+
+Vleet uses Git to keep versions of a document. **Saving and recording a version are separate actions.** Local history works offline.
+
+### Documents saved in the browser
+
+Open a saved document and choose **Version history → Start version history**. Follow steps 3–5 below to record, compare, and restore versions.
+
+The document lives in IndexedDB. Each document has its own Git history in the browser’s Origin Private File System (OPFS). Saving a copy under another name starts without the original history. **Deleting a browser document deletes its history too.** Check the name before confirming. Choose **Cancel** or press Esc to keep it. Clearing site data or browser storage cleanup can also remove history.
+
+Use a dedicated GitHub branch for each browser document. On another device, save an empty browser document with the same name, start version history, and pull before making the first commit. For a different filename or a history containing multiple documents, use a folder instead.
+
+### Local folders
+
+1. In Chrome or Edge, choose **Open folder** and select a document. For an existing repository, open the folder containing `.git`.
+2. Open **Version history** in the left panel. To create a repository, choose **Start version history** and grant write access.
+3. Enter a message such as “First draft” or “Revise conclusion” and choose **Commit changes**. If needed, choose **Save and commit** to save first. Only the current document is committed.
+4. Select a version to compare it with the current editor text. Use **Compare to** to compare two earlier versions. A plus sign marks added lines and a minus sign marks removed lines.
+5. Choose **Restore selected version** to put the selected text back in the editor. The file on disk stays unchanged until you save. You can undo the restoration.
+
+Versions are numbered from 1 in chronological order and shown newest first. Timestamps use your device’s local time, for example `2026-12-28 14:35`. Numbers may change after combining versions or switching branches.
+
+To combine recent commits, choose **Combine last 2** or another available count, enter a message, and select **Combine**. Only consecutive commits at the tip of the branch that changed this document alone qualify. You cannot cross a merge. The original commits remain on a `vleet-backup-…` branch accessible with standard Git. **Combine before pushing. Rewriting shared history causes branches to diverge.**
+
+History follows the first parent of the current branch and tracks the same file path. Commits use `Vleet <vleet@localhost>` as the author. Vleet supports regular Git working directories with SHA-1 and a version 2 index. Finish other Git operations and resolve any staged changes first. Do not run another Git operation in the same folder at the same time. Samples and read-only folders are excluded. Deleting a file does not erase old versions from Git.
+
+### Sync with GitHub
+
+After starting version history, open **Version history → GitHub** and enter the owner, repository, and remote branch. You do not need to install Git.
+
+- **Prepare the repository.** GitHub needs at least one branch. Initialize a new repository with a README. If you already have local commits, push them to a new branch such as `vleet`.
+- **Push.** Record a version, choose **Push**, and check the repository’s visibility and the number of commits. The upload can include other files on the branch, previously deleted content, and author information.
+- **Pull.** On another device, start version history in an empty folder, enter the same destination, and choose **Pull**. Pull before editing, then commit and push your changes.
+- **Authenticate.** Public pulls need no token. Otherwise use a fine-grained personal access token restricted to the repository. Grant **Contents** read access for pulls or read and write access for pushes. Vleet does not store the token.
+
+Vleet supports linear document history. Pull can update regular Markdown and text documents. Vleet stops on diverging history, mismatched commit IDs, signatures, or unsupported merges. Use standard Git to reconcile branches.
+
+## Keyboard shortcuts
+
+Hover over a button to see its action and shortcut. Press Ctrl/⌘ K or use the keyboard button at the bottom right to search for commands such as “Bold”, “Heading”, or “PDF”. Use Up and Down to choose one, Enter to run it, and Esc to close the list. Select text first when applying a style.
+
+Vleet suppresses the browser context menu and some shortcuts for reload, find, and bookmarks. Copy, paste, and zoom remain available. Your browser or operating system may reserve some keys.
+
+| Action | Mac | Windows |
 | --- | --- | --- |
-| 元に戻す | ⌘ Z | Ctrl Z |
-| やり直す | ⌘ Shift Z | Ctrl Y または Ctrl Shift Z |
-| タブを追加 | ⌘ ⌥ T | Ctrl Alt T |
-| 前／次のタブ | ⌘ ⌥ ↑／↓ | Ctrl Alt ↑／↓ |
-| タブを左／右へ移動 | ⌘ ⌥ Shift ↑／↓ | Ctrl Alt Shift ↑／↓ |
-| タブを閉じる | ⌘ ⌥ ⌫ | Ctrl Alt Backspace |
-| 左／右パネルの開閉 | ⌘ ⌥ 1／2 | Ctrl Alt 1／2 |
-| フォルダを開く | ⌘ ⌥ O | Ctrl Alt O |
-| ブラウザに保存 | ⌘ ⌥ S | Ctrl Alt S |
-| 新しい段落（本文に空行を挿入） | Enter | Enter |
-| 段落内で改行 | Shift Enter | Shift Enter |
-| 行をインデント | Tab | Tab |
-| インデントを解除 | Shift Tab | Shift Tab |
-| ライト・ダーク切替 | Control Shift L | Ctrl Shift L |
-| 開く | ⌘ O | Ctrl O |
-| プレビューのオン・オフ | ⌘ Enter | Ctrl Enter |
-| 保存 | ⌘ S | Ctrl S |
-| 名前を付けて保存 | ⌘ Shift S | Ctrl Shift S |
+| Find | ⌘ F | Ctrl F |
+| Toggle replace | ⌘ ⌥ F | Ctrl H |
+| Next / previous match | ⌘ G / ⌘ Shift G | F3 / Shift F3 |
+| Replace all from the replacement field | ⌘ Enter | Ctrl Enter |
+| Reopen closed tab | ⌘ ⌥ Shift T | Ctrl Alt Shift T |
+| Undo | ⌘ Z | Ctrl Z |
+| Redo | ⌘ Shift Z | Ctrl Y or Ctrl Shift Z |
+| New tab | ⌘ ⌥ T | Ctrl Alt T |
+| Previous / next tab | ⌘ ⌥ ↑ / ↓ | Ctrl Alt ↑ / ↓ |
+| Move tab left / right | ⌘ ⌥ Shift ↑ / ↓ | Ctrl Alt Shift ↑ / ↓ |
+| Close tab | ⌘ ⌥ Delete (⌫) | Ctrl Alt Backspace |
+| Toggle left / right panel | ⌘ ⌥ 1 / 2 | Ctrl Alt 1 / 2 |
+| Open folder | ⌘ ⌥ O | Ctrl Alt O |
+| Save in browser | ⌘ ⌥ S | Ctrl Alt S |
+| New paragraph | Enter | Enter |
+| Line break in a paragraph | Shift Enter | Shift Enter |
+| Indent | Tab | Tab |
+| Outdent | Shift Tab | Shift Tab |
+| Toggle light and dark mode | Control Shift L | Ctrl Shift L |
+| Open file | ⌘ O | Ctrl O |
+| Toggle preview and source | ⌘ Enter | Ctrl Enter |
+| Save | ⌘ S | Ctrl S |
+| Save as | ⌘ Shift S | Ctrl Shift S |
 
-本文で Enter を押すと、空行を挟んで次の段落を始めます。Shift＋Enter は行末に半角スペースを2つ付けて改行し、同じ段落を続けます。
+In body text, Enter inserts a blank line between paragraphs. Shift Enter adds two trailing spaces and a line break within the paragraph. Indentation carries over to the next line. In a list, Enter starts the next item and Shift Enter continues the current one. In a code block, both keys start an indented line.
 
-Tab と Shift＋Tab は、カーソルの位置や選択した行に合わせて動作します。
-
-| 場所 | Tab | Shift＋Tab |
+| Context | Tab | Shift Tab |
 | --- | --- | --- |
-| 本文 | 行頭に全角スペースを1つ追加 | 行頭の全角スペースを1つ削除 |
-| 箇条書き・番号付きリスト | 直前の項目の下に入れる | 1階層上に戻す |
-| コードブロック | タブ文字を挿入 | 字下げを1段戻す |
+| Body text | Add one full-width space at the start of the line | Remove one leading full-width space |
+| Bulleted or numbered list | Nest under the previous item | Move up one level |
+| Code block | Insert a tab character | Remove one level of indentation |
 
-本文の字下げは改行後も引き継ぎます。リストでは Enter で次の項目、Shift＋Enter で同じ項目の続きを書けます。コードブロックではどちらも1行改行して字下げを引き継ぎます。エディターからフォーカスを移すには Esc の直後に Tab を押します。
+These actions apply to the current line or selected lines. Press Esc followed by Tab to move focus out of the editor. Vleet preserves existing tab characters. Markdown may interpret a leading tab as a code block. To indent a paragraph instead, remove the leading tab and press Tab in body text.
 
-以前のバージョンで保存したタブ文字は自動変換しません。段落の先頭にタブがあると Markdown の規則でコードブロックになる場合があります。本文に戻すには行頭のタブを取り除いてから Tab で字下げしてください。
+## Privacy
 
-## ブラウザに保存
+Vleet processes documents in your browser. Saved browser documents and drafts use IndexedDB. Recent items store file or folder handles, identifiers, and timestamps. Vleet does not request access to your browsing history or other pages.
 
-「保存」の横の矢印から「ブラウザに保存」を選び、文書名を入力します。左上の Vleet ロゴで起動画面に戻ると、「ブラウザに保存した文書」から再び開けます。履歴を消去しても文書は残ります。
+Raw HTML appears as text. Vleet does not fetch remote images automatically. External links open when you click them. Relative paths stay within the selected folder. See [GitHub sync](#sync-with-github) for what you share when pushing a branch.
 
-- 「ブラウザ内」と表示されている文書は「保存」または ⌘ S / Ctrl S で更新します。元のローカルファイルには書き込みません。
-- 「ブラウザに別名で保存」で複製できます。「名前を付けて保存」で端末のファイルにも保存できます。ファイルへの書き込みが完了すると、以後の保存先はそのファイルになります。
-- 起動画面で各文書の「削除」を押し、確認すると削除できます。
+[Local data and how to remove it](../../.github/PRIVACY.md) · [Security policy](../../.github/SECURITY.md) · [Report a vulnerability privately](https://github.com/unhurriedhelix129/vleet/security/advisories/new)
 
-同じブラウザプロファイルで同じサイトの保存領域を使う場合、Web版と PWA で文書を共有できます。別のブラウザや端末、別のポートで動くローカル版には同期されません。サイトデータの消去やプライベートブラウズの終了などで失われる場合があるため、大切な文書はファイルにも保存してください。
+## Development
 
-## Word・PDF で保存
+See the [development, testing, and release guide](docs/README.md) for setup instructions.
 
-「保存」の横の矢印から形式を選びます。プレビューのオン・オフにかかわらず、編集中の文書全体を整形して書き出します。元の Markdown は上書きされません。未保存の編集を Markdown にも残すには、別途「保存」を押してください。
-
-- **Word で保存** を選ぶと、Word で編集できる `.docx` ファイルをダウンロードします。フォントや改ページ位置は Word の環境によって変わります。
-- **PDF で保存** を選ぶと、印刷画面を開かずに A4 サイズの `.pdf` ファイルをダウンロードします。印刷する場合は ⌘ P または Ctrl P を使います。
-
-**「目次を付ける」** は Word と PDF 共通で、初期状態はオンです。目次が不要なときは、保存メニューでチェックを外してから形式を選びます。オンでもタイトル以外に見出しがない場合は目次を追加しません。
-
-Word と PDF は章を太字、小見出しを字下げで示し、見出しから右端のページ番号まで薄い点線を引きます。章名やページ番号から本文に移動できます。Word と PDF では見出し2に薄い下線が入り、コードブロック全体に薄いグレーの背景が付きます。目次の見出しは書き出し時点の内容で、元の Markdown には追加されません。
-
-Word のページ番号には見出しを参照するフィールドを使います。書き出し時の番号は推定値です。閲覧アプリやフォントによって改ページが変わるため、番号が合わない場合はデスクトップ版 Word で文書全体を選択してフィールドを更新してください。
-
-どちらも端末内で処理し、画像はプレビューと同じく説明文として出力します。
-
-## データの扱い
-
-文書はブラウザ内で処理します。「ブラウザに保存」を選んだ文書の本文は IndexedDB に保存します。最近開いた項目の履歴にはファイルやフォルダへの参照と日時だけを記録します。閲覧中のページや履歴へのアクセス権限は要求しません。
-HTML は文字として表示し、画像は説明文のみ表示します。外部リンクはクリックしたときに開きます。相対パスで別のファイルを開く機能はありません。
-
-## フォント
-
-編集画面の右下にある歯車から「設定」を開き、見出しと本文にそれぞれ **ゴシック体** または **明朝体** を選んで「適用」を押します。「キャンセル」または Esc で変更を破棄できます。初期設定は見出しが明朝体、本文がゴシック体です。選択はブラウザに保存され、全タブに反映されます。Markdown ファイルの内容は変わりません。
-
-PDF・Word で保存すると、タイトル、見出し、目次の表題には見出しの書体を、本文や目次の各項目には本文の書体を使います。コードブロックの英数字は等幅のままです。Word には選んだ書体の標準と太字を埋め込むため、短い文書でも数 MB になります。埋め込み書体に対応していない閲覧環境では、代替フォントで表示される場合があります。
-
-ゴシック体には Zen Kaku Gothic New、明朝体には Zen Old Mincho を使います。ロゴは Outfit Bold、画面の標準の英数字は Inter、コードと Markdown 原文の英数字は JetBrains Mono です。書体はすべて同梱しており、インストールや外部配信サービスへの接続は不要です。絵文字や同梱書体にない文字の表示は環境によって変わります。
-
-## フォルダ構成
-
-| フォルダ | 内容 |
+| Directory | Contents |
 | --- | --- |
-| `app/web/public/` | 共通の HTML、CSS、背景画像、ライセンス |
-| `app/web/src/` | エディター、画面操作、文書の保存と書き出し |
-| `app/web/pwa/` | マニフェスト、インストール処理、オフライン用サービスワーカー |
-| `app/web/tools/` | サイト、アイコン、フォントの生成 |
-| `app/web/tests/` | 自動テストとブラウザでの確認用ページ |
-| `site/images/` | アイコンの原本と README 用の画面写真 |
-| `site/samples/` | 同梱する Markdown 文書 |
-| `docs/` | 開発・検証・公開の手順 |
-| `app/web/dist/` | Web版と PWA の共通配布先（生成物） |
+| `app/web/public/` | HTML, CSS, images, and licenses |
+| `app/web/src/` | Editor, interface, storage, and export |
+| `app/web/pwa/` | Manifest, installation, and offline service worker |
+| `app/web/tools/` | Site, icon, and font generation |
+| `app/web/tests/` | Automated tests and browser test pages |
+| `app/web/e2e/` | Playwright browser tests |
+| `site/handbook/` | Getting started guide |
+| `site/images/` | App icon and README screenshots |
+| `site/samples/` | Bundled Markdown documents |
+| `docs/` | Development, verification, and release instructions |
+| `app/web/dist/` | Generated distribution for the web and installed app |
 
-[開発・テスト・公開の手順](docs/README.md)
+## License
+
+Vleet is available under the [Apache License 2.0](../../LICENSE). You can also read the [copyright notices](NOTICE) and bundled library and font licenses offline under **Settings → Licenses**.

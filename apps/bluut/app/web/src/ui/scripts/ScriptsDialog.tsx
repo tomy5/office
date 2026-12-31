@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { msg } from "../../shared/i18n";
 import type { RecoveryDraft } from "../../shared/recovery";
@@ -296,7 +297,7 @@ export function ScriptsDialog({ initialDraft, onDraft, windowState, tables, mode
       <div className="macro-debug">
         <section className="macro-console" data-testid="macro-console" aria-label={debug.console}>
           <header><strong><MacroIcon kind="console" />{debug.console}</strong>
-            <button className="btn" disabled={!log || pending} aria-label={debug.clearLog} title={debug.clearLog} onClick={() => setLog(null)}><MacroIcon kind="clearLog" size={16} /></button>
+            <button className="btn" disabled={!log || pending} aria-label={debug.clearLog} data-hint={debug.clearLog} onClick={() => setLog(null)}><MacroIcon kind="clearLog" size={16} /></button>
           </header>
           <div>{log || debug.noLog}</div>
         </section>
@@ -323,27 +324,27 @@ export function ScriptsDialog({ initialDraft, onDraft, windowState, tables, mode
   const runLabel = paused ? debug.resume : t.run;
   const toolbar = (
     <div className="macro-tools">
-      <button className="btn primary" aria-label={runLabel} aria-keyshortcuts="F5" title={runLabel + " (F5)"}
+      <button className="btn primary" aria-label={runLabel} aria-keyshortcuts="F5" data-hint={runLabel + " (F5)"}
         disabled={!paused && !canRun} onClick={() => paused ? answer(true) : requestRun("F5")}>
         <MacroIcon kind="run" /><span>{runLabel}</span><kbd>F5</kbd>
       </button>
-      <button className="btn macro-stop" aria-label={debug.stop} aria-keyshortcuts="Shift+F5" title={debug.stop + " (Shift+F5)"}
+      <button className="btn macro-stop" aria-label={debug.stop} aria-keyshortcuts="Shift+F5" data-hint={debug.stop + " (Shift+F5)"}
         disabled={!paused} onClick={() => answer(false)}><MacroIcon kind="stop" /></button>
-      <button className="btn" aria-label={debug.over} aria-keyshortcuts="F10" title={debug.over + " (F10)"}
+      <button className="btn" aria-label={debug.over} aria-keyshortcuts="F10" data-hint={debug.over + " (F10)"}
         disabled={!paused && !canRun} onClick={() => requestRun("F10")}><MacroIcon kind="over" size={18} /><kbd>F10</kbd></button>
-      <button className="btn" aria-label={debug.into} aria-keyshortcuts="F11" title={debug.into + " (F11)"}
+      <button className="btn" aria-label={debug.into} aria-keyshortcuts="F11" data-hint={debug.into + " (F11)"}
         disabled={!paused && !canRun} onClick={() => requestRun("F11")}><MacroIcon kind="into" size={18} /><kbd>F11</kbd></button>
-      <button className="btn" aria-label={debug.out} aria-keyshortcuts="Shift+F11" title={debug.out + " (Shift+F11)"}
+      <button className="btn" aria-label={debug.out} aria-keyshortcuts="Shift+F11" data-hint={debug.out + " (Shift+F11)"}
         disabled={!paused} onClick={() => answer("out")}><MacroIcon kind="out" size={18} /><kbd>⇧F11</kbd></button>
       <button className="btn" disabled={locked || !breakpoints.length} aria-label={debug.clearPoints}
-        title={debug.clearPoints} onClick={() => setBreakpoints([])}><MacroIcon kind="clear" /></button>
-      <button className="btn macro-run-book" aria-label={debug.runBook} title={debug.runBook}
+        data-hint={debug.clearPoints} onClick={() => setBreakpoints([])}><MacroIcon kind="clear" /></button>
+      <button className="btn macro-run-book" aria-label={debug.runBook} data-hint={debug.runBook}
         disabled={!canRun} onClick={() => setPrompt("run")}><MacroIcon kind="book" /><span>{debug.runBook}</span></button>
-      <button className="btn macro-revert" disabled={locked || !dirty} title={debug.revert} aria-label={debug.revert}
+      <button className="btn macro-revert" disabled={locked || !dirty} data-hint={debug.revert} aria-label={debug.revert}
         onClick={() => setPrompt("revert")}><UndoIcon /></button>
-      <button className="btn" disabled={locked || !saved || dirty} title={t.remove} aria-label={t.remove}
+      <button className="btn" disabled={locked || !saved || dirty} data-hint={t.remove} aria-label={t.remove}
         onClick={() => setPrompt("remove")}><TrashIcon /></button>
-      <button className="btn macro-apply" title={t.apply + " · " + t.saveFormat} aria-label={t.apply}
+      <button className="btn macro-apply" data-hint={t.apply + " · " + t.saveFormat} aria-label={t.apply}
         disabled={locked || !canApply} onClick={() => void submit("apply")}><SaveIcon /><span>{t.apply}</span></button>
     </div>
   );
@@ -352,7 +353,7 @@ export function ScriptsDialog({ initialDraft, onDraft, windowState, tables, mode
       <aside className="macro-explorer" aria-label={t.choose}>
         <div className="sidebar-heading">
           <h2><MacroIcon kind="code" />{t.moduleHeading}</h2>
-          <button className="btn icon" title={t.create} aria-label={t.create} disabled={locked || dirty}
+          <button className="btn icon" data-hint={t.create} aria-label={t.create} disabled={locked || dirty}
             onClick={() => { select(-1); nameInput.current?.focus(); }}>
             <PlusIcon size={14} />
           </button>
@@ -360,7 +361,7 @@ export function ScriptsDialog({ initialDraft, onDraft, windowState, tables, mode
         <div className="macro-list">
           {scripts.macros.map((m, i) => (
             <button key={m.name} className={index === i ? "macro-item active" : "macro-item"}
-              title={m.name} disabled={locked || dirty} aria-current={index === i || undefined} onClick={() => select(i)}>
+              data-hint={m.name} disabled={locked || dirty} aria-current={index === i || undefined} onClick={() => select(i)}>
               <span>{m.name}</span>
             </button>
           ))}
@@ -371,22 +372,22 @@ export function ScriptsDialog({ initialDraft, onDraft, windowState, tables, mode
   );
   const body = (<>
       {macro && <div className="macro-file">
-        <select className="module-select" aria-label={t.choose} value={index} disabled={locked || dirty} onChange={e => select(Number(e.target.value))}>
+        <OfficeSelect className="module-select" aria-label={t.choose} value={index} disabled={locked || dirty} onChange={e => select(Number(e.target.value))}>
           <option value={-1}>{t.create}</option>
           {scripts.macros.map((m, i) => <option key={m.name} value={i}>{m.name}</option>)}
-        </select>
+        </OfficeSelect>
         <label>
           <MacroIcon kind="code" />
           <input ref={nameInput} data-testid="macro-name" aria-label={t.name} placeholder={t.name} value={name} readOnly={locked}
             onChange={e => { setEditedName(e.target.value); clearFeedback(); }} />
         </label>
-        {(entries.length > 1 || missingEntry) && <select className="macro-entry" aria-label={t.runEntry}
-          title={t.runEntry} value={missingEntry ? "" : entry} disabled={locked}
+        {(entries.length > 1 || missingEntry) && <OfficeSelect className="macro-entry" aria-label={t.runEntry}
+          data-hint={t.runEntry} value={missingEntry ? "" : entry} disabled={locked}
           onChange={e => { setSelectedEntry(e.target.value); clearFeedback(); setLog(null); }}>
           {missingEntry && <option value="" disabled>{t.runEntry}</option>}
           {entries.map(fn => <option key={fn} value={fn}>{fn}</option>)}
-        </select>}
-        <button className="btn" aria-label={debug.library} title={debug.library} disabled={locked} onClick={() => setLibrary(true)}>
+        </OfficeSelect>}
+        <button className="btn" aria-label={debug.library} data-hint={debug.library} disabled={locked} onClick={() => setLibrary(true)}>
           <MacroIcon kind="library" /><span>{debug.library}</span>
         </button>
       </div>}

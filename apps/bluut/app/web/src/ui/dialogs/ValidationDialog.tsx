@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { useEffect, useEffectEvent, useId, useMemo, useState } from "react";
 import { msg } from "../../shared/i18n";
 import type { ColumnMeta, InputRule } from "../../shared/schema";
@@ -86,14 +87,14 @@ export function ValidationDialog({
       <form id={formId} className="field" onSubmit={(event) => { event.preventDefault(); void save(draft); }} onChange={() => setError(null)}>
         <label className="field">
           <span>{labels.kind}</span>
-          <select value={kind} disabled={saving} onChange={(e) => setKind(e.target.value as InputRule["kind"])}>
+          <OfficeSelect value={kind} disabled={saving} onChange={(e) => setKind(e.target.value as InputRule["kind"])}>
             <option value="regex">{labels.regex}</option>
             <option value="contains">{labels.contains}</option>
             <option value="startsWith">{labels.startsWith}</option>
             <option value="endsWith">{labels.endsWith}</option>
             <option value="length">{labels.length}</option>
             {(column.type === "number" || column.type === "currency") && <option value="number">{labels.number}</option>}
-          </select>
+          </OfficeSelect>
         </label>
         {kind === "length" || kind === "number" ? (
           (["min", "max"] as const).map((bound) => (

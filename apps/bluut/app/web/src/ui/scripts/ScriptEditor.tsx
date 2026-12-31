@@ -216,7 +216,7 @@ export function ScriptEditor({ inputRef, onFunctions, formatRef, onEntries, addW
                 style={{ top: top(line), height: lineHeight }}
                 data-testid={`breakpoint-${line}`}
                 aria-label={debug.breakpoint(line)}
-                title={debug.hint}
+                data-hint={debug.hint}
                 aria-pressed={breakpoints.includes(line)}
                 aria-current={pausedLine === line ? "step" : undefined}
                 disabled={locked}
@@ -271,7 +271,7 @@ export function ScriptEditor({ inputRef, onFunctions, formatRef, onEntries, addW
         onCompositionStart={() => setComposing(true)}
         onCompositionEnd={() => setComposing(false)}
       />
-      {folded && <button className="script-folded" type="button" title={expandLabel}
+      {folded && <button className="script-folded" type="button" data-hint={expandLabel}
         onClick={() => { setFolded(false); input.current?.focus(); }}>{overview}</button>}
       {watchMenu && <button autoFocus type="button" className="btn watch-context" aria-label={debug.addWatch}
         style={{ left: `clamp(0px, ${watchMenu.x}px, 100% - 224px)`, top: `clamp(0px, ${watchMenu.y}px, 100% - 34px)` }}
@@ -303,15 +303,15 @@ export function ScriptEditor({ inputRef, onFunctions, formatRef, onEntries, addW
       )}
     </div>
       <div className="macro-position">
-        <button type="button" disabled={locked || composing} aria-label={completeLabel} title="Ctrl+Space"
+        <button type="button" disabled={locked || composing} aria-label={completeLabel} data-hint="Ctrl+Space"
           onMouseDown={e => e.preventDefault()} onClick={hints.complete}><MacroIcon kind="complete" size={14} />{completeLabel} <kbd>Ctrl+Space</kbd></button>
-        <button type="button" onClick={find} aria-label={msg.find.placeholder} title={msg.find.placeholder}><SearchIcon size={14}/>{msg.find.placeholder}</button>
+        <button type="button" onClick={find} aria-label={msg.find.placeholder} data-hint={msg.find.placeholder}><SearchIcon size={14}/>{msg.find.placeholder}</button>
         <button type="button" disabled={locked || composing} onClick={() => void format()}>
           <MacroIcon kind="code" size={14} />{formatLabel}</button>
         <button type="button" disabled={!hints.folds.length || locked || composing}
           onClick={() => { hints.dismiss(); setFolded(!folded); }}>
           <MacroIcon kind="stack" size={14} />{folded ? expandLabel : foldLabel}</button>
-        {!folded && hints.signature && <code data-testid="script-signature" title={hints.signature}>{hints.signature}</code>}
+        {!folded && hints.signature && <code data-testid="script-signature" data-hint={hints.signature}>{hints.signature}</code>}
         <span data-testid="macro-position">{position}</span>
       </div>
     {diagnostics && createPortal(<>

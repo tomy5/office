@@ -1,5 +1,6 @@
 // 右クリックのメニューの項目（表・左サイドパネルのテーブル一覧）。App が描き直すたびに作り直す
 
+import { adjacentTabIndex } from "@office/core/tabs";
 import type { GridMenu } from "../../grid/gridTypes";
 import { msg } from "../../shared/i18n";
 import type { TableInfo } from "../../shared/protocol";
@@ -154,7 +155,10 @@ export function gridMenu(
 /** 左サイドパネルのテーブルのメニュー */
 export function tableMenuItems(tableId: string, { tables, tableListOps, groupAction }: { tables: TableInfo[]; groupAction: (target: TableInfo, action: "refresh" | "edit" | "detach") => void; tableListOps: ReturnType<typeof tableActions> }): MenuItem[] {
   const { startTableRename, duplicateTable, toggleReadOnly, moveTable, pickedTableList, deleteTables } = tableListOps;
-  const target = tables.find(t => t.id === tableId);
+  const index = tables.findIndex(t => t.id === tableId);
+  const target = tables[index];
+  const previous = adjacentTabIndex(index, tables.length, -1);
+  const next = adjacentTabIndex(index, tables.length, 1);
   const missing = tables.some(t => t.id === target?.group?.sourceId) ? null : msg.group.missing;
   const actions: MenuItem[] = target?.group ? [
     { kind: "item", label: msg.group.refresh, reason: missing, onSelect: () => groupAction(target, "refresh") },
@@ -172,13 +176,8 @@ export function tableMenuItems(tableId: string, { tables, tableListOps, groupAct
     ...actions,
     { kind: "item", label: msg.commands.duplicateTable, reason: tableListOps.tableLimitReason, onSelect: () => void duplicateTable(tableId) },
     { kind: "separator" },
-    ...(() => {
-      const index = tables.findIndex((t) => t.id === tableId);
-      return [
-        { kind: "item" as const, label: msg.app.moveUp, shortcut: formatShortcut(SHORTCUTS.moveTableUp), reason: index <= 0 ? msg.commands.reasons.topTable : null, onSelect: () => void moveTable(tableId, index - 1) },
-        { kind: "item" as const, label: msg.app.moveDown, shortcut: formatShortcut(SHORTCUTS.moveTableDown), reason: index >= tables.length - 1 ? msg.commands.reasons.bottomTable : null, onSelect: () => void moveTable(tableId, index + 1) },
-      ];
-    })(),
+    { kind: "item", label: msg.app.moveUp, shortcut: formatShortcut(SHORTCUTS.moveTableUp), reason: previous === null ? msg.commands.reasons.topTable : null, onSelect: () => { if (previous !== null) void moveTable(tableId, previous); } },
+    { kind: "item", label: msg.app.moveDown, shortcut: formatShortcut(SHORTCUTS.moveTableDown), reason: next === null ? msg.commands.reasons.bottomTable : null, onSelect: () => { if (next !== null) void moveTable(tableId, next); } },
     { kind: "separator" },
     {
       kind: "item",

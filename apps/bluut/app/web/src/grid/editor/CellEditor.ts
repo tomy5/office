@@ -151,7 +151,7 @@ export class CellEditor {
   applyLabels(): void {
     if (!this.textarea.hasAttribute("aria-label")) this.textarea.setAttribute("aria-label", msg.cellEditor.input);
     this.choiceButton.setAttribute("aria-label", msg.cellEditor.choices);
-    this.choiceButton.title = msg.cellEditor.choices;
+    this.choiceButton.dataset.hint = msg.cellEditor.choices;
     this.choices.applyLabels();
     this.formula.applyLabels();
   }

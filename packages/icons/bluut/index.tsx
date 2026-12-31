@@ -1,0 +1,461 @@
+import { glyphs } from "@office/icons/common";
+/**
+ * ボタンのアイコン。基本は線だけの小さな SVG（24×24 の座標で描き、文字の色を使う）。
+ * GitHub マーク以外は自前で描く。読み上げはボタンの文言か aria-label に任せる
+ */
+import type { ReactNode } from "react";
+
+function Icon({ children, size = 16 }: { children: ReactNode; size?: number }) {
+  return (
+    <svg
+      className="icon"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
+
+type Props = { size?: number };
+
+export function TableIcon({ size = 16 }: Props) {
+  return (
+    <Icon size={size}>
+      <rect x="2.5" y="3.5" width="19" height="17" rx="2" />
+      <path d="M3 9h18M3 15h18M10 9v11" />
+    </Icon>
+  );
+}
+
+/** 数式で定数を参照するときの波括弧 */
+export function ConstantIcon({ size = 16 }: Props) {
+  return (
+    <Icon size={size}>
+      <path d="M9 3Q6 3 6 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3M15 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3" />
+    </Icon>
+  );
+}
+
+/** ファイルから表へ取り込む */
+export const ImportIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M9 9V4h12v16H9v-5M9 8h12M15 8v12M3 12h9m-3-3 3 3-3 3" />
+  </Icon>
+);
+
+/** 開く：開いたフォルダ */
+export const OpenIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.folder}</Icon>
+);
+
+export const FileIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.file}</Icon>
+);
+
+/** 新しいブック：プラスの付いた書類 */
+export const NewBookIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5" />
+    <path d="M12 11v6M9 14h6" />
+  </Icon>
+);
+
+/** ダウンロード：下向きの矢印 */
+export const DownloadIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M12 4v11" />
+    <path d="M7 10l5 5 5-5" />
+    <path d="M5 20h14" />
+  </Icon>
+);
+
+/** 保存：フロッピーディスク */
+export const SaveIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.saveIcon}</Icon>
+);
+
+/** 名前を付けて保存：フロッピーディスクと鉛筆 */
+export const SaveAsIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M12 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v3" />
+    <path d="M7 3v5h8V3" />
+    <path d="M7 21v-7h5" />
+    <path d="M19.5 13.5l2 2L16 21h-2v-2z" />
+  </Icon>
+);
+
+/** 元に戻す：左へ戻る矢印 */
+export const UndoIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.undoIcon}</Icon>
+);
+
+export const GroupTableIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M3 9h18M10 9v11M3 14h7m7-2h-4l2 2.5-2 2.5h4" />
+  </Icon>
+);
+
+export const GroupRefreshIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M20 10a8 8 0 0 0-14-4L4 9m0-6v6h6M4 14a8 8 0 0 0 14 4l2-3m0 6v-6h-6" />
+  </Icon>
+);
+
+/** やり直す：右へ進む矢印 */
+export const RedoIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.redo}</Icon>
+);
+
+/** 重複を削除：同じ形の行が2つ並び、下の行に × */
+export const RemoveDuplicatesIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="14" height="5" rx="1" />
+    <rect x="3" y="12" width="10" height="5" rx="1" />
+    <path d="M16 14l5 5M21 14l-5 5" />
+  </Icon>
+);
+
+/** 最初の行を見出しにする */
+export const PromoteHeadersIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="18" height="5" rx="1" fill="currentColor" />
+    <path d="M3 12v7a1 1 0 0 0 1 1h3m10 0h3a1 1 0 0 0 1-1v-7M12 21v-9m-3 3 3-3 3 3" />
+  </Icon>
+);
+
+/** 履歴に残す：しおり。現在の内容に印を付けて残す */
+export const SnapshotIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M6 3h12v18l-6-4-6 4z" />
+  </Icon>
+);
+
+/** 履歴：時計と、戻る向きの矢印 */
+export const HistoryIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.history}</Icon>
+);
+
+/** 履歴なしで保存：元の書類と、新しく作る白紙の写し */
+export const CopyWithoutHistoryIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M5 16H3V3h11v2" />
+    <path d="M9 8h8l4 4v9H9zM16 8v5h5" />
+  </Icon>
+);
+
+/** 列の設定：つまみの付いた調整バー */
+export const GearIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.gear}</Icon>
+);
+
+export const PlusIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.plus}</Icon>
+);
+
+export const MinusIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M5 12h14" />
+  </Icon>
+);
+
+export const CloseIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+);
+
+/** 削除：ごみ箱 */
+export const TrashIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M4 7h16" />
+    <path d="M10 3h4" />
+    <path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13" />
+    <path d="M10 11v6M14 11v6" />
+  </Icon>
+);
+
+/** 操作を探す：コマンドの入力欄 */
+export const CommandPaletteIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="2" y="4" width="20" height="16" rx="3" />
+    <path d="m6 9 3 3-3 3M12 15h5" />
+  </Icon>
+);
+
+/** 検索：虫めがね */
+export const SearchIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.search}</Icon>
+);
+
+/** 100%：四角の中の 1:1 */
+export const ZoomResetIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="M7 10l1.5-1v6M16 10l1.5-1v6M12 10.5v.01M12 13.5v.01" />
+  </Icon>
+);
+
+/** すべての列をグループ化：同じ表示を2列に並べる */
+export const HideRepeatsAllIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="2" y="3" width="20" height="18" rx="2" />
+    <path d="M5.5 6.5h3M15.5 6.5h3M12 3v18" />
+    <path d="M2 10h20M2 15.5h20" strokeWidth={1.5} />
+  </Icon>
+);
+
+export const ActiveBandsIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7Z" fill="currentColor" fillOpacity=".18" stroke="none" />
+    <path d="M9 2v5m6-5v5M9 17v5m6-5v5M2 9h5m-5 6h5m10-6h5m-5 6h5" />
+    <rect x="9" y="9" width="6" height="6" rx="1" />
+  </Icon>
+);
+
+/** 行の縞：枠の中の横長の帯が1つおきに塗られている */
+export const RowStripesIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M3 9.33h18M3 14.67h18" />
+    <path d="M4.5 10.8h15M4.5 12.4h15" strokeWidth={1.2} />
+  </Icon>
+);
+
+/** 読み取り専用：閉じた錠前 */
+export const LockIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.lock}</Icon>
+);
+
+/** 列の縞：枠の中の縦長の帯が1つおきに塗られている */
+export const ColumnStripesIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M9 4v16M15 4v16" />
+    <path d="M10.6 5.5v13M12 5.5v13M13.4 5.5v13" strokeWidth={1.2} />
+  </Icon>
+);
+
+/** 行と列を入れ替え：縦から横へ曲がる、両端に矢じりの付いた矢印 */
+export const TransposeIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M7 4v8a4 4 0 0 0 4 4h9" />
+    <path d="M4 7l3-3 3 3" />
+    <path d="M17 13l3 3-3 3" />
+    <rect x="13" y="3" width="8" height="8" rx="1.5" strokeWidth={1.5} />
+  </Icon>
+);
+
+/** 昇順で並べ替え：下向きの矢印と、上から短い→長い線 */
+export const SortAscendingIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M7 4v16M3.5 16.5 7 20l3.5-3.5" />
+    <path d="M13 6h3M13 12h5M13 18h7" />
+  </Icon>
+);
+
+/** 複数の列で並べ替え：下向きの矢印と、まとまりの中にさらに並ぶ線（1つ目の列の中を2つ目の列で並べる） */
+export const SortMultiIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M7 4v16M3.5 16.5 7 20l3.5-3.5" />
+    <path d="M13 5h8M16 9.5h5M13 14.5h8M16 19h5" />
+  </Icon>
+);
+
+/** 絞り込み */
+export const FilterIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M4 5h16l-6 7.5V19l-4-1.5v-5L4 5z" />
+  </Icon>
+);
+
+/** すべて表示（絞り込みをやめる）：絞り込みのアイコンに斜線 */
+export const FilterOffIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M7 5h13l-5 6.2M10 12.5v5l4 1.5v-4" />
+    <path d="M3 3l18 18" />
+  </Icon>
+);
+
+/** 降順で並べ替え：下向きの矢印と、上から長い→短い線 */
+export const SortDescendingIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M7 4v16M3.5 16.5 7 20l3.5-3.5" />
+    <path d="M13 6h7M13 12h5M13 18h3" />
+  </Icon>
+);
+
+/** 言語：地球（丸と、経線・緯線） */
+export const GlobeIcon = (p: Props) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+  </Icon>
+);
+
+/** このアプリについて：丸の中の i */
+export const InfoIcon = (p: Props) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v6M12 7.5v.01" />
+  </Icon>
+);
+
+/** バージョン：「v1」と書いた角の丸い札（版の番号そのもの。値札の形は選択肢の型のアイコンと似ていたので 2026-12-12 にやめた） */
+export const VersionIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="2.5" y="5" width="19" height="14" rx="3" />
+    <path d="M6.5 9.5l2 5 2-5" />
+    <path d="M14.5 10.2l1.8-1v6" />
+  </Icon>
+);
+
+/** ショートカットキー：キーボード */
+export const KeyboardIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.keyboard}</Icon>
+);
+
+/** 関数一覧：開いた本と fx */
+export const FormulaGuideIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" />
+    <path d="M12.5 7.5H12a2 2 0 0 0-2 2V17M8 11h4" />
+    <path d="M13.5 12.5l3 4M16.5 12.5l-3 4" />
+  </Icon>
+);
+
+/** 桁区切り：大きなカンマ（丸い頭から左下へ細くなる、しずく形の塗り。16px でも見えるよう大きめに描く） */
+export const ThousandsIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M15.8 9.5C15.8 14.5 13.5 18.5 9 20.2C11.2 17.8 12.3 15.6 12.3 13.3A3.8 3.8 0 1 1 15.8 9.5Z" fill="currentColor" stroke="none" />
+  </Icon>
+);
+
+/** パーセント：大きな「%」（桁区切りのカンマと並べて、16px でも見えるように、丸を塗りつぶす） */
+export const PercentIcon = (p: Props) => (
+  <Icon {...p}>
+    <circle cx="7" cy="7" r="2.8" fill="currentColor" stroke="none" />
+    <circle cx="17" cy="17" r="2.8" fill="currentColor" stroke="none" />
+    <path d="M18.5 4.5 5.5 19.5" strokeWidth={2.4} />
+  </Icon>
+);
+
+/** 置換：虫めがねと、右下へ回る矢印 */
+export const ReplaceIcon = (p: Props) => (
+  <Icon {...p}>
+    <circle cx="9" cy="9" r="5" />
+    <path d="M16.5 16.5L13 13" />
+    <path d="M14 20h5a2 2 0 0 0 2-2v-4" />
+    <path d="M19 12l2 2 2-2" />
+  </Icon>
+);
+
+/** 右向きの山形（開く前）。開いたら下向きにして使う */
+export const ChevronRightIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M9 6l6 6-6 6" />
+  </Icon>
+);
+
+/** 上向きの山形（リボンを隠す） */
+export const ChevronUpIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M6 15l6-6 6 6" />
+  </Icon>
+);
+
+export const ChevronDownIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.down}</Icon>
+);
+
+/** 上向きの矢印（前を検索） */
+export const ArrowUpIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M12 19V5" />
+    <path d="M6 11l6-6 6 6" />
+  </Icon>
+);
+
+/** 下向きの矢印（次を検索） */
+export const ArrowDownIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M12 5v14" />
+    <path d="M6 13l6 6 6-6" />
+  </Icon>
+);
+
+export const PanelToggleIcon = ({ pointLeft, ...p }: Props & { pointLeft: boolean }) => (
+  <Icon {...p}>
+    <path d={pointLeft ? "M14 6l-6 6 6 6" : "M10 6l6 6-6 6"} />
+  </Icon>
+);
+
+/** GitHub Octicons の mark-github-16（MIT、app/web/src/ui/components/octicons-LICENSE.txt） */
+export const GitHubIcon = ({ size = 16 }: Props) => (
+  <svg className="icon" width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+    <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
+  </svg>
+);
+
+/** 不具合を報告：虫 */
+export const BugIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M8 10a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM12 11v8M9 7L7 4M15 7l2-3M8 11H3M8 15l-4 3M16 11h5M16 15l4 3" />
+  </Icon>
+);
+
+/** 画面の色（明るい）：太陽 */
+export const SunIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.sun}</Icon>
+);
+
+/** 画面の色（暗い）：月 */
+export const MoonIcon = (p: Props) => (
+  <Icon {...p}>{glyphs.moon}</Icon>
+);
+
+export const CustomFunctionsIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M3 20h1c2 0 3-1 3.5-4L9 8c.5-3 1.5-4 4-4h1M4 10h8M13 13l7 7M20 13l-7 7" />
+  </Icon>
+);
+
+export const MacrosIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="m6 5-4 5 4 5m10-10 4 5-2 2M13 3 9 17M15 14v8l7-4z" />
+  </Icon>
+);
+
+const macroPaths = {
+  clearLog: "M3 4h15M3 9h8M3 14h3M13 20l-5-5L18 5l5 5-10 10zm0-10 5 5M13 20h9",
+  edit: "M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4",
+  check: "M4 12l5 5L20 6",
+  book: "M3 3h15v7M3 3v18h7M3 9h8M9 3v17M15 13l7 4-7 4z",
+  run: "M6 4l14 8-14 8Z",
+  stop: "M5 5h14v14H5Z",
+  over: "M3 12a9 9 0 0 1 17-2m-5 1h6V5M11 17h2v2h-2z",
+  into: "M12 3v11m-5-5 5 5 5-5M11 19h2v2h-2z",
+  out: "M12 14V3m-5 5 5-5 5 5M11 19h2v2h-2z",
+  clear: "M3 21 21 3M5 15A8 8 0 0 1 15 5M19 9a8 8 0 0 1-10 10",
+  library: "M3 4h4v16H3zM10 4v16m4-15 4-1 4 15-4 1z",
+  code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 3l-4 18",
+  console: "M4 5l7 7-7 7m9-1h7",
+  watch: "M9 3q-4 0-3 5t-4 4q5-1 4 4t3 5M15 3q4 0 3 5t4 4q-5-1-4 4t-3 5",
+  stack: "M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
+  complete: "M3 21 15 9l-3-3L1 18zM18 2v6m-3-3h6M17 13v6m-3-3h6",
+  issue: "M12 3 2 21h20zM12 10v4m0 3v.2",
+} as const;
+
+export function MacroIcon({ kind, size = 16 }: Props & { kind: keyof typeof macroPaths }) {
+  return <Icon size={size}><path d={macroPaths[kind]} fill={kind === "run" || kind === "stop" ? "currentColor" : "none"} /></Icon>;
+}

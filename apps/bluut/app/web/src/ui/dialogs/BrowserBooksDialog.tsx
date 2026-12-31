@@ -1,9 +1,10 @@
+import { Confirmation } from "@office/core/controls";
 import { useEffect, useState } from "react";
 import { msg } from "../../shared/i18n";
 import { Modal } from "../components/Modal";
 import { listBrowserBooks, removeBrowserBook, type BrowserBook } from "../files/browserBooks";
 import { message } from "../appText";
-import { localDateTime } from "./SnapshotDialogs";
+import { localDateTime } from "@office/core/dateTime";
 import "../styles/recovery.css";
 
 export function BrowserBooksDialog({ current, onOpen, onClose }: {
@@ -35,12 +36,9 @@ export function BrowserBooksDialog({ current, onOpen, onClose }: {
     }
   };
   if (confirm && selected) return (
-    <Modal key="remove" title={msg.snapshotDialog.remove} onClose={() => { if (!busy) setConfirm(false); }} footer={<>
-      <button type="button" className="btn" data-autofocus disabled={busy} onClick={() => setConfirm(false)}>{msg.snapshotDialog.cancel}</button>
-      <button type="button" className="btn danger-outline" disabled={busy} onClick={() => void remove(selected)}>{msg.snapshotDialog.remove}</button>
-    </>}>
-      <p>{t.remove(selected.name)}</p>
-    </Modal>
+    <Confirmation title={msg.snapshotDialog.remove} message={<p>{t.remove(selected.name)}</p>}
+      action={msg.snapshotDialog.remove} cancel={msg.snapshotDialog.cancel} busy={busy} danger
+      onAnswer={accepted => { if (accepted) void remove(selected); else setConfirm(false); }} />
   );
   return (
     <Modal key="list" title={t.list} onClose={onClose} footer={<>

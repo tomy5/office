@@ -1,16 +1,12 @@
 // Bluut の Service Worker：一度開いたら、ネットにつながっていなくても開けるようにする（PWA）。
 //
-// ビルドのとき（vite.config.ts の serviceWorker プラグイン）に、下の PRECACHE と CACHE の印を
-// そのビルドのファイルの一覧と版に置き換えて dist/sw.js にする。ビルドが変われば sw.js の内容も変わるので、
-// ブラウザが新しいバージョンに入れ替え、古い画面が使うファイルはそのまま残す。
+// ビルドで共通のキャッシュ処理と版を組み込み、旧画面が使うファイルは閉じるまで残す。
 //
 // - 入れたときに、画面・計算エンジン・アイコンなどアプリのファイルをすべて取り置く
 // - 画面（index.html）はネットを先に使い、つながらないときだけ取り置きを使う（更新がすぐ届くように）
 // - assets/ のファイルは名前にハッシュが付いていて内容が変わらないので、取り置きを先に使う
 // - ブックの保存先は手元のファイル。自動復旧用の IndexedDB も含め、ここでは扱わない
 
-const PRECACHE = __PRECACHE__;
-const scope = self.registration.scope;
 const cachePrefix = `bluut-${scope}::`;
 const CACHE = cachePrefix + __VERSION__;
 const assetsPath = new URL("assets/", scope).pathname;
@@ -29,19 +25,13 @@ const readersKey = new URL("sw.js", scope).href; // Worker 自身はキャッシ
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then(async (cache) => {
-      const urls = [scope, ...PRECACHE.map((file) => new URL(file, scope).href)];
-      await cache.addAll(urls.map((url) => new Request(url, { cache: "reload" })));
+    precache().then(async (cache) => {
       // 過去の版への切り戻しでキャッシュを再利用する場合は、古い ID を捨てる。
       await cache.delete(readersKey);
       await self.skipWaiting();
     }),
   );
 });
-
-function previousCaches(keys) {
-  return keys.filter((name) => name.startsWith(cachePrefix) && name !== CACHE);
-}
 
 async function collectCaches(activating) {
   if (!activating && self.registration.installing) return;

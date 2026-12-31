@@ -37,7 +37,7 @@ test("右に列を足して型で数式を選び、数式を書くと、すべ�
   // 印のセルにマウスを乗せると理由が出る
   const p = await cellPoint(page, 2, 3, 20);
   await page.mouse.move(p.x, p.y);
-  await expect(gridCanvas(page, "表")).toHaveAttribute("title", "計算できません：[単価] が空のため計算できません");
+  await expect(gridCanvas(page, "表")).toHaveAttribute("data-hint", "計算できません：[単価] が空のため計算できません");
 });
 
 test("使っている列の値を変えると計算し直す", async ({ page }) => {

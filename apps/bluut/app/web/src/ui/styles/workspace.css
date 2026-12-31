@@ -5,10 +5,10 @@
   gap: 6px;
   margin: 0;
   color: var(--brand);
-  font-family: "Outfit", system-ui, sans-serif;
+  font-family: var(--office-brand-font);
   font-size: 19px;
   line-height: 22px;
-  font-weight: 700;
+  font-weight: var(--office-brand-weight);
 }
 
 /* ブック名（開いたファイルか、保存したファイルの名前） */

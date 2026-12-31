@@ -1,0 +1,33 @@
+<p align="center">
+  <img src="app/web/public/icon.svg" width="128" height="128" alt="Bluut のアイコン">
+</p>
+
+# Bluut
+
+[English](README.md) · **日本語**
+
+> [!WARNING]
+> **Bluut はまだ試作品です。**
+> 正式版の公開までは、更新後に以前の `.bluut` ファイルを開けなくなることがあります。
+>
+> 大切なデータは元のファイルを残し、更新前に必要な値を CSV や Excel 形式でも保存してください。
+
+Bluut は、列ごとにデータ型を指定できるスプレッドシートです。ブラウザやデスクトップで、100万行の CSV や長い文章を含む表を扱えます。Excel ファイルの読み込みと書き出しにも対応しています。
+
+[Web 版を開く](https://unhurriedhelix129.github.io/bluut/) ・ [デスクトップ版をダウンロード](https://github.com/unhurriedhelix129/bluut/releases/latest) ・ [紹介ページ](https://unhurriedhelix129.github.io/bluut/about/)（[English](https://unhurriedhelix129.github.io/bluut/about/en/)）
+
+Web 版は一度開くとオフラインでも使えます。
+
+## 使い方
+
+- [ハンドブック](https://unhurriedhelix129.github.io/bluut/docs/) ・ [数式リファレンス](https://unhurriedhelix129.github.io/bluut/docs/formulas.html) ・ [サンプルデータとマクロ](site/samples/README.md)
+- [設計思想](https://unhurriedhelix129.github.io/bluut/docs/philosophy.html) ・ [企業で使うとき](https://unhurriedhelix129.github.io/bluut/docs/enterprise.html) ・ [変更履歴](docs/CHANGELOG.md)
+
+## 開発
+
+- [開発環境と起動](app/README.md#開発環境と起動) ・ [コマンド一覧](app/README.md#コマンド) ・ [デスクトップ版のビルド](app/desktop/README.md#ビルド)
+- [文書案内](docs/README.md) ・ [設計書](docs/design/README.md) ・ [開発ガイドライン](docs/development-guidelines.md) ・ [脆弱性の報告](.github/SECURITY.md)
+
+## ライセンス
+
+Bluut はオープンソースとして、無料で公開しています。ライセンスは [Apache License 2.0](LICENSE) です。使用、改変、再配布できます。再配布時はライセンスの全文と [NOTICE](NOTICE) の著作権表示を残し、変更したファイルにはその旨を明記してください。

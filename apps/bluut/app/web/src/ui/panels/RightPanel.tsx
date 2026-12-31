@@ -24,7 +24,7 @@ export function RightPanel({ constant, onBack, onCollapse, width, onResize, chil
               type="button"
               className="sidebar-toggle"
               aria-label={msg.constant.back}
-              title={msg.constant.back}
+              data-hint={msg.constant.back}
               onClick={onBack}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

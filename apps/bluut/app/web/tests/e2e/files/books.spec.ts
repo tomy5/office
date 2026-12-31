@@ -108,7 +108,7 @@ test("開くといつも名前のない新しいブック。ヘッダーに名�
   // 付けた名前をヘッダーとタブに出す。ただの表示（押しても変えられない）。次の保存では聞かない
   const bookName = page.getByTestId("book-name");
   await expect(bookName).toHaveText("12月の見積");
-  await expect(bookName).toHaveAttribute("title", /^12月の見積\n/);
+  await expect(bookName).toHaveAttribute("data-hint", /^12月の見積\n/);
   await expect(page).toHaveTitle("12月の見積 - Bluut");
   await expect(bookName).not.toHaveRole("button");
   await bookName.click();

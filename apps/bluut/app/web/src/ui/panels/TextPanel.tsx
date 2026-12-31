@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronDownIcon, ChevronUpIcon } from "../components/icons";
 import type { TableInfo } from "../../shared/protocol";
@@ -196,12 +197,12 @@ export const TextPanel = forwardRef<TextPanelHandle, Props>(function TextPanel(
     return (
       <aside data-testid="text-panel" className="text-panel has-choices" aria-label={msg.textPanel.panel}>
         <h2 className="text-panel-heading">{msg.textPanel.panel}</h2>
-        <select ref={choiceRef} className="text-panel-input" aria-label={msg.textPanel.text}
+        <OfficeSelect ref={choiceRef} className="text-panel-input" aria-label={msg.textPanel.text}
           value={value} onChange={(e) => choose(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Escape") onDone(); }}>
           <option value="">{msg.filter.kinds.empty}</option>
           {column.options.map((o) => <option key={o.id} value={o.label}>{o.label}</option>)}
-        </select>
+        </OfficeSelect>
         {error && <p className="text-panel-error" role="alert">{error}</p>}
       </aside>
     );

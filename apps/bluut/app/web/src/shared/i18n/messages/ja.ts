@@ -1618,7 +1618,7 @@ export const ja = {
   },
   /** 「不具合を報告」で、GitHub の入力画面に初めから入れておく文 */
   bugReport: {
-    publicNote: "この報告は、だれでも読めます。表のデータ・ファイル名・個人情報は書かないでください。セキュリティの問題は、ここに書かず https://github.com/tomy5/bluut/security/policy の方法で知らせてください。",
+    publicNote: "この報告は、だれでも読めます。表のデータ・ファイル名・個人情報は書かないでください。セキュリティの問題は、ここに書かず https://github.com/unhurriedhelix129/bluut/security/policy の方法で知らせてください。",
     what: "何が起きましたか",
     steps: "どう操作すると起きますか",
     expected: "どうなると思っていましたか",

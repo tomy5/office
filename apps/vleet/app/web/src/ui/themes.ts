@@ -1,27 +1,24 @@
 function setupThemes() {
-  const mode = document.querySelector<HTMLButtonElement>('#theme')!
   // 改名前の表示設定を引き継ぐ。
   const preference = 'leet.appearance'
   function read() {
-    try { return JSON.parse(localStorage.getItem(preference) ?? 'null')?.dark === true }
+    try { return JSON.parse(VleetUI.getPreference(preference) ?? 'null')?.dark === true }
     catch { return false }
   }
   function apply(dark:boolean) {
     document.body.classList.toggle('dark',dark)
-    mode.querySelector('use')!.setAttribute('href',dark ? '#sun' : '#moon')
-    const label = dark ? 'ライトモード' : 'ダークモード'
-    setHint(mode,label)
-    mode.setAttribute('aria-label',label)
+    VleetUI.darkMode.set(dark)
   }
-  mode.onclick = () => {
+  function toggle() {
     const dark = !document.body.classList.contains('dark')
     apply(dark)
-    try { localStorage.setItem(preference,JSON.stringify({dark})) } catch {}
+    VleetUI.setPreference(preference,JSON.stringify({dark}))
   }
   window.addEventListener('storage',event => {
     if (event.key === preference || event.key === null) apply(read())
   })
   apply(read())
+  return toggle
 }
 
 function setupFonts() {
@@ -30,44 +27,42 @@ function setupFonts() {
     ['明朝体',{pkg:'zen-old-mincho',css:'"Zen Old Mincho Latin","Zen Old Mincho","Noto Sans JP",serif'}]
   ])
   const dialog = $<HTMLDialogElement>('#settings')
-  const apply = $<HTMLButtonElement>('#applySettings')
   function bind(id:string, property:string, initial:'明朝体'|'ゴシック体') {
-    const select = $<HTMLSelectElement>('#'+id)
-    for (const name of choices.keys()) select.add(new Option(name,name))
-    select.value = initial
+    const radios = [...dialog.querySelectorAll<HTMLInputElement>('#'+id+' input')]
+    const value = () => radios.find(r=>r.checked)!.value
+    function select(name:string) {
+      for(const radio of radios) radio.checked = radio.value===name
+    }
     const key = 'vleet.'+id
-    try {
-      const stored = localStorage.getItem(key)
-      // 旧設定の書体名も明朝体とゴシック体の区分で引き継ぐ。
-      if (stored) select.value = stored.endsWith('明朝') || stored === '明朝体' ? '明朝体' : 'ゴシック体'
-    } catch {}
-    let saved = select.value
+    const stored = VleetUI.getPreference(key)
+    // 旧設定の書体名も明朝体とゴシック体の区分で引き継ぐ。
+    let saved:string = !stored ? initial : stored.endsWith('明朝') || stored === '明朝体' ? '明朝体' : 'ゴシック体'
+    select(saved)
     function render() {
       $('#reader').style.setProperty(property,choices.get(saved)!.css)
     }
     render()
     return {
       pkg:() => choices.get(saved)!.pkg,
-      changed:() => saved !== select.value,
-      reset() { select.value = saved },
+      changed:() => saved !== value(),
+      reset() { select(saved) },
       commit() {
-        saved = select.value
+        saved = value()
         render()
-        try { localStorage.setItem(key,saved) } catch {}
+        VleetUI.setPreference(key,saved)
       }
     }
   }
   const heading = bind('headingFont','--heading-font','明朝体')
   const body = bind('bodyFont','--body','ゴシック体')
-  $('#openSettings').onclick = () => {
+  function open() {
     heading.reset()
     body.reset()
-    apply.disabled = true
+    VleetUI.settingsChanged.set(false)
     dialog.showModal()
   }
-  dialog.onchange = () => { apply.disabled = !heading.changed() && !body.changed() }
-  $('#cancelSettings').onclick = () => dialog.close()
-  apply.onclick = () => {
+  function changed() { VleetUI.settingsChanged.set(heading.changed() || body.changed()) }
+  function commit() {
     heading.commit()
     body.commit()
     dialog.close()
@@ -91,8 +86,9 @@ function setupFonts() {
     loading.set(pkg,pending)
     return pending
   }
-  return async ():Promise<ExportFonts> => {
+  async function exportFonts():Promise<ExportFonts> {
     const [h,b] = await Promise.all([load(heading.pkg()),load(body.pkg())])
     return {heading:h,body:b}
   }
+  return {open,changed,commit,cancel:()=>dialog.close(),exportFonts}
 }

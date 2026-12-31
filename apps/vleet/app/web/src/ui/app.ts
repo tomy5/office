@@ -4,98 +4,60 @@ function $<T extends HTMLElement = HTMLElement>(selector:string):T {
   if (!element) throw new Error('Missing element: '+selector)
   return element
 }
-for (const icon of document.querySelectorAll('svg:not([viewBox])')) {
-  icon.setAttribute('viewBox', '0 0 24 24')
-  icon.setAttribute('aria-hidden', 'true')
-}
-
 function setHint(button:HTMLElement,label:string) {
   button.dataset.hint = label
-  button.removeAttribute('title')
 }
 
-setupThemes()
 const compact = matchMedia('(max-width: 900px)')
-const nav = $('nav')
-const message = $('#message')
-const stylePanel = $('#styles')
-const styleToggle = $('#styleToggle')
 const narrow = matchMedia('(max-width: 1080px)')
+const levels = VleetUI.levels
+VleetUI.mount()
+const toggleTheme = setupThemes()
+const message = VleetUI.message
 function panelDefault(key:string) {
-  try { return localStorage.getItem(key) !== 'false' } catch { return true }
-}
-function togglePanel(button:HTMLElement, panel:HTMLElement, show:boolean, name:string) {
-  panel.hidden = !show
-  const label = name + (show ? 'を閉じる' : 'を開く')
-  button.setAttribute('aria-expanded',String(show))
-  button.setAttribute('aria-label',label)
-  setHint(button,label)
+  return VleetUI.getPreference(key) !== 'false'
 }
 function showStyles(show:boolean) {
-  togglePanel(styleToggle,stylePanel,show,'右パネル（スタイル）')
+  VleetUI.right.set(show)
   if (show && compact.matches) sidebar(false)
 }
 showStyles(!narrow.matches && panelDefault('vleet.styles'))
 narrow.onchange = () => showStyles(!narrow.matches && panelDefault('vleet.styles'))
-styleToggle.onclick = () => {
-  showStyles(stylePanel.hidden)
-  if (!narrow.matches) try { localStorage.setItem('vleet.styles',String(!stylePanel.hidden)) } catch {}
+function toggleStyles() {
+  showStyles(!VleetUI.right.get())
+  if (!narrow.matches) VleetUI.setPreference('vleet.styles',String(VleetUI.right.get()))
 }
-const styleButtons = Array.from({length:7},(_,level) => {
-  const button = document.createElement('button')
-  button.dataset.level = String(level)
-  button.textContent = ['本文','タイトル'][level] ?? '見出し' + level
-  button.setAttribute('aria-label',button.textContent)
-  button.onmousedown = event => event.preventDefault()
-  button.onclick = () => {
-    editor.applyStyle(level)
-    if (narrow.matches) showStyles(false)
-  }
-  $('#styleList').append(button)
-  return button
-})
-const formatButtons = stylePanel.querySelectorAll<HTMLButtonElement>('[data-format]')
-for (const button of formatButtons) {
-  button.onmousedown = event => event.preventDefault()
-  button.onclick = () => {
-    editor.format(button.dataset.format!)
-    if (narrow.matches) showStyles(false)
-  }
+function applyFormat(key:number|string) {
+  if (typeof key==='number') editor.applyStyle(key)
+  else editor.format(key)
+  if (narrow.matches) showStyles(false)
 }
 function updateStyle(current:number|null, enabled:boolean, titleAllowed:boolean, context:ReturnType<typeof import('../format.ts').formatContext>) {
-  for (const button of formatButtons) {
-    const key = button.dataset.format!
-    button.disabled = context.code ? !(context.fence && key === 'fence')
-      : button.closest('#blocks') ? context.table : context.empty && !context.active.has(key)
-    if (button.hasAttribute('aria-label')) {
-      setHint(button,(button.disabled && !context.code ? '文字を選択して' : '') + button.getAttribute('aria-label'))
-    }
-    button.setAttribute('aria-pressed',String(context.active.has(key)))
-  }
-  styleButtons.forEach((button,level) => {
-    button.disabled = !enabled || (level === 1 && !titleAllowed)
-    if (level === 1) setHint(button,titleAllowed ? 'タイトル（見出し1）' : 'タイトルは文書に1つ、1行だけ指定できます')
-    button.setAttribute('aria-pressed',String(level === current))
-  })
+  // Cursor moves within one paragraph usually leave all controls unchanged.
+  const {code,table,empty,active,mixedQuote} = context
+  const fence = !!context.fence
+  const prev = VleetUI.formatting.get()
+  if (prev && prev.current===current && prev.enabled===enabled && prev.titleAllowed===titleAllowed &&
+      prev.mixedQuote===mixedQuote && prev.code===code && prev.fence===fence && prev.table===table && prev.empty===empty &&
+      prev.active.size===active.size && [...active].every(key=>prev.active.has(key))) return
+  VleetUI.formatting.set({current,enabled,titleAllowed,code,fence,table,empty,active,mixedQuote})
 }
-const undoButton = $<HTMLButtonElement>('#undo')
-const redoButton = $<HTMLButtonElement>('#redo')
 function updateHistoryButtons() {
-  undoButton.disabled = !editor.canUndo
-  redoButton.disabled = !editor.canRedo
+  const {undo,redo} = VleetUI.historyState.get()
+  if (undo!==editor.canUndo || redo!==editor.canRedo) VleetUI.historyState.set({undo:editor.canUndo,redo:editor.canRedo})
 }
 const editor = createEditor($('#reader'), '', () => {
   updateHistoryButtons()
+  searchPanel.changed()
   const changed = updateCounts()
+  updateDraft()
   if (changed) updateLabel()
   outline()
-  if (changed && !saving) message.textContent = current.dirty ? '未保存' : ''
+  if (changed && !saving) message.set(current.dirty ? '未保存' : '')
 },updateStyle)
-// Keep the editor selection and live preview stable during toolbar clicks.
-for (const button of [undoButton,redoButton]) button.onmousedown = event => event.preventDefault()
-undoButton.onclick = () => editor.undo()
-redoButton.onclick = () => editor.redo()
-const exportFonts = setupFonts()
+const drafts = setupDrafts()
+const searchPanel = setupSearch()
+const fontSettings = setupFonts()
 interface FileTab {
   filename:string
   raw:string
@@ -103,72 +65,58 @@ interface FileTab {
   handle:FileSystemFileHandle|null
   browserRevision?:string
   source?:TreeFile
+  position?:ReturnType<typeof editor.position>
   snapshot?:ReturnType<typeof editor.snapshot>
+  draft:ReturnType<typeof drafts.track>
+  recovered:boolean
   dirty:boolean
   placeholder:boolean
-  row:HTMLDivElement
-  button:HTMLButtonElement
-  close:HTMLButtonElement
+  id:string
 }
 const tabs:FileTab[] = []
 const tabList = $('#tabs')
 let current:FileTab
 let tabId = 0
 let saving = false
-let active:Element|undefined
 
 function sidebar(show:boolean) {
   if (show && compact.matches) showStyles(false)
-  togglePanel($('#toggle'),$('#sidebar'),show,'左パネル（ファイル・目次）')
+  VleetUI.left.set(show)
 }
 sidebar(!compact.matches && panelDefault('vleet.sidebar'))
 compact.onchange = () => sidebar(!compact.matches && panelDefault('vleet.sidebar'))
-$('#toggle').onclick = () => {
-  sidebar($('#sidebar').hidden)
-  if (!compact.matches) try { localStorage.setItem('vleet.sidebar',String(!$('#sidebar').hidden)) } catch {}
+function toggleSidebar() {
+  sidebar(!VleetUI.left.get())
+  if (!compact.matches) VleetUI.setPreference('vleet.sidebar',String(VleetUI.left.get()))
 }
 
 function highlight(index:number) {
-  const next = nav.children[index]
-  if (next === active) return
-  active?.removeAttribute('aria-current')
-  active = next
-  active?.setAttribute('aria-current','true')
+  VleetUI.currentHeading.set(index)
+}
+function reorderHeading(source:number,target:number,after:boolean) {
+  const moved=editor.moveHeading(source,target,after)
+  if(moved===undefined) {
+    message.set('移動できません。見出しやコードブロックの区切りを確認してください。')
+    return
+  }
+  jumpToHeading(moved)
+}
+function jumpToHeading(index:number) {
+  editor.jump(editor.headings[index].from)
+  highlight(index)
+  if (compact.matches) sidebar(false)
 }
 editor.scroll.onscroll = () => {
   const top = editor.top()
   highlight(Math.max(0,editor.headings.findLastIndex(h => h.from <= top)))
 }
-let displayed:typeof editor.headings = []
 function outline() {
   const headings = editor.headings
-  if (!headings.length) {
-    if (displayed.length || !nav.hasChildNodes()) nav.textContent = '見出しがありません'
-    displayed = headings
-    active = undefined
-    return
-  }
-  if (!displayed.length) nav.replaceChildren()
-  for (let i=0; i<headings.length; i++) {
-    const {name,level} = headings[i]
-    if (displayed[i]?.name === name && displayed[i].level === level) continue
-    let button = nav.children[i] as HTMLButtonElement|undefined
-    if (!button) {
-      button = document.createElement('button')
-      button.onclick = () => {
-        editor.jump(editor.headings[i].from)
-        highlight(i)
-        if (compact.matches) sidebar(false)
-      }
-      nav.append(button)
-    }
-    button.textContent = button.title = name
-    button.dataset.level = String(level)
-    button.style.paddingLeft = 9 + 10 * (level - 1) + 'px'
-  }
-  while (nav.childElementCount > headings.length) nav.lastElementChild!.remove()
-  displayed = headings
-  if (!active?.isConnected) highlight(0)
+  const displayed = VleetUI.outlineState.get()
+  if (headings.length===displayed.length && headings.every(({name,level},i)=>
+      name===displayed[i].name && level===displayed[i].level)) return
+  VleetUI.outlineState.set(headings)
+  if (VleetUI.currentHeading.get()>=headings.length) highlight(0)
 }
 $('#reader').onclick = event => {
   if (narrow.matches) showStyles(false)
@@ -177,27 +125,44 @@ $('#reader').onclick = event => {
   if (!link) return
   event.preventDefault()
   const href = link.getAttribute('href') ?? ''
-  if (href.startsWith('#')) {
-    const ids = new Set()
-    for (const {name,from} of editor.headings) {
-      const slug = '#' + name.toLowerCase().replace(/\s+/g,'-')
-      let id = slug
-      for (let i=1; ids.has(id); i++) id = slug + '-' + i
-      ids.add(id)
-      if (href === id || href === encodeURI(id)) return editor.jump(from)
+  if (href.startsWith('#')) return jumpAnchor(href)
+  else if (/^(https?:\/\/|mailto:)/i.test(href)) window.open(href,'_blank','noopener,noreferrer')
+  else void followDocument(href)
+  function jumpAnchor(href:string) {
+    // Prefer GitHub-style anchors, then accept links made with older Vleet slugs.
+    for (const legacy of [false,true]) {
+      const ids = new Set<string>()
+      for (const {name,from} of editor.headings) {
+        const lower = name.toLowerCase()
+        const slug = '#' + (legacy ? lower.replace(/\s+/g,'-')
+          : lower.replace(/[^\p{L}\p{M}\p{N}_\s-]/gu,'').replace(/\s/g,'-'))
+        let id = slug
+        for (let i=1; ids.has(id); i++) id = slug + '-' + i
+        ids.add(id)
+        if (href === id || href === encodeURI(id)) return editor.jump(from)
+      }
     }
-  } else if (/^(https?:\/\/|mailto:)/i.test(href)) window.open(href,'_blank','noopener,noreferrer')
-  else alert('相対パスやローカルファイルへのリンクは開けません。')
+    void VleetUI.notify('リンク先の見出しが見つかりません。','リンクを開けません')
+  }
+  async function followDocument(path:string) {
+    const origin=current
+    try {
+      const [name,anchor]=path.split('#')
+      if(!/\.(md|mdown|markdown|txt)$/i.test(name))throw Error()
+      const item=await VleetUI.relativeFile(origin.source,name)
+      const file=await item.getFile()
+      if(current===origin && await loadFile(file,item) && anchor)jumpAnchor('#'+anchor)
+    } catch { await VleetUI.notify('リンク先の文書が見つかりません。フォルダを開き、相対パスを確認してください。','リンクを開けません') }
+  }
 }
 
 function togglePreview() {
   editor.preview = !editor.preview
-  $('#preview').setAttribute('aria-pressed',String(editor.preview))
-  if (!editor.preview) editor.focus()
+  VleetUI.preview.set(editor.preview)
+  editor.focus()
 }
-$('#preview').onclick = togglePreview
 
-const tree = createTree($('#tree'), loadFile)
+const tree = createTree(loadFile)
 const folderInput = $<HTMLInputElement>('#directory')
 const recent = createRecents(async item => {
   if (item.kind === 'directory') showFolder(item)
@@ -206,12 +171,18 @@ const recent = createRecents(async item => {
 const documents = browserDocuments()
 const refreshLibrary = browserLibrary(documents,entry => {
   const existing = tabs.find(tab => tab.browserRevision && tab.filename === entry.name)
-  if (existing) activate(existing)
+  if (existing) reopenDocument(existing,entry.contents,entry.revision)
   else openDocument(entry.name,entry.contents,undefined,entry.revision)
 })
 refreshLibrary()
+drafts.refresh()
+window.addEventListener('pagehide',rememberWorkspace)
+window.addEventListener('visibilitychange',()=>{ if(document.hidden) rememberWorkspace() })
 window.addEventListener('focus',() => {
-  if (document.body.classList.contains('home')) refreshLibrary()
+  if (document.body.classList.contains('home')) {
+    refreshLibrary()
+    drafts.refresh()
+  }
 })
 
 function showFolder(folder:FileSystemDirectoryHandle|LocalFolder) {
@@ -221,60 +192,63 @@ function showFolder(folder:FileSystemDirectoryHandle|LocalFolder) {
   tree.open(folder)
   sidebar(true)
 }
-$('#folderOpen').onclick = async () => {
-  if (!window.showDirectoryPicker) return folderInput.click()
-  try { showFolder(await window.showDirectoryPicker()) }
-  catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) folderInput.click() }
+async function openFolder() {
+  try {
+    const selected = VleetUI.pickBrowserFolder()
+    if (!selected) return folderInput.click()
+    showFolder(await selected)
+  } catch (error) { if (!VleetUI.pickerCancelled(error)) folderInput.click() }
 }
 folderInput.onchange = () => {
-  if (folderInput.files?.length) showFolder(directoryFromFiles(folderInput.files))
+  const folder = folderInput.files && directoryFromFiles(folderInput.files)
+  if (folder) showFolder(folder)
   folderInput.value = ''
 }
 function stats() {
-  $('#browserBadge').hidden = !current.browserRevision
-  $('#saveBrowser').textContent = current.browserRevision ? 'ブラウザに別名で保存' : 'ブラウザに保存'
-  setHint($('#save'),current.browserRevision ? 'ブラウザに保存' : '保存')
   updateCounts()
   updateLabel()
 }
+function updateDraft() {
+  if (!current.dirty) return current.draft.clear()
+  current.draft.schedule(()=>({
+    name:current.filename,
+    contents:serializeMarkdown(editor.value,current.raw,editor.endings)
+  }))
+}
 function updateCounts() {
-  $('#stats').textContent = editor.characters + ' 文字　 · 　 ' + editor.doc.lines + ' 行'
+  const number=(n:number)=>VleetUI.locale==='ja'?String(n):n.toLocaleString(VleetUI.locale)
+  VleetUI.counts.set(VleetUI.t('{0} 文字　 · 　 {1} 行',number(editor.characters),number(editor.doc.lines)))
   const wasDirty = current.dirty
-  current.dirty = !current.original.eq(editor.doc)
+  current.dirty = current.recovered || !current.original.eq(editor.doc)
   return wasDirty !== current.dirty
 }
 function updateLabel() {
   if (current.dirty || current.handle || current.browserRevision) current.placeholder = false
   const label = current.filename + (current.dirty ? ' *' : '')
-  if (current.button.textContent !== current.filename) current.button.textContent = current.filename
-  current.row.classList.toggle('dirty',current.dirty)
-  current.button.setAttribute('aria-label',current.filename + (current.dirty ? ' 未保存' : ''))
-  current.button.title = label
-  current.close.setAttribute('aria-label',current.filename+' を閉じる')
+  updateTabs()
   document.title = label + ' — Vleet'
 }
 
 function showHome() {
   if (saving) return
+  searchPanel.close()
   document.body.classList.add('home')
   document.title = 'Vleet'
-  $('#resume').hidden = !tabs.length
-  $('#resume').textContent = tabs.length ? '編集に戻る（'+tabs.length+' タブ）' : ''
   recent()
   refreshLibrary()
+  drafts.refresh()
   $('#startNew').focus()
 }
-$('#resume').onclick = () => activate(current)
 
 function activate(tab:FileTab) {
   if (saving || browserDialog.open || !tabs.includes(tab)) return false
+  searchPanel.close()
   document.body.classList.remove('home')
-  if (current !== tab) {
-    if (tabs.includes(current)) {
+  if (current !== tab || tab.snapshot) {
+    if (current !== tab && tabs.includes(current)) {
+      current.draft.flush()
+      current.position = editor.position()
       current.snapshot = editor.snapshot()
-      current.button.setAttribute('aria-selected','false')
-      current.button.tabIndex = -1
-      current.row.classList.remove('current')
     }
     current = tab
     if (tab.snapshot) {
@@ -285,15 +259,12 @@ function activate(tab:FileTab) {
       tab.original = editor.doc
     }
   }
+  if (tab.position) { editor.locate(tab.position); tab.position=undefined }
   updateHistoryButtons()
-  tab.button.setAttribute('aria-selected','true')
-  tab.button.tabIndex = 0
-  tab.row.classList.add('current')
-  $('#reader').setAttribute('aria-labelledby',tab.button.id)
   tree.select(tab.source)
-  message.textContent = tab.dirty ? '未保存' : ''
+  message.set(tab.dirty ? '未保存' : '')
   stats()
-  tab.row.scrollIntoView({block:'nearest',inline:'nearest'})
+  $('#'+tab.id).scrollIntoView({block:'nearest',inline:'nearest'})
   outline()
   highlight(0)
   if (compact.matches) sidebar(false)
@@ -303,13 +274,62 @@ function activate(tab:FileTab) {
 function removeTab(tab:FileTab) {
   const index = tabs.indexOf(tab)
   tabs.splice(index,1)
-  tab.row.remove()
+  if(!tabs.length) forgetWorkspace()
   return index
 }
-function closeTab(tab:FileTab) {
+// Keep snapshots only in this page. The persisted recovery copy is cleared
+// when a user intentionally closes a document.
+const closedTabs:{tab:FileTab,index:number}[] = []
+function updateTabs() {
+  VleetUI.workspace.set({items:tabs.slice(),selected:tabs.includes(current)?current:undefined,canReopen:!!closedTabs.length})
+}
+async function reopenTab() {
+  const last = closedTabs.at(-1)
+  if (!last || saving || browserDialog.open) return
+  const {tab,index} = last
+  const source = tab.handle ?? tab.source
+  const existing = source ? await findOpenFile(source).catch(()=>true)
+    : tabs.some(t=>t.filename===tab.filename && (tab.browserRevision ? t.browserRevision : !t.handle && !t.browserRevision))
+  if (last!==closedTabs.at(-1) || saving || browserDialog.open) return
+  // Never give two tabs the same save target, even after a manual reopen.
+  if (existing) {
+    tab.recovered = !!source || !!tab.browserRevision || tab.recovered
+    tab.handle = null
+    tab.source = undefined
+    tab.browserRevision = undefined
+    tab.filename = restoredCopyName(tab.filename)
+  }
+  closedTabs.pop()
+  tabs.splice(index,0,tab)
+  activate(tab)
+  updateDraft()
+  editor.focus()
+}
+
+function restoredCopyName(name:string) {
+  const stem = name.replace(/\.(md|mdown|markdown|txt)$/i,'')
+  let copy = stem+' のコピー.md'
+  for (let i=2;tabs.some(tab=>tab.filename===copy);i++) copy = stem+' のコピー '+i+'.md'
+  return copy
+}
+
+async function closeTab(tab:FileTab) {
   if (saving || browserDialog.open || !tabs.includes(tab)) return
-  if (tab.dirty && !confirm('「'+tab.filename+'」の未保存の編集内容を破棄して閉じますか？')) return
+  if (tab.dirty) {
+    const original=tab.original
+    if (!await VleetUI.ask({title:'変更を保存せずに閉じますか？',action:'保存せずに閉じる',danger:true,
+      message:VleetUI.t('「{0}」の下書きは削除されます。この画面を開いている間は「閉じたタブを復元」から戻せます。',tab.filename)})) return
+    if (saving || !tabs.includes(tab) || original!==tab.original) return
+  }
+  if (tab===current) {
+    searchPanel.close()
+    tab.snapshot = editor.snapshot()
+  }
+  tab.draft.clear()
   const index = removeTab(tab)
+  closedTabs.push({tab,index})
+  if (closedTabs.length>10) closedTabs.shift()
+  updateTabs()
   if (tab !== current) return
   if (tabs.length) activate(tabs[index] ?? tabs[index-1])
   else {
@@ -319,46 +339,35 @@ function closeTab(tab:FileTab) {
   }
 }
 
-function openDocument(filename:string,raw:string,source?:TreeFile,revision?:string,placeholder=false) {
+function openDocument(filename:string,raw:string,source?:TreeFile,revision?:string,placeholder=false,restored?:Draft) {
   if (saving || browserDialog.open) return false
   const existing = source && tabs.find(tab => tab.source === source)
   if (existing) return activate(existing)
   if (tabs.length && current.placeholder && !current.dirty) removeTab(current)
-  const row = document.createElement('div')
-  const button = document.createElement('button')
-  const close = document.createElement('button')
   const tab:FileTab = {
     filename, raw, original:editor.doc, source, browserRevision:revision,
     handle:source && 'createWritable' in source ? source : null,
-    dirty:false, placeholder, row, button, close
+    draft:drafts.track(restored), recovered:!!restored,
+    dirty:false, placeholder, id:'fileTab'+(++tabId)
   }
-  row.className = 'fileTab'
-  row.setAttribute('role','presentation')
-  button.id = 'fileTab' + (++tabId)
-  button.setAttribute('role','tab')
-  button.setAttribute('aria-controls','reader')
-  button.onclick = () => activate(tab)
-  close.className = 'closeTab'
-  close.textContent = '×'
-  close.title = '閉じる'
-  close.tabIndex = -1
-  close.onclick = () => closeTab(tab)
-  button.onkeydown = event => {
-    if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-    const i = tabs.indexOf(tab)
-    const n = tabs.length
-    const targets:Record<string,number> = {ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}
-    if (event.key === 'Delete' || event.key === 'Backspace') closeTab(tab)
-    else if (event.key in targets) activate(tabs[targets[event.key]])
-    else return
-    event.preventDefault()
-    if (tabs.length) current.button.focus()
-  }
-  row.append(button,close)
-  tabList.append(row)
   tabs.push(tab)
   if (tab.handle) recent(tab.handle)
   return activate(tab)
+}
+
+function tabKey(tab:FileTab,event:KeyboardEvent) {
+  if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.isComposing && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+    event.preventDefault()
+    if (!saving && VleetUI.moveTab(tabs,tab,tabs.indexOf(tab)+(event.key==='ArrowRight'?1:-1))) updateTabs()
+    return
+  }
+  if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+  const target = VleetUI.tabKeyIndex(tabs.indexOf(tab),tabs.length,event.key)
+  if (event.key === 'Delete' || event.key === 'Backspace') closeTab(tab)
+  else if (target !== null) activate(tabs[target])
+  else return
+  event.preventDefault()
+  if (tabs.length) $('#'+current.id).focus()
 }
 
 async function findOpenFile(source:TreeFile) {
@@ -367,29 +376,56 @@ async function findOpenFile(source:TreeFile) {
     if (tab.handle && 'isSameEntry' in source && await source.isSameEntry(tab.handle)) return tab
   }
 }
+async function reopenDocument(tab:FileTab,raw:string,revision?:string) {
+  if (!activate(tab)) return false
+  if (tab.raw===raw) {
+    tab.browserRevision = revision
+    return true
+  }
+  if (tab.dirty) {
+    const doc=editor.doc
+    const original=tab.raw
+    const diff=await VleetUI.compareText(doc.toString(),raw)
+    if (saving || current!==tab || editor.doc!==doc || original!==tab.raw) return false
+    if (!await VleetUI.ask({title:'最新の内容を読み込みますか？',action:'最新版を読み込む',cancel:'編集を残す',danger:true,
+      diff,message:VleetUI.t('「{0}」が外部で更新されました。最新版を読み込むと、未保存の編集は失われます。',tab.filename)})) return true
+    if (saving || tab!==current || editor.doc!==doc || !tabs.includes(tab)) return false
+  }
+  tab.draft.clear()
+  editor.value = raw.replace(/^\uFEFF/,'')
+  tab.original = editor.doc
+  tab.raw = raw
+  tab.browserRevision = revision
+  return activate(tab)
+}
+
 async function loadFile(file:File|undefined, source?:TreeFile) {
   if (!file) return
   try {
     const existing = source && await findOpenFile(source)
     if (existing) {
+      const original = existing.original
+      const raw = await readMarkdown(file)
+      // A save or a different reopen may have finished during the read.
+      if (existing.original !== original || saving || !tabs.includes(existing)) return false
       existing.source = source
-      return activate(existing)
+      return reopenDocument(existing,raw)
     }
     return openDocument(file.name, await readMarkdown(file),source)
   } catch {
-    alert('読み込めませんでした。UTF-8 のテキストファイルを選択してください。')
+    await VleetUI.notify('読み込めませんでした。UTF-8 のテキストファイルを選択してください。','文書を開けません')
   }
 }
 
 const picker = $<HTMLInputElement>('#picker')
-$('.open').onclick = async () => {
+async function openFiles() {
   if (saving) return
-  if (!window.showOpenFilePicker) return picker.click()
   try {
-    const selected = await window.showOpenFilePicker({types,multiple:true})
-    for (const item of selected) await loadFile(await item.getFile(),item)
+    const selected = VleetUI.pickBrowserFiles({types,multiple:true})
+    if (!selected) return picker.click()
+    for (const item of await selected) await loadFile(await item.getFile(),item)
   } catch (error) {
-    if (!(error instanceof DOMException && error.name === 'AbortError')) picker.click()
+    if (!VleetUI.pickerCancelled(error)) picker.click()
   }
 }
 picker.onchange = async () => {
@@ -397,10 +433,7 @@ picker.onchange = async () => {
   picker.value = ''
   for (const file of files) await loadFile(file)
 }
-$('#tabStrip').ondblclick = event => {
-  if (event.target === tabList || event.target === event.currentTarget) $('#new').click()
-}
-$('#new').onclick = () => {
+function newTab() {
   let name = 'Untitled.md'
   for (let n=2;tabs.some(tab => tab.filename === name);n++) name = 'Untitled '+n+'.md'
   openDocument(name,'')
@@ -408,32 +441,27 @@ $('#new').onclick = () => {
 
 const types:FilePickerAcceptType[] = [{description:'Markdown', accept:{'text/markdown':['.md','.markdown','.mdown','.txt']}}]
 function download(name:string,blob:Blob) {
-  const link = document.createElement('a')
-  link.download = name
-  link.href = URL.createObjectURL(blob)
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+  VleetUI.downloadBlob(blob,name)
 }
 
 const browserDialog = $<HTMLDialogElement>('#browserDialog')
 const browserName = $<HTMLInputElement>('#browserName')
-$('#saveBrowser').onclick = () => {
+function openBrowserDialog() {
   $('#options').hidePopover()
   if (saving) return
   const title = editor.headings.find(item => item.level === 1)?.name
   browserName.value = current.browserRevision ? exportName()+' のコピー' :
     /^Untitled(?: \d+)?\.md$/.test(current.filename) && title ? title : exportName()
-  $('#browserWarning').textContent = ''
+  VleetUI.browserSave.set({busy:false,warning:''})
   browserDialog.showModal()
   browserName.select()
 }
-$<HTMLButtonElement>('#cancelBrowser').onclick = () => browserDialog.close()
-browserDialog.oncancel = event => { if (saving) event.preventDefault() }
-$('#browserForm').onsubmit = event => {
+function submitBrowser(event:Event) {
   event.preventDefault()
   const name = browserName.value.trim()
   if (!name || /[/\\]/.test(name)) {
-    $('#browserWarning').textContent = '文書名を入力してください。スラッシュとバックスラッシュは使えません。'
+    VleetUI.browserSave.set({busy:false,warning:name?'スラッシュとバックスラッシュは使えません。':'文書名を入力してください。'})
+    browserName.focus()
     return
   }
   saveBrowser(/\.(md|markdown|mdown|txt)$/i.test(name) ? name : name+'.md')
@@ -443,28 +471,30 @@ async function saveBrowser(name:string,revision?:string) {
   if (saving) return
   const saved = editor.doc
   const text = saved.toString()
-  const contents = serializeMarkdown(text,current.raw)
+  const contents = serializeMarkdown(text,current.raw,editor.endings)
   saving = true
-  message.textContent = '保存中…'
-  browserName.disabled = $<HTMLButtonElement>('#confirmBrowser').disabled = $<HTMLButtonElement>('#cancelBrowser').disabled = true
+  message.set('保存中…')
+  VleetUI.browserSave.set({busy:true,warning:''})
   try {
     current.browserRevision = await documents.save(name,contents,revision)
     current.filename = name
     current.handle = null
+    current.recovered = false
     current.original = saved
     current.raw = contents
     current.source = undefined
     tree.clear()
     if (browserDialog.open) browserDialog.close()
     stats()
-    message.textContent = !current.dirty ? 'ブラウザに保存しました' : '未保存'
+    updateDraft()
+    message.set(!current.dirty ? 'ブラウザに保存しました' : '未保存')
   } catch (error) {
-    message.textContent = current.dirty ? '未保存' : ''
-    if (browserDialog.open) $('#browserWarning').textContent = browserError(error)
-    else alert(browserError(error)+' 編集内容は残っています。別名で保存してください。')
+    message.set(current.dirty ? '未保存' : '')
+    if (browserDialog.open) VleetUI.browserSave.set({busy:false,warning:browserError(error)})
+    else await VleetUI.notify(browserError(error)+' 編集内容は残っています。別名で保存してください。','保存時の問題')
   } finally {
     saving = false
-    browserName.disabled = $<HTMLButtonElement>('#confirmBrowser').disabled = $<HTMLButtonElement>('#cancelBrowser').disabled = false
+    VleetUI.browserSave.set({...VleetUI.browserSave.get(),busy:false})
   }
 }
 
@@ -473,29 +503,43 @@ async function save(asCopy:boolean) {
   if (!asCopy && current.browserRevision) return saveBrowser(current.filename,current.browserRevision)
   const saved = editor.doc
   const text = saved.toString()
-  const contents = serializeMarkdown(text, current.raw)
+  const contents = serializeMarkdown(text,current.raw,editor.endings)
   const suggestedName = current.filename
   saving = true
-  message.textContent = '保存中…'
+  message.set('保存中…')
+  let selectedTarget=false
+  const picked = asCopy || !current.handle
   try {
     let target = asCopy ? null : current.handle
     if (!target && !window.showSaveFilePicker) {
       download(suggestedName,new Blob([contents], {type:'text/markdown;charset=utf-8'}))
-      message.textContent = 'ダウンロードを確認してください'
+      message.set('ダウンロードを確認してください')
       return
     }
     target ??= await window.showSaveFilePicker({suggestedName, types})
+    selectedTarget=true
     const same = current.handle && (target === current.handle || await target.isSameEntry(current.handle))
-    if (!same && await findOpenFile(target)) {
-      message.textContent = current.dirty ? '未保存' : ''
-      alert('保存先は別のタブで開いています。別のファイル名を選んでください。')
+    const other = !same && await findOpenFile(target)
+    if (other) {
+      message.set(current.dirty ? '未保存' : '')
+      // Save pickers can truncate an existing file before returning its handle.
+      const warning = '保存先は別のタブで開いています。別のファイル名を選んでください。'
+      try {
+        if (other.raw && (await target.getFile()).size === 0) {
+          await writeMarkdown(target,other.raw,'')
+          await VleetUI.notify(warning+' 別タブで最後に読み込んだ、または保存した内容を復元しました。外部での変更は復元できない場合があります。','保存時の問題')
+        } else await VleetUI.notify(warning,'保存時の問題')
+      } catch {
+        await VleetUI.notify(warning+' 保存先を復元できませんでした。空になっている可能性があります。別タブの内容を別名で保存してください。','保存時の問題')
+      }
       return
     }
-    await writeMarkdown(target, contents, same ? current.raw : undefined)
+    await writeMarkdown(target, contents, picked ? undefined : current.raw)
     current.browserRevision = undefined
     current.handle = target
     current.filename = target.name
     current.raw = contents
+    current.recovered = false
     current.original = saved
     recent(current.handle)
     if (!same) {
@@ -503,18 +547,21 @@ async function save(asCopy:boolean) {
       tree.clear()
     }
     stats()
-    message.textContent = !current.dirty ? '保存しました' : '未保存'
+    updateDraft()
+    message.set(!current.dirty ? '保存しました' : '未保存')
   } catch (error) {
-    message.textContent = current.dirty ? '未保存' : ''
-    if (!(error instanceof DOMException && error.name === 'AbortError')) {
-      alert('保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。')
+    message.set(current.dirty ? '未保存' : '')
+    if (!(error instanceof DOMException && error.name === 'AbortError' && picked && !selectedTarget)) {
+      const reason=error instanceof Error ? ({NotAllowedError:'書き込み権限がありません。',NotFoundError:'保存元が移動または削除されました。',QuotaExceededError:'保存容量が不足しています。'} as Record<string,string>)[error.name] : ''
+      await VleetUI.notify((reason||'')+(picked
+        ? '保存できませんでした。選択したファイルが空になっている可能性があります。編集内容は残っています。別名で保存してください。'
+        : '保存できませんでした。ファイルの変更や書き込み権限を確認し、「名前を付けて保存」で別の場所に保存してください。編集内容は残っています。'),'保存時の問題')
     }
   } finally {
     saving = false
   }
 }
-$('#save').onclick = () => save(false)
-$('#saveAs').onclick = () => {
+function saveAs() {
   $('#options').hidePopover()
   save(true)
 }
@@ -544,22 +591,17 @@ async function loadConverter(format:ExportFormat) {
   return convert
 }
 
-for (const [format,extension] of [['Word','docx'],['PDF','pdf']] as const) {
-  const button = $<HTMLButtonElement>('#'+format.toLowerCase())
-  button.onclick = async () => {
-    $('#options').hidePopover()
-    const name = exportName()
-    button.disabled = true
-    try {
-      const html = $<HTMLInputElement>('#includeToc').checked ? editor.exportHtml : editor.html
-      const [converter,fonts] = await Promise.all([loadConverter(format),exportFonts()])
-      const file = await converter(html,name,fonts)
-      download(name+'.'+extension,file)
-    } catch {
-      alert(format+' ファイルを作成できませんでした。編集内容は残っています。')
-    } finally {
-      button.disabled = false
-    }
+async function exportFile(format:ExportFormat,extension:string) {
+  $('#options').hidePopover()
+  const name = exportName()
+  try {
+    const html = await VleetUI.embedImages($<HTMLInputElement>('#includeToc').checked ? editor.exportHtml : editor.html,current.source)
+    if(html===undefined)return
+    const [converter,fonts] = await Promise.all([loadConverter(format),fontSettings.exportFonts()])
+    const file = await converter(html,name,fonts)
+    if (file) download(name+'.'+extension,file)
+  } catch {
+    await VleetUI.notify(format+' ファイルを作成できませんでした。編集内容は残っています。','書き出しエラー')
   }
 }
 
@@ -573,6 +615,28 @@ window.addEventListener('afterprint',() => {
   $('#printDocument').replaceChildren()
   if (!document.body.classList.contains('home')) stats()
 })
+
+async function insertImage(file:File) {
+  const tab=current,doc=editor.doc,{anchor,head}=editor.position()
+  try {
+    const data=await VleetUI.imageData(file)
+    if(data.length>1000000)throw Error()
+    if(current!==tab || editor.doc!==doc || !tabs.includes(tab)){
+      await VleetUI.notify('文書が変更されました。もう一度画像を選択してください。')
+      return
+    }
+    const alt=file.name.replace(/[\\[\]\r\n]/g,' ')
+    editor.replace(Math.min(anchor,head),Math.max(anchor,head),'!['+alt+']('+data+')')
+    editor.focus()
+  } catch {await VleetUI.notify('小さな PNG または JPEG を選択してください。大きな画像は相対パスで参照してください。','画像を挿入できません')}
+}
+$('#reader').addEventListener('paste',event=>{
+  const image=event.clipboardData?.files[0]
+  if(!image?.type.startsWith('image/') || event.clipboardData?.getData('text/plain'))return
+  event.preventDefault()
+  event.stopPropagation()
+  void insertImage(image)
+},true)
 
 window.ondragover = event => {
   if (!event.dataTransfer?.types.includes('Files')) return
@@ -588,29 +652,27 @@ window.addEventListener('drop', async event => {
   if (!transfer?.files.length) return
   event.preventDefault()
   event.stopPropagation()
-  const files = Array.from(transfer.files)
-  const handles = [...transfer.items].filter(item => item.kind === 'file')
-    .map(item => item.getAsFileSystemHandle?.().catch(() => null))
-  for (const [index,file] of files.entries()) {
-    const dropped = await handles[index] as RecentHandle|null|undefined
+  for (const {file,handle} of VleetUI.droppedFiles(transfer)) {
+    if(file?.type.startsWith('image/') && tabs.length && !document.body.classList.contains('home')){
+      await insertImage(file)
+      continue
+    }
+    const dropped = await handle
     if (dropped?.kind === 'directory') showFolder(dropped)
     else await loadFile(file, dropped?.kind === 'file' ? dropped : undefined)
   }
 }, true)
 window.onbeforeunload = event => {
-  if (saving || tabs.some(tab => tab.dirty)) {
+  rememberWorkspace()
+  if (saving || document.querySelector('#gitHistory[open][aria-busy=true]') || tabs.some(tab => tab.dirty)) {
     event.preventDefault()
     event.returnValue = true
   }
 }
 
-$('#startSample').onclick = () => {
+function openSample() {
   const {folder,first} = VleetSamples
   if (!openDocument(first.name,first.text,first)) return
   tree.open(folder,first)
   if (!compact.matches) sidebar(true)
 }
-$('#startNew').onclick = () => $('#new').click()
-$('#startFile').onclick = $('#dropZone').onclick = () => $('.open').click()
-$('#startFolder').onclick = () => $('#folderOpen').click()
-$('.brand').onclick = showHome

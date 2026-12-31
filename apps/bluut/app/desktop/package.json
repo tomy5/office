@@ -2,6 +2,7 @@
   "name": "bluut-desktop",
   "productName": "Bluut",
   "private": true,
+  "license": "Apache-2.0",
   "main": "src/main.cjs",
   "files": [
     "src/main.cjs",
@@ -28,9 +29,9 @@
   "author": "tomy5",
   "overrides": {
     "semver@7.7.x": "7.8.6",
-    "tar@7": "8.1.10",
-    "minimatch@9": "11.0.19",
-    "minimatch@10": "11.0.19",
+    "tar@7": "8.2.3",
+    "minimatch@9": "11.0.31",
+    "minimatch@10": "11.0.31",
     "@electron/asar@3": "4.3.4",
     "plist": "5.0.1"
   }

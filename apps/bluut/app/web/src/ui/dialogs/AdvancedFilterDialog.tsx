@@ -1,3 +1,4 @@
+import { OfficeSelect } from "@office/core/controls";
 import { useEffect, useRef, useState } from "react";
 import type { ColumnFilter, EngineResultMap, FilterCondition, TableInfo } from "../../shared/protocol";
 import type { ColumnMeta } from "../../shared/schema";
@@ -26,21 +27,21 @@ function ConditionRow({ columns, item, change, remove }: {
   const kinds = column ? kindsFor(column, false).filter(k => k !== "duplicated") : [];
   const set = (next: FilterCondition) => change({ columnId, condition: next });
   return <div className="advanced-row">
-    <select aria-label={msg.commands.groups.column} value={columnId} onChange={e => {
+    <OfficeSelect aria-label={msg.commands.groups.column} value={columnId} onChange={e => {
       const col = columns.find(c => c.id === e.target.value);
       if (col) change(newFilter(col));
     }}>
       {!column && <option value={columnId} disabled>—</option>}
       {columns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-    </select>
-    <select aria-label={msg.filter.condition} value={condition.kind} onChange={e => {
+    </OfficeSelect>
+    <OfficeSelect aria-label={msg.filter.condition} value={condition.kind} onChange={e => {
       const kind = kinds.find(k => k === e.target.value);
       if (!kind) return;
       set(initialCondition(kind, condition));
     }}>
       {!kinds.some(k => k === condition.kind) && <option value={condition.kind} disabled>—</option>}
       {kinds.map(k => <option key={k} value={k}>{filterKindLabel(k)}</option>)}
-    </select>
+    </OfficeSelect>
     <div className="advanced-value">
       {column && (condition.kind === "values" ? <div className="advanced-options">
         {(column.type === "boolean" ? ["TRUE", "FALSE"] : column.options.map(o => o.label)).map(value => (

@@ -1,6 +1,7 @@
 // すべての操作の一覧。「操作を探す」・ショートカットキー・リボン・ヘッダーのもと。
 // 名前・キー・使えない理由・することを1か所に書く。App が描き直すたびに作り直すので、使えない理由はいつも今の状態で決まる
 
+import { adjacentTabIndex } from "@office/core/tabs";
 import { ZOOM_MAX, ZOOM_MIN } from "../../grid/gridTypes";
 import { locale, msg } from "../../shared/i18n";
 import { nothingToSave as nothingToSaveMessage, type SaveStatus, type WorkbookInfo } from "../../shared/protocol";
@@ -106,6 +107,8 @@ export function createCommands({ ctx, sorting, rowColumns, filtering, columnOps,
   const { sidebarCollapsed, toggleSidebar, panelCollapsed, togglePanelCollapsed } = view;
   const { ribbonCollapsed, toggleRibbon, setRibbonTab, findBar, find, openFind, setFileMenu, setDuplicateDialog, openDataCheck, setSnapshotDialog, setHelp, setPaletteOpen } = view;
   const tableIndex = tables.findIndex((t) => t.id === activeId);
+  const previousIndex = adjacentTabIndex(tableIndex, tables.length, -1);
+  const nextIndex = adjacentTabIndex(tableIndex, tables.length, 1);
 
   const noBook = !ready || busy !== null ? msg.commands.reasons.loading : null;
   const noTable = !activeTable ? msg.commands.reasons.noTable : busy !== null ? msg.commands.reasons.loading : null;
@@ -509,8 +512,8 @@ export function createCommands({ ctx, sorting, rowColumns, filtering, columnOps,
       label: C.previousTable,
       keywords: C.previousTableKeywords,
       shortcut: "previousTable",
-      disabledReason: tableIndex <= 0 ? WHY.noPreviousTable : null,
-      run: () => showTable(tables[tableIndex - 1]!.id),
+      disabledReason: previousIndex === null ? WHY.noPreviousTable : null,
+      run: () => { if (previousIndex !== null) showTable(tables[previousIndex]!.id); },
     },
     {
       id: "nextTable",
@@ -518,8 +521,8 @@ export function createCommands({ ctx, sorting, rowColumns, filtering, columnOps,
       label: C.nextTable,
       keywords: C.nextTableKeywords,
       shortcut: "nextTable",
-      disabledReason: tableIndex < 0 || tableIndex >= tables.length - 1 ? WHY.noNextTable : null,
-      run: () => showTable(tables[tableIndex + 1]!.id),
+      disabledReason: nextIndex === null ? WHY.noNextTable : null,
+      run: () => { if (nextIndex !== null) showTable(tables[nextIndex]!.id); },
     },
     {
       id: "moveTableUp",
@@ -527,9 +530,9 @@ export function createCommands({ ctx, sorting, rowColumns, filtering, columnOps,
       label: C.moveTableUp,
       keywords: C.moveTableUpKeywords,
       shortcut: "moveTableUp",
-      disabledReason: noTable ?? (tableIndex <= 0 ? WHY.topTable : null),
+      disabledReason: noTable ?? (previousIndex === null ? WHY.topTable : null),
       run: () => {
-        if (activeId) void moveTable(activeId, tableIndex - 1);
+        if (activeId && previousIndex !== null) void moveTable(activeId, previousIndex);
       },
     },
     {
@@ -538,9 +541,9 @@ export function createCommands({ ctx, sorting, rowColumns, filtering, columnOps,
       label: C.moveTableDown,
       keywords: C.moveTableDownKeywords,
       shortcut: "moveTableDown",
-      disabledReason: noTable ?? (tableIndex >= tables.length - 1 ? WHY.bottomTable : null),
+      disabledReason: noTable ?? (nextIndex === null ? WHY.bottomTable : null),
       run: () => {
-        if (activeId) void moveTable(activeId, tableIndex + 1);
+        if (activeId && nextIndex !== null) void moveTable(activeId, nextIndex);
       },
     },
     { id: "renameTable", group: G.table, label: C.renameTable, keywords: C.renameTableKeywords, disabledReason: noTable ?? (activeTable?.group ? msg.group.locked : null), run: () => startTableRename(activeId) },

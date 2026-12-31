@@ -12,12 +12,12 @@ test("ヘッダーに保存・元に戻す・やり直すを常設し、使え�
   await expect(undo).toBeDisabled();
   // 押せないときもキーだけを表示し、理由は読み上げ用の説明に残す
   const save = bar(page).getByRole("button", { name: "保存" });
-  await expect(save).toHaveAttribute("title", /^(⌘S|Ctrl\+S)$/);
+  await expect(save).toHaveAttribute("data-hint", /^(⌘S|Ctrl\+S)$/);
   await expect(save).toHaveAttribute("aria-description", "保存できません");
   await save.click({ force: true });
   await expect(page.locator("header").getByRole("alert")).toHaveText("保存できません");
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(undo).toHaveAttribute("title", /^(⌘Z|Ctrl\+Z)$/);
+  await expect(undo).toHaveAttribute("data-hint", /^(⌘Z|Ctrl\+Z)$/);
   await expect(undo).toHaveAttribute("aria-description", "元に戻す操作はありません");
 
   await page.keyboard.type("abc");
@@ -28,7 +28,7 @@ test("ヘッダーに保存・元に戻す・やり直すを常設し、使え�
   await expect(undo).toBeEnabled();
   await expect(undo).toHaveAccessibleName(/^元に戻す：[^：]+$/);
   await expect(save).toBeEnabled();
-  await expect(undo).toHaveAttribute("title", /^(⌘Z|Ctrl\+Z)$/);
+  await expect(undo).toHaveAttribute("data-hint", /^(⌘Z|Ctrl\+Z)$/);
   await undo.click();
   await expect(bar(page).getByRole("button", { name: "やり直す" })).toBeEnabled();
 });

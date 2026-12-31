@@ -1,31 +1,34 @@
 <p align="center">
-  <img src="app/web/public/icon.svg" width="128" height="128" alt="Bluut のアイコン">
+  <img src="app/web/public/icon.svg" width="128" height="128" alt="Bluut icon">
 </p>
 
 # Bluut
 
+**English** · [日本語](README.ja.md)
+
+Bluut is a spreadsheet for the browser and desktop. Set a data type for each column, work with million-row CSV files or tables with long passages of text, and import and export Excel workbooks.
+
+[Open Bluut](https://unhurriedhelix129.github.io/bluut/) · [Download the desktop app](https://github.com/unhurriedhelix129/bluut/releases/latest) · [Explore Bluut](https://unhurriedhelix129.github.io/bluut/about/en/) · [製品紹介](https://unhurriedhelix129.github.io/bluut/about/)
+
 > [!WARNING]
-> **Bluut はまだ試作品です。**
-> 正式版の公開までは、更新後に以前の `.bluut` ファイルを開けなくなることがあります。
+> **Bluut is still a prototype.** Until the first stable release, updates may prevent you from opening older `.bluut` files.
 >
-> 大切なデータは元のファイルを残し、更新前に必要な値を CSV や Excel 形式でも保存してください。
+> Keep your original files. Before updating, also export any values you need to keep as CSV or Excel files.
 
-Bluut は、列ごとにデータ型を指定できるスプレッドシートです。ブラウザやデスクトップで、100万行の CSV や長い文章を含む表を扱えます。Excel ファイルの読み込みと書き出しにも対応しています。
+Open the web app once while connected to the internet to use it offline later.
 
-[Web 版を開く](https://tomy5.github.io/bluut/) ・ [デスクトップ版をダウンロード](https://github.com/tomy5/bluut/releases/latest) ・ [紹介ページ](https://tomy5.github.io/bluut/about/)（[English](https://tomy5.github.io/bluut/about/en/)）
+## Learn Bluut
 
-Web 版は一度開くとオフラインでも使えます。
+These guides and examples are in Japanese.
 
-## 使い方
+- [Handbook](https://unhurriedhelix129.github.io/bluut/docs/) · [Formula reference](https://unhurriedhelix129.github.io/bluut/docs/formulas.html) · [Sample data and macros](site/samples/README.md)
+- [Design principles](https://unhurriedhelix129.github.io/bluut/docs/philosophy.html) · [Using Bluut at work](https://unhurriedhelix129.github.io/bluut/docs/enterprise.html) · [Changelog](docs/CHANGELOG.md)
 
-- [ハンドブック](https://tomy5.github.io/bluut/docs/) ・ [数式リファレンス](https://tomy5.github.io/bluut/docs/formulas.html) ・ [サンプルデータとマクロ](site/samples/README.md)
-- [設計思想](https://tomy5.github.io/bluut/docs/philosophy.html) ・ [企業で使うとき](https://tomy5.github.io/bluut/docs/enterprise.html) ・ [変更履歴](docs/CHANGELOG.md)
+## Development
 
-## 開発
+- [Set up and run Bluut](app/README.md#開発環境と起動) · [Commands](app/README.md#コマンド) · [Build the desktop app](app/desktop/README.md#ビルド)
+- [Documentation index](docs/README.md) · [Architecture and design](docs/design/README.md) · [Development guidelines](docs/development-guidelines.md) · [Report a vulnerability](.github/SECURITY.md)
 
-- [開発環境と起動](app/README.md#開発環境と起動) ・ [コマンド一覧](app/README.md#コマンド) ・ [デスクトップ版のビルド](app/desktop/README.md#ビルド)
-- [文書案内](docs/README.md) ・ [設計書](docs/design/README.md) ・ [開発ガイドライン](docs/development-guidelines.md) ・ [脆弱性の報告](.github/SECURITY.md)
+## License
 
-## ライセンス
-
-Bluut はオープンソースとして、無料で公開しています。ライセンスは [Apache License 2.0](LICENSE) です。使用、改変、再配布できます。再配布時はライセンスの全文と [NOTICE](NOTICE) の著作権表示を残し、変更したファイルにはその旨を明記してください。
+Bluut is free and open source under the [Apache License 2.0](LICENSE). You may use, modify, and redistribute it. When redistributing Bluut, include the full license, retain the copyright notices in [NOTICE](NOTICE), and mark any files you changed.

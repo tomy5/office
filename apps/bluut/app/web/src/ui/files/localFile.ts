@@ -1,3 +1,5 @@
+import { pickBrowserFiles, pickerCancelled } from "@office/core/files";
+import { writeBrowserFile } from "@office/core/storage/browser";
 // 手元のファイルへの保存（ブラウザの File System Access API）。
 // Chrome・Edge などにあり、Safari・Firefox にはない。ないブラウザでは、保存は .bluut のダウンロードにする。
 // 開いたファイルの場所（FileSystemFileHandle）は、開いているあいだだけ覚える（最近使ったファイルの一覧は作らない）。
@@ -8,12 +10,11 @@ import { msg } from "../../shared/i18n";
 type PickerType = { description: string; accept: Record<string, string[]> };
 
 type FilePickers = {
-  showOpenFilePicker(options: { id?: string; types?: PickerType[]; excludeAcceptAllOption?: boolean; multiple?: boolean }): Promise<FileSystemFileHandle[]>;
+  showOpenFilePicker: typeof pickBrowserFiles;
   showSaveFilePicker(options: { suggestedName?: string; types?: PickerType[]; excludeAcceptAllOption?: boolean }): Promise<FileSystemFileHandle>;
 };
 
 type WritableHandle = FileSystemFileHandle & {
-  createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void>; abort?(): Promise<void> }>;
   queryPermission?(options: { mode: "read" | "readwrite" }): Promise<PermissionState>;
   requestPermission?(options: { mode: "read" | "readwrite" }): Promise<PermissionState>;
 };
@@ -84,19 +85,14 @@ const OPEN_TYPES: PickerType[] = [
   },
 ];
 
-/** 選ぶ画面を閉じた（やめた）とき */
-function isAbort(e: unknown): boolean {
-  return e instanceof DOMException && e.name === "AbortError";
-}
-
 /** 開くファイルを選ぶ。やめたら null */
 export async function pickFileToOpen(): Promise<{ file: File; handle: FileSystemFileHandle } | null> {
   try {
-    const [handle] = await pickers().showOpenFilePicker({ id: "bluut-open", types: OPEN_TYPES, multiple: false });
+    const [handle] = await pickBrowserFiles({ id: "bluut-open", types: OPEN_TYPES, multiple: false }) ?? [];
     if (!handle) return null;
     return { file: await handle.getFile(), handle };
   } catch (e) {
-    if (isAbort(e)) return null;
+    if (pickerCancelled(e)) return null;
     throw e;
   }
 }
@@ -111,7 +107,7 @@ export async function pickFileToSave(suggestedName: string, preferred: FileForma
       excludeAcceptAllOption: true,
     });
   } catch (e) {
-    if (isAbort(e)) return null;
+    if (pickerCancelled(e)) return null;
     throw e;
   }
 }
@@ -153,16 +149,10 @@ export async function writeToFile(handle: FileSystemFileHandle, data: Blob, chec
         throw new FileWriteError(msg.files.noPermission(handle.name));
       }
     }
-    const writable = await h.createWritable();
-    try {
-      await writable.write(data);
+    await writeBrowserFile(handle, data, async () => {
       // 書き込みや権限確認の間に元ファイルが変わったら、入れ替えずに中止する。
       if (!sameVersion(checked, await versionOf(handle))) throw new FileWriteError(msg.app.changedOutside);
-      await writable.close();
-    } catch (e) {
-      await writable.abort?.().catch(() => undefined);
-      throw e;
-    }
+    });
   } catch (e) {
     if (e instanceof FileWriteError) throw e;
     if (e instanceof DOMException && e.name === "NotAllowedError") {

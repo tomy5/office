@@ -15,7 +15,7 @@ test("見出しの型は、列名の左のアイコンで見せ、マウスを�
   const box = (await gridCanvas(page, "表").boundingBox())!;
   const icon = (await page.evaluate(() => window.__bluut!.grid!.typeIconBox(1)))!;
   await page.mouse.move(box.x + icon.x + icon.width / 2, box.y + icon.y + icon.height / 2);
-  await expect(gridCanvas(page, "表")).toHaveAttribute("title", "型：数値\n押すと型を変えられます");
+  await expect(gridCanvas(page, "表")).toHaveAttribute("data-hint", "型：数値\n押すと型を変えられます");
 });
 
 test("アイコンを押すと型のメニューが出て、選ぶと型が変わる。値が消えるときは先に確かめる", async ({ page }) => {

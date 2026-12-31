@@ -1588,7 +1588,7 @@ Drücken Sie die Kombination Umschalt+Klick, um einen Bereich auszuwählen, ${mo
     constantInUse: (name: string, n: number, what: string, names: string, more: boolean) => `„${name}“ wird in ${n} ${what} verwendet, daher kann es nicht gelöscht werden. Entfernen Sie es zuerst aus den Formeln. Verwendet in: ${names}${more ? ", usw." : ""}`,
   },
   bugReport: {
-    publicNote: "Jeder kann diesen Bericht lesen. Bitte geben Sie keinen Inhaltsverzeichnis, Dateinamen oder persönliche Informationen an. Aus Sicherheitsgründen schreiben Sie hier nicht; folgen Sie stattdessen https://github.com/tomy5/bluut/security/policy.",
+    publicNote: "Jeder kann diesen Bericht lesen. Bitte geben Sie keinen Inhaltsverzeichnis, Dateinamen oder persönliche Informationen an. Aus Sicherheitsgründen schreiben Sie hier nicht; folgen Sie stattdessen https://github.com/unhurriedhelix129/bluut/security/policy.",
     what: "Was ist passiert?",
     steps: "Wie kann es reproduziert werden?",
     expected: "Was haben Sie erwartet?",

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { buildServiceWorker } from "@office/core/pwa-worker";
 import { runInNewContext } from "node:vm";
 import { expect, test } from "vitest";
 
@@ -14,8 +14,8 @@ test("更新処理は開いている画面に必要な旧版キャッシュを�
     match: async (url: string) => url === scope ? new Response("previous") : readers?.clone(),
     put: async (_url: string, value: Response) => { readers = value; },
   };
-  runInNewContext(await readFile("src/pwa/sw.js", "utf8"), {
-    URL, Response, __PRECACHE__: [], __VERSION__: "new",
+  runInNewContext(buildServiceWorker("src/pwa/sw.js", [""]).source, {
+    URL, Response,
     self: {
       registration: { scope },
       clients: { claim: async () => {}, matchAll: async () => clients },
@@ -56,4 +56,35 @@ test("更新処理は開いている画面に必要な旧版キャッシュを�
   clients = clients.slice(1);
   await loaded();
   expect(deleted).toEqual([old]);
+});
+
+test("配布物が欠けている版には切り替えず、旧画面の記録を残す", async () => {
+  const scope = "https://example.org/tools/bluut/";
+  const files = ["", "assets/worker.js", "missing.js"];
+  const actions: string[] = [];
+  let install!: (event: { waitUntil: (p: Promise<void>) => void }) => void;
+  runInNewContext(buildServiceWorker("src/pwa/sw.js", files).source, {
+    URL, Request,
+    self: {
+      registration: { scope },
+      skipWaiting: () => actions.push("activate"),
+      addEventListener(name: string, fn: typeof install) {
+        if (name === "install") install = fn;
+      },
+    },
+    caches: {
+      open: async () => ({
+        addAll: async (requests: Request[]) => {
+          expect(requests.map(request => request.url)).toEqual(files.map(file => scope + file));
+          expect(requests.every(request => request.cache === "reload")).toBe(true);
+          throw new Error("missing.js");
+        },
+        delete: () => actions.push("delete"),
+      }),
+    },
+  });
+  let done!: Promise<void>;
+  install({ waitUntil(p) { done = p; } });
+  await expect(done).rejects.toThrow("missing.js");
+  expect(actions).toEqual([]);
 });

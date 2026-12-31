@@ -1582,7 +1582,7 @@ export default {
     constantInUse: (name: string, n: number, what: string, names: string, more: boolean) => `“${name}”在 ${n} 个${what}中使用，无法删除。请先从公式中移除。使用位置：${names}${more ? " 等" : ""}`,
   },
   bugReport: {
-    publicNote: "任何人都能看到此报告。请勿填写表格内容、文件名或个人信息。安全问题请勿写在这里，请按照 https://github.com/tomy5/bluut/security/policy 的方法告知。",
+    publicNote: "任何人都能看到此报告。请勿填写表格内容、文件名或个人信息。安全问题请勿写在这里，请按照 https://github.com/unhurriedhelix129/bluut/security/policy 的方法告知。",
     what: "发生了什么？",
     steps: "如何操作会出现？",
     expected: "您期望的结果是什么？",

@@ -3,6 +3,8 @@
 // Safari・Firefox（ない）は、<input type=file> で開き、保存はダウンロードにする。
 // 保存・読み込みの手順（確かめ・進み具合・知らせ）は BookFiles（bookFiles.ts）が持ち、ここはファイルの出し入れだけをする。
 
+import { downloadBlob as download, droppedFiles } from "@office/core/files";
+import { onLaunchFiles } from "@office/core/pwa";
 import { desktopAccess, type DesktopHandle } from "./desktop";
 export type FileHandle = FileSystemFileHandle | DesktopHandle;
 import type { FileFormat } from "../../shared/protocol";
@@ -51,33 +53,14 @@ export interface DownloadOnlyFileAccess extends CommonFileAccess {
 
 export type FileAccess = LocalFileAccess | DownloadOnlyFileAccess;
 
-/** ダウンロードとして保存する */
-function download(data: Blob, fileName: string): void {
-  const url = URL.createObjectURL(data);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
-type LaunchParams = { files: readonly FileSystemHandle[] };
-type LaunchQueue = { setConsumer(consumer: (params: LaunchParams) => void): void };
-
 /** launchQueue からファイルを受け取る。keepHandle なら、あとで上書きできるようファイルの場所も渡す */
 function listenLaunch(open: (file: OpenedFile) => void, keepHandle: boolean): void {
-  const queue = (window as unknown as { launchQueue?: LaunchQueue }).launchQueue;
-  queue?.setConsumer((params) => {
-    // 1回の起動で開くのは1つ目のファイルだけ（ブックは1つの窓に1つ）
-    const handle = params.files.find((h): h is FileSystemFileHandle => h.kind === "file");
+  // 1回の起動で開くのは1つ目のファイルだけ（ブックは1つの窓に1つ）
+  onLaunchFiles(([handle]) => {
     if (!handle) return;
     void handle.getFile().then((file) => open({ file, handle: keepHandle ? handle : null }));
   });
 }
-
-type DropItem = DataTransferItem & { getAsFileSystemHandle?: () => Promise<FileSystemHandle | null> };
 
 /** Chrome・Edge：手元のファイルを選んで開き、そのファイルに上書きする */
 class BrowserLocalFileAccess implements LocalFileAccess {
@@ -86,13 +69,10 @@ class BrowserLocalFileAccess implements LocalFileAccess {
     return pickFileToOpen();
   }
   async fromDrop(data: DataTransfer): Promise<OpenedFile | null> {
-    const file = data.files[0];
-    const item = data.items?.[0] as DropItem | undefined;
-    // await の前に頼む（ドロップの処理が終わると、ファイルの場所はもらえない）
-    const handle = item?.getAsFileSystemHandle ? item.getAsFileSystemHandle().catch(() => null) : Promise.resolve(null);
-    if (!file) return null;
-    const h = await handle;
-    return { file, handle: h?.kind === "file" ? (h as FileSystemFileHandle) : null };
+    const [first] = droppedFiles(data, true);
+    if (!first) return null;
+    const handle = await first.handle;
+    return { file: first.file, handle: handle?.kind === "file" ? handle : null };
   }
   pickToSave(suggestedName: string, preferred: FileFormat) {
     return pickFileToSave(suggestedName, preferred);

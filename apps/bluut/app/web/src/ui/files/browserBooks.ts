@@ -1,3 +1,4 @@
+import { openDatabase, runTransaction } from "@office/core/storage/browser";
 import { msg } from "../../shared/i18n";
 
 export type BrowserBook = { name: string; revision: string; time: number };
@@ -6,25 +7,20 @@ export type BrowserBook = { name: string; revision: string; time: number };
 async function transact<T>(mode: IDBTransactionMode, start: (
   index: IDBObjectStore, files: IDBObjectStore, done: (result: T) => void, reject: (reason: string) => void,
 ) => void): Promise<T> {
-  const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("bluut.books:" + new URL(".", location.href).pathname, 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore("index");
-      request.result.createObjectStore("files");
-    };
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
+  const db = await openDatabase("bluut.books:" + new URL(".", location.href).pathname, db => {
+    db.createObjectStore("index");
+    db.createObjectStore("files");
   }).catch(() => { throw new Error(msg.browserBooks.failure); });
+  let reason = msg.browserBooks.failure;
   try {
-    return await new Promise<T>((resolve, reject) => {
-      const tx = db.transaction(["index", "files"], mode);
+    return await runTransaction(db, ["index", "files"], mode, tx => {
       let value: T;
-      let reason = msg.browserBooks.failure;
-      tx.oncomplete = () => resolve(value);
-      tx.onabort = () => reject(new Error(reason));
       start(tx.objectStore("index"), tx.objectStore("files"), result => { value = result; },
         error => { reason = error; tx.abort(); });
+      return () => value;
     });
+  } catch {
+    throw new Error(reason);
   } finally {
     db.close();
   }

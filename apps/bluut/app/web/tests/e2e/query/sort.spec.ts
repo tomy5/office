@@ -76,7 +76,7 @@ async function openHeaderMenu(page: Page, col: number) {
 async function sortAmount(page: Page, direction: "昇順" | "降順") {
   const menu = await openHeaderMenu(page, 1);
   const sort = menu.getByRole("button", { name: direction + "で並べ替え" });
-  await expect(sort).toHaveAttribute("title", direction === "昇順" ? /^(⌥⌘O|Ctrl\+Alt\+O)$/ : /^(⇧⌥⌘O|Ctrl\+Alt\+Shift\+O)$/);
+  await expect(sort).toHaveAttribute("data-hint", direction === "昇順" ? /^(⌥⌘O|Ctrl\+Alt\+O)$/ : /^(⇧⌥⌘O|Ctrl\+Alt\+Shift\+O)$/);
   await sort.click();
   await expect(menu).toHaveCount(0);
 }
@@ -90,7 +90,8 @@ test("商品を選んでいても、金額の絞り込みメニューから金�
   await expect.poll(() => sortState(page, 1)).toBe("idle");
   const button = (await page.evaluate(() => window.__bluut!.grid!.headerButtonBox(1, "filter")))!;
   await page.mouse.move(box.x + button.x + button.width / 2, box.y + button.y + button.height / 2);
-  await expect(page.locator("canvas").first()).toHaveAttribute("title", "「金額」で並べ替え・絞り込み");
+  await expect(page.locator("canvas").first()).toHaveAttribute("data-hint", "「金額」で並べ替え・絞り込み");
+  await expect(page.getByRole("tooltip")).toHaveText("「金額」で並べ替え・絞り込み");
   await sortAmount(page, "昇順");
   await expect(page.getByTestId("notice")).toHaveText("「金額」で昇順に並べ替えました");
   await expect.poll(() => columnText(page, 0, 5)).toEqual(["りんご", "みかん", "品10", "品2", "ぶどう"]);
@@ -202,4 +203,27 @@ test("列名の右端から絞り込み、同じメニューで降順に並べ�
   await expect(page.getByTestId("filter-min")).toHaveValue("300");
   await page.getByTestId("filter-remove").click();
   await expect.poll(() => columnText(page, 1, 5)).toEqual(["500", "300", "100", "100", ""]);
+});
+
+test("選択メニューを開いても、Esc は候補だけを閉じ、Enter は選んだ値だけを反映する", async ({ page }) => {
+  await clickCell(page, 0, 1);
+  await page.keyboard.press("ControlOrMeta+Alt+Shift+KeyS");
+  const dialog = page.getByRole("dialog", { name: "複数の列で並べ替え" });
+  const direction = dialog.getByRole("combobox", { name: "1番目の列の向き" });
+  const menu = dialog.getByRole("listbox");
+  await direction.click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(direction).toBeFocused();
+  await expect(direction).toHaveValue("asc");
+  await direction.press("Space");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(direction).toHaveValue("desc");
+  await direction.click();
+  await menu.getByRole("option").first().click();
+  await expect(direction).toHaveValue("asc");
+  await expect(dialog).toBeVisible();
 });
