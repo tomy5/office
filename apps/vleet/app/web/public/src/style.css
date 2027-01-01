@@ -125,7 +125,7 @@ blockquote{margin:24px 0;background:var(--quote-bg);color:var(--quote-text);bord
 blockquote p{margin:0}
 blockquote[data-callout]{print-color-adjust:exact}
 blockquote .callout-title img{vertical-align:middle;margin-right:4px}
-code{font:14px/1.8 var(--code);font-variant-ligatures:none}
+code{font:14px/1.8 var(--code)}
 code{background:var(--shade);color:inherit;padding:2px 5px;border-radius:4px}
 th{background:var(--shade);color:var(--heading)}
 pre{background:var(--bg);border:1px solid var(--line)}
@@ -183,7 +183,7 @@ header .open:hover{background:var(--tint)}
 
 
 #reader,.cm-editor{height:100%;min-height:0}
-#reader .cm-editor{color:var(--prose);outline:none;font:15px/1.8 var(--code);font-variant-ligatures:none}
+#reader .cm-editor{color:var(--prose);outline:none;font:15px/1.8 var(--code)}
 #reader :is(h1,h2,h3,h4,h5,h6,.editing-h1,.editing-h2,.editing-h3,.editing-h4,.editing-h5,.editing-h6){font-family:var(--heading-font)}
 #reader .cm-editor.live-preview{font:var(--body-size,16px)/1.9 var(--body)}
 #reader .cm-line.editing-code{font:15px/1.8 var(--code);padding-inline:18px;background:var(--bg);border-inline:1px solid var(--line)}
@@ -269,7 +269,7 @@ body.home{display:block}
 #dropZone span,#empty,#clearRecent,.recent time{font-size:13px;color:var(--muted)}
 .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 10px}
 .startHelp{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px;margin:0 auto 22px}
-#startSample,.handbook{padding:8px 10px;color:var(--accent);font-weight:600}
+#startGitHub,#startSample,.handbook{padding:8px 10px;color:var(--accent);font-weight:600}
 .handbook{display:inline-block;border-radius:8px;text-decoration:none}
 .handbook:hover{background:var(--tint);text-decoration:underline}
 #settings .handbook{padding-left:0;font-size:14px}
@@ -567,3 +567,15 @@ html:not([lang=ja]) #stats{white-space:nowrap;overflow:hidden;text-overflow:elli
 .compare pre{padding:12px;background:var(--soft);white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;max-height:35dvh;line-height:1.6}
 .compare section pre{height:35dvh}
 @media(max-width:600px){.compare .pair{grid-template-columns:minmax(0,1fr)}.compare section pre{height:20dvh}}
+
+#githubReader{width:min(530px,94vw)}
+#githubReader form{justify-content:flex-end}
+#githubReader :is(h2,label,input,[role=alert]){flex:0 0 100%;margin:0;text-align:left}
+#githubReader h2{font-size:18px}
+#githubReader label{margin-top:6px;color:var(--muted)}
+#githubReader input{border-radius:6px}
+#githubReader button{padding:8px 16px}
+#githubReader button[type=submit]{background:var(--action);color:var(--on-action)}
+
+/* A font shorthand in the editor or a dialog must not turn operators into symbols. */
+*,*::before,*::after{font-variant-ligatures:none!important}

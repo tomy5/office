@@ -87,11 +87,17 @@ Select **Open folder** or drop a folder into Vleet. Expand folders in the left p
 
 **Recently opened** lists up to eight files and folders when the browser supports reopening them. You may need to grant access again. **Clear history** clears this list and keeps your files and saved documents.
 
+### Open from GitHub
+
+On the start screen, choose **Open from GitHub** and paste the URL of a public Markdown file, such as `https://github.com/owner/repo/blob/main/README.md`. Raw URLs also work. Follow relative Markdown links and heading links in Vleet. Opening a document again switches to its existing tab and keeps your edits.
+
+Vleet requests the file from `raw.githubusercontent.com` without credentials. It accepts UTF-8 Markdown files up to 8 MB and does not fetch external images automatically. Save a copy locally or in your browser to keep it. Editing the copy does not change the repository.
+
 ### Links and folder search
 
 Select text and choose **Edit link**. Link to a heading with `[Overview](#1-overview)` for a heading named “1. Overview”. Punctuation is removed, spaces become hyphens, and duplicate names get `-1`, `-2`, and so on. Vleet reports missing destinations.
 
-A link such as `[Next chapter](notes/Chapter%202.md#overview)` opens a heading in another document. Relative paths are limited to the folder you opened. After moving files, reopen the folder and update the paths.
+A link such as `[Next chapter](notes/Chapter%202.md#overview)` opens a heading in another document. If you opened a file on its own, click the link and choose the folder containing the current document when prompted. The linked document opens in a separate tab, or Vleet reuses its existing tab. Relative paths are limited to the selected folder. After moving files, reopen the folder and update the paths.
 
 Press **Ctrl/⌘ Shift F** to search saved documents in the open folder and its subfolders. You can match case, use a regular expression, and filter by part of a path. Choose a result to jump to the match. Vleet displays up to 500 matches. Save pending edits before searching for them across files.
 

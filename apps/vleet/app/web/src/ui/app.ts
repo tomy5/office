@@ -126,34 +126,44 @@ $('#reader').onclick = event => {
   event.preventDefault()
   const href = link.getAttribute('href') ?? ''
   if (href.startsWith('#')) return jumpAnchor(href)
-  else if (/^(https?:\/\/|mailto:)/i.test(href)) window.open(href,'_blank','noopener,noreferrer')
+  const github=VleetUI.githubDocument(href,VleetUI.githubURL(current))
+  if (github) return VleetUI.showGitHub(github.url+github.anchor)
+  if (/^(https?:\/\/|mailto:)/i.test(href)) window.open(href,'_blank','noopener,noreferrer')
   else void followDocument(href)
-  function jumpAnchor(href:string) {
-    // Prefer GitHub-style anchors, then accept links made with older Vleet slugs.
-    for (const legacy of [false,true]) {
-      const ids = new Set<string>()
-      for (const {name,from} of editor.headings) {
-        const lower = name.toLowerCase()
-        const slug = '#' + (legacy ? lower.replace(/\s+/g,'-')
-          : lower.replace(/[^\p{L}\p{M}\p{N}_\s-]/gu,'').replace(/\s/g,'-'))
-        let id = slug
-        for (let i=1; ids.has(id); i++) id = slug + '-' + i
-        ids.add(id)
-        if (href === id || href === encodeURI(id)) return editor.jump(from)
-      }
-    }
-    void VleetUI.notify('リンク先の見出しが見つかりません。','リンクを開けません')
-  }
   async function followDocument(path:string) {
     const origin=current
     try {
       const [name,anchor]=path.split('#')
       if(!/\.(md|mdown|markdown|txt)$/i.test(name))throw Error()
-      const item=await VleetUI.relativeFile(origin.source,name)
+      if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(name)) throw Error('relative')
+      if (VleetUI.githubURL(origin)) throw Error('path')
+      const source=await linkSource(origin)
+      if (!source || current!==origin || !tabs.includes(origin)) return
+      const item=await VleetUI.relativeFile(source,name)
       const file=await item.getFile()
-      if(current===origin && await loadFile(file,item) && anchor)jumpAnchor('#'+anchor)
-    } catch { await VleetUI.notify('リンク先の文書が見つかりません。フォルダを開き、相対パスを確認してください。','リンクを開けません') }
+      if(current===origin && tabs.includes(origin) && await loadFile(file,item,origin) && anchor)jumpAnchor('#'+anchor)
+    } catch (error) {
+      if (VleetUI.pickerCancelled(error) || current!==origin) return
+      await VleetUI.notify('リンク先の文書が見つかりません。フォルダを開き、相対パスを確認してください。','リンクを開けません')
+    }
   }
+}
+
+function jumpAnchor(href:string) {
+  // Prefer GitHub-style anchors, then accept links made with older Vleet slugs.
+  for (const legacy of [false,true]) {
+    const ids = new Set<string>()
+    for (const {name,from} of editor.headings) {
+      const lower = name.toLowerCase()
+      const slug = '#' + (legacy ? lower.replace(/\s+/g,'-')
+        : lower.replace(/[^\p{L}\p{M}\p{N}_\s-]/gu,'').replace(/\s/g,'-'))
+      let id = slug
+      for (let i=1; ids.has(id); i++) id = slug + '-' + i
+      ids.add(id)
+      if (href === id || href === encodeURI(id)) return editor.jump(from)
+    }
+  }
+  void VleetUI.notify('リンク先の見出しが見つかりません。','リンクを開けません')
 }
 
 function togglePreview() {
@@ -373,6 +383,7 @@ function tabKey(tab:FileTab,event:KeyboardEvent) {
 async function findOpenFile(source:TreeFile) {
   for (const tab of tabs) {
     if (tab.source === source || tab.handle === source) return tab
+    if ('github' in source && source.github===VleetUI.githubURL(tab)) return tab
     if (tab.handle && 'isSameEntry' in source && await source.isSameEntry(tab.handle)) return tab
   }
 }
@@ -399,19 +410,20 @@ async function reopenDocument(tab:FileTab,raw:string,revision?:string) {
   return activate(tab)
 }
 
-async function loadFile(file:File|undefined, source?:TreeFile) {
+async function loadFile(file:File|undefined, source?:TreeFile, origin?:FileTab) {
   if (!file) return
   try {
     const existing = source && await findOpenFile(source)
+    const original = existing?.original
+    const raw = await readMarkdown(file)
+    if (origin && (current!==origin || !tabs.includes(origin) || document.body.classList.contains('home'))) return false
     if (existing) {
-      const original = existing.original
-      const raw = await readMarkdown(file)
       // A save or a different reopen may have finished during the read.
       if (existing.original !== original || saving || !tabs.includes(existing)) return false
-      existing.source = source
+      if (source && (VleetUI.hasFolder(source) || !existing.source)) existing.source = source
       return reopenDocument(existing,raw)
     }
-    return openDocument(file.name, await readMarkdown(file),source)
+    return openDocument(file.name,raw,source)
   } catch {
     await VleetUI.notify('読み込めませんでした。UTF-8 のテキストファイルを選択してください。','文書を開けません')
   }

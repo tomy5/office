@@ -1,0 +1,70 @@
+import {test,expect} from '@playwright/test'
+test.use({serviceWorkers:'block'})
+
+const url='https://github.com/example/project/blob/main/README.md'
+const raw='https://raw.githubusercontent.com/example/project/main/'
+test('GitHub 文書と相対リンクを開き、編集中のタブと見出しを保持する',async({page},info)=>{
+  const sent:string[]=[]
+  await page.route('https://**/*',async route=>{
+    const request=route.request()
+    sent.push(request.method()+' '+request.url())
+    expect(request.headers()).not.toHaveProperty('authorization')
+    expect(request.headers()).not.toHaveProperty('referer')
+    const body=request.url()===raw+'README.md'?'# 目次\n\n[次の章](docs/chapter.md#概要)\n\n![外部](https://example.org/image.png)':
+      '[目次へ](../README.md)\n\n'+'本文\n\n'.repeat(36)+'## 概要\n\n完了'
+    await route.fulfill({body,contentType:'text/plain',headers:{'access-control-allow-origin':'*'}})
+  })
+  await page.goto('/dist/')
+  await page.evaluate(()=>document.fonts.ready)
+  await page.screenshot({path:info.outputPath('home.png')})
+  await page.click('#startGitHub')
+  const dialog=page.locator('#githubReader')
+  const capture=(name:string)=>dialog.screenshot({animations:'disabled',caret:'hide',path:info.outputPath(name+'.png')})
+  await page.fill('#githubAddress',url+'?token=ignore')
+  const wide=await capture('wide')
+  await page.setViewportSize({width:375,height:660})
+  expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+  await capture('narrow')
+  await page.setViewportSize({width:1280,height:720})
+  expect((await capture('return')).equals(wide)).toBe(true)
+  await page.press('#githubAddress','Enter')
+  await expect(page.locator('.editing-h1')).toContainText('目次')
+  await page.evaluate(()=>editor.replace(0,0,'未保存\n\n'))
+  await page.getByRole('link',{name:'次の章'}).click()
+  await expect(page.locator('.editing-h2')).toBeInViewport()
+  await page.screenshot({path:info.outputPath('chapter.png')})
+  await page.locator('.cm-scroller').evaluate(el=>el.scrollTop=0)
+  await page.getByRole('link',{name:'目次へ'}).click()
+  await expect(page.locator('.cm-content')).toContainText('未保存')
+  await expect(page.getByRole('tab')).toHaveCount(2)
+  expect(sent).toEqual(['GET '+raw+'README.md','GET '+raw+'docs/chapter.md'])
+})
+
+test('無効な URL・取得失敗・キャンセル時に元の文書を残す',async({page})=>{
+  await page.goto('/dist/')
+  await page.click('#startNew')
+  await page.keyboard.insertText('作成中')
+  await page.click('.brand')
+  await page.click('#startGitHub')
+  const input=page.locator('#githubAddress')
+  const error=page.locator('#githubReader [role=alert]')
+  await input.fill('https://example.org/doc.md')
+  await input.press('Enter')
+  await expect(error).toContainText('入力')
+  await page.route(raw+'README.md',route=>route.fulfill({status:404}))
+  await input.fill(url)
+  await input.press('Enter')
+  await expect(error).toContainText('開けません')
+  await page.route(raw+'wait.md',async route=>{
+    await page.waitForSelector('#githubReader',{state:'hidden'})
+    await route.fulfill({body:'遅延'}).catch(()=>{})
+  })
+  await input.fill(raw+'wait.md')
+  const request=page.waitForRequest(raw+'wait.md')
+  await input.press('Enter')
+  await request
+  await page.keyboard.press('Escape')
+  await page.click('#resume')
+  await expect(page.locator('.cm-content')).toContainText('作成中')
+  await expect(page.getByRole('tab')).toHaveCount(1)
+})

@@ -22,6 +22,30 @@ export function rememberPath(root:TreeFolder,parent:TreeFolder,item:TreeFolder|T
   const parts=parent===root?[]:paths.get(parent)?.parts
   if(parts) paths.set(item,{root,parts:[...parts,item.name]})
 }
+export function hasFolder(source:TreeFile) {
+  return paths.has(source)
+}
+
+// A file picker grants access to one file, not to its parent directory.
+export async function locateDocument(root:TreeFolder,source:TreeFile|string,raw:string) {
+  if ('resolve' in root && typeof source!=='string' && 'isSameEntry' in source) {
+    const parts=await root.resolve(source)
+    if (!parts?.length || parts.some(part=>part.startsWith('.') || part==='node_modules')) return
+    paths.set(source,{root,parts})
+    return source
+  }
+  // Directory inputs expose no file identity. Match only a direct child and
+  // compare the original text, never the user's unsaved editor contents.
+  const name=typeof source==='string'?source:source.name
+  for await (const item of root.values()) {
+    if (item.kind!=='file' || item.name!==name) continue
+    const file=item as TreeFile
+    if (await readMarkdown(await file.getFile())!==raw) return
+    rememberPath(root,root,file)
+    return file
+  }
+}
+
 export async function relativeFile(source:TreeFile|undefined,href:string) {
   const location=source && paths.get(source)
   if(!location)throw Error('folder')

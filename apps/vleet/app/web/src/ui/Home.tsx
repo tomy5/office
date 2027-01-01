@@ -93,6 +93,7 @@ export function Home({workspace,warning}: {workspace: typeof import('./view').wo
           {t('閉じたタブを復元')}
         </button>
         <div className="startHelp">
+          <button id="startGitHub" onClick={()=>VleetUI.showGitHub()}>{t('GitHub から開く')}</button>
           <button id="startSample" onClick={() => openSample()}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <use href="#book" />

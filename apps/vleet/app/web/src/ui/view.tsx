@@ -20,6 +20,9 @@ import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
 import {SearchPanel} from './SearchPanel'
 import {Home} from './Home'
+import {GitHubReader,githubURL} from './GitHubReader'
+export {githubURL,showGitHub} from './GitHubReader'
+export {githubDocument} from '../github-document'
 import {FolderTree} from './FolderTree'
 import {channel} from './channel'
 export * from '@office/core/files'
@@ -288,7 +291,7 @@ function Tabs() {
           aria-controls="reader"
           aria-selected={active}
           tabIndex={active ? 0 : -1}
-          data-hint={tab.filename + (tab.dirty ? ' *' : '')}
+          data-hint={(githubURL(tab) ?? tab.filename) + (tab.dirty ? ' *' : '')}
           aria-label={tab.filename + (tab.dirty ? ' '+t('未保存') : '')}
           onClick={() => activate(tab)}
           onKeyDown={(event) => tabKey(tab, event.nativeEvent)}
@@ -679,6 +682,7 @@ export function App() {
       <Header />
       <BrowserDialog />
       <Confirmation />
+      <GitHubReader />
       <Sidebar />
       <PanelEdge side="left" />
       <main>

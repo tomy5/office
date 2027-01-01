@@ -44,3 +44,6 @@ footer{justify-content:space-between;margin-top:48px;font-size:14px}
 }
 @media(max-width:420px){nav ol{display:block}}
 @media print{nav,footer{display:none}.layout{display:block}h2,h3{break-after:avoid}figure{break-inside:avoid}}
+
+/* A font shorthand in the editor or a dialog must not turn operators into symbols. */
+*,*::before,*::after{font-variant-ligatures:none!important}

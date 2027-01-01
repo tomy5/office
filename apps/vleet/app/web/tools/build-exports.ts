@@ -9,6 +9,11 @@ async function readFace(file:string) {
 }
 type Face = Awaited<ReturnType<typeof readFace>>
 function encode(font:Face) {
+  // JetBrains Mono combines operators such as >= and |> through calt.
+  // Preserve character composition and localized forms in both export formats.
+  for (const feature of font.gsub?.features ?? []) {
+    if (['liga','clig','dlig','hlig','calt'].includes(feature.tag)) feature.lookups=[]
+  }
   CliProc.consolidateFont(font)
   const coverage = Array.from(font.cmap!.unicode.entries(),([cp]) => String.fromCodePoint(cp)).join('')
   return {coverage,data:FontIo.writeSfntOtf(FontIo.writeFont(font)).toString('base64')}

@@ -159,3 +159,31 @@ test('表の画像がスクロール・リサイズ・編集の取り消し後�
   await page.mouse.move(0,0)
   expect((await capture('restored')).equals(original)).toBe(true)
 })
+
+test('コードの |> や矢印を合字にせず、編集後も原文どおり表示する',async({page},info)=>{
+  await page.goto('/dist/')
+  await page.click('#startNew')
+  const text=['```','fn main():','    amount','        |> quote(fee = 200)','        |> label','        |> print','    -> => != <= >= ===','```','','`|>`'].join('\n')
+  await page.evaluate(text=>{editor.value=text},text)
+  await page.evaluate(()=>document.fonts.ready)
+  const check=async(name:string)=>{
+    const line=page.locator('#reader .cm-content')
+    const capture=(suffix:string)=>line.screenshot({path:info.outputPath(name+suffix+'.png'),caret:'hide',animations:'disabled'})
+    const actual=await capture('-actual')
+    const reference=await page.addStyleTag({content:'#reader .cm-line,#reader .cm-line *{font-feature-settings:"liga" 0,"calt" 0,"dlig" 0!important}'})
+    const literal=await capture('-literal')
+    await reference.evaluate(el=>el.remove())
+    expect(actual.equals(literal)).toBe(true)
+    expect(await page.evaluate(()=>[...document.querySelectorAll('body,body *')].filter(el=>
+      el instanceof HTMLElement && getComputedStyle(el).fontVariantLigatures!=='none'
+    ).map(el=>el.tagName+'.'+el.className))).toEqual([])
+  }
+  await check('preview')
+  await page.click('#preview')
+  await check('source')
+  await page.click('#preview')
+  await page.evaluate(()=>editor.replace(0,0,'本文\n\n'))
+  await page.click('#undo')
+  await check('restored')
+  expect(await page.evaluate(()=>editor.value)).toBe(text)
+})
