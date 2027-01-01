@@ -109,7 +109,7 @@ GitHub の `Protect main` は `main` の削除と強制 push を禁止する。�
 2. `git fetch origin` 後に `git diff origin/main origin/develop` で全差分を確認する。既存候補があれば `git diff origin/integration/nightly origin/develop` も確認する。候補の差し替えには対象を明示した依頼が必要。
 3. ルートで `sha=$(bash .github/scripts/release-candidate.sh '変更の要約')` を実行する。[候補作成スクリプト](../.github/scripts/release-candidate.sh)は origin/main だけを親とし、develop と同じツリーを持つコミットを作る。件名は「版番号 変更の要約」、本文の `Source:` は開発元の SHA。`git show --stat "$sha"` で確認する。
 4. 通常は `git push origin "${sha}:refs/heads/integration/nightly"` で登録する。未公開の候補を直す場合も親は同じ main とし、旧候補にコミットを積まない。差し替え時に限り、確認済みの旧候補の完全な SHA を使い `git push --force-with-lease=refs/heads/integration/nightly:旧SHA origin "${sha}:refs/heads/integration/nightly"` とする。main は常に早送りだけを許す。
-5. 統合担当の Mac で `bash app/desktop/scripts/test-mac.sh "$sha"` を実行する。[スクリプト](../app/desktop/scripts/test-mac.sh)は作業中の HEAD に依存せず、登録済みの候補を一時ディレクトリに展開して `npm test` の結果をその SHA に登録する。Node.js 26 と GitHub CLI（unhurriedhelix129）が必要。差し替え後は再検査する。候補登録と統合完了は区別して報告する。
+5. 統合担当の Mac で `bash app/desktop/scripts/test-mac.sh "$sha"` を実行する。[スクリプト](../app/desktop/scripts/test-mac.sh)は作業中の HEAD に依存せず、登録済みの候補を一時ディレクトリに展開して `npm test` の結果をその SHA に登録する。Node.js 26 と GitHub CLI（tomiz129）が必要。差し替え後は再検査する。候補登録と統合完了は区別して報告する。
 
 夜間統合は候補の親、開発元が develop の履歴にあること、ツリーの一致、公開版からのバージョン更新を検証する。登録後に develop が進んでも対象は変わらない。
 

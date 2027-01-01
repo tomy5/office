@@ -29,7 +29,7 @@ Excel との間でデータを受け渡す手順と、[形式ごとに残る情�
 
 ### 公開の場所
 
-[日本語版](https://unhurriedhelix129.github.io/bluut/about/)と[英語版](https://unhurriedhelix129.github.io/bluut/about/en/)の公開パスは、[vite.config.ts](../../app/web/vite.config.ts) の `introSite` で設定する。Web 版の番号はビルド時にアプリと同じ値を埋め込む。デスクトップ版は GitHub Releases の最新版へ案内する。
+[日本語版](https://tomiz129.github.io/bluut/about/)と[英語版](https://tomiz129.github.io/bluut/about/en/)の公開パスは、[vite.config.ts](../../app/web/vite.config.ts) の `introSite` で設定する。Web 版の番号はビルド時にアプリと同じ値を埋め込む。デスクトップ版は GitHub Releases の最新版へ案内する。
 
 | リポジトリ内の配置 | ビルド先（`app/web/` 基準） |
 | --- | --- |

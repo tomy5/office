@@ -21,7 +21,7 @@ const version = "0.8.0";
 const current = "0.7.11";
 function feed(name = "Bluut-Setup-x64.exe") {
   const asset = { name, state: "uploaded", size: 1234,
-    browser_download_url: "https://github.com/unhurriedhelix129/bluut/releases/download/v0.8.0/" + name };
+    browser_download_url: "https://github.com/tomiz129/bluut/releases/download/v0.8.0/" + name };
   return { tag_name: "v" + version, draft: false, prerelease: false, assets: [asset] };
 }
 
@@ -83,7 +83,7 @@ function setup(target = "nsis", response = feed()) {
   const updates = createUpdates({
     target, app: { getVersion: () => current }, getUpdater: () => updater,
     net: { fetch: async (url) => {
-      assert.equal(url, "https://api.github.com/repos/unhurriedhelix129/bluut/releases/latest");
+      assert.equal(url, "https://api.github.com/repos/tomiz129/bluut/releases/latest");
       return { ok: true, json: async () => response };
     } },
     shell: { openExternal: async href => log.push(href) },
@@ -95,7 +95,7 @@ function setup(target = "nsis", response = feed()) {
 test("NSIS では一度だけ取得し、通常終了や未保存時には適用しない", async () => {
   const { updates, updater, log, editors } = setup();
   await Promise.all([updates.check(), updates.check()]);
-  assert.deepEqual(log, ["https://github.com/unhurriedhelix129/bluut/releases/download/v0.8.0/", "downloading", "download", "ready"]);
+  assert.deepEqual(log, ["https://github.com/tomiz129/bluut/releases/download/v0.8.0/", "downloading", "download", "ready"]);
   assert.equal(updater.autoInstallOnAppQuit, false);
   assert.equal(updater.autoDownload, false);
   editors.push(contents(async () => false));
@@ -112,7 +112,7 @@ for (const [target, name] of [["mac", "Bluut-mac-arm64.zip"], ["portable", "Bluu
     await updates.check();
     assert.deepEqual(log, ["manual"]);
     await updates.apply();
-    assert.equal(log.at(-1), "https://github.com/unhurriedhelix129/bluut/releases/tag/v0.8.0");
+    assert.equal(log.at(-1), "https://github.com/tomiz129/bluut/releases/tag/v0.8.0");
   });
 }
 

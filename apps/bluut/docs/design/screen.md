@@ -201,7 +201,7 @@ F5 では[テスト専用の Worker](../../app/web/src/engine/formula/trialWorke
 
 - 「Bluut について」には、製品の説明を1文、バージョン番号、紹介ページ・ハンドブック・ライセンスへのリンクを表示する
 - [関数一覧](formula.md#ヘルプの関数一覧)には、使える関数と数式リファレンスへのリンクを表示する
-- 「GitHub」は https://github.com/unhurriedhelix129/bluut を新しいタブで開く。「操作を探す」の「GitHub のページを開く」も同じ
+- 「GitHub」は https://github.com/tomiz129/bluut を新しいタブで開く。「操作を探す」の「GitHub のページを開く」も同じ
 - 「不具合を報告」は、GitHub の Issue の入力画面を新しいタブで開く。確認ダイアログは表示しない。URL は src/ui/bugReport.ts の bugReportUrl が作る
   - 今の言語で書く欄を用意し、[環境情報](distribution.md#通信する先)を入れておく
   - Issue はだれでも読めるので、ブックの名前と表の中身は渡さない。bugReportUrl の引数にも入れない

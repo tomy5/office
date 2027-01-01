@@ -30,7 +30,7 @@ async function packageWindows() {
           signExecutable: false,
         },
         nsis: { oneClick: true, perMachine: false, allowElevation: false },
-        publish: installer ? [{ provider: "github", owner: "unhurriedhelix129", repo: "bluut" }] : null,
+        publish: installer ? [{ provider: "github", owner: "tomiz129", repo: "bluut" }] : null,
       },
     });
   }

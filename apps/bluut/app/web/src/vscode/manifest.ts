@@ -24,7 +24,7 @@ export function extensionManifest(version: string): Record<string, unknown> {
     version,
     publisher: "bluut",
     license: "Apache-2.0",
-    repository: { type: "git", url: "https://github.com/unhurriedhelix129/bluut" },
+    repository: { type: "git", url: "https://github.com/tomiz129/bluut" },
     icon: "icon.png",
     engines: { vscode: "^1.150.0" },
     categories: ["Debuggers", "Programming Languages"],

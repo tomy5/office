@@ -11,7 +11,7 @@ describe("不具合の報告のアドレス", () => {
   it.each(READY_LOCALES)("Issue の入力画面に表示言語に応じた記入欄と環境情報を設定する（%s）", async (locale) => {
     await setLocale(locale);
     const url = new URL(bugReportUrl({ build, userAgent, locale }));
-    expect(url.origin + url.pathname).toBe("https://github.com/unhurriedhelix129/bluut/issues/new");
+    expect(url.origin + url.pathname).toBe("https://github.com/tomiz129/bluut/issues/new");
     const body = url.searchParams.get("body")!;
     const b = msg.bugReport;
     for (const title of [b.what, b.steps, b.expected, b.environment]) expect(body).toContain(`## ${title}`);

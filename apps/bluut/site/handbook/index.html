@@ -51,7 +51,7 @@
 
         <h2 id="start">はじめに</h2>
         <p>Bluut は、ブラウザで動くスプレッドシートです。列ごとにデータ型を設定して、100万行のデータも整理できます。</p>
-        <p><a href="https://unhurriedhelix129.github.io/bluut/" target="_blank" rel="noopener">アプリを開く</a>と、すぐに使えます。実際の操作は<a href="https://unhurriedhelix129.github.io/bluut/about/#video">紹介ページの動画</a>で見られます。</p>
+        <p><a href="https://tomiz129.github.io/bluut/" target="_blank" rel="noopener">アプリを開く</a>と、すぐに使えます。実際の操作は<a href="https://tomiz129.github.io/bluut/about/#video">紹介ページの動画</a>で見られます。</p>
         <p>ボタンの場所が分からないときは、<kbd>⌘K</kbd> を押して、操作名を入力します。Windows では、⌘ を Ctrl、⌥ を Alt に読み替えてください。</p>
         <p>画面右上の「テーマ」でライトとダークを切り替えます。隣の「カラーテーマ」から、白黒を基調にした Monochrome など9種類の配色を選べます。標準は Original です。明暗と配色は端末に記録され、ブックを共有しても相手の画面は変わりません。</p>
         <figure>
@@ -108,7 +108,7 @@
         <p>既定では、表の途中にある空行も保存時に除きます。空行を残すには、右上の歯車から「保存」を選び、<strong>「空行を保存する」</strong>をオンにします。Excel のテーブルを開いたり取り込んだりするときも、テーブル内の空行が残ります。</p>
         <p>保存が済むと、編集できる表では保存から除いた空行と空列が画面からも消えます。見出し・型・入力規則を設定した列や、数式・集計表・保存した絞り込み条件で使う列は残ります。「元に戻す」で空行と空列をまとめて戻せます。書き出すだけなら、画面は変わりません。</p>
         <p><strong>このバージョンで保存した .bluut は Bluut 0.7.5 以前では開けません。</strong>集計表や名前を付けた絞り込み条件がブックや履歴にある場合は、それぞれの機能に対応した版が必要です。旧版でも使う場合は、元のファイルを残して別名で保存してください。</p>
-        <p>正式版（1.0.0）までは、更新後に以前の .bluut を開けなくなることがあります。更新前に<a href="https://github.com/unhurriedhelix129/bluut/blob/main/docs/CHANGELOG.md">変更の履歴</a>の「専用ファイルの形」を確認してください。長く残すデータは、Excel 形式や CSV でも書き出しておいてください。必要な履歴は時点ごとに取り出して書き出します。</p>
+        <p>正式版（1.0.0）までは、更新後に以前の .bluut を開けなくなることがあります。更新前に<a href="https://github.com/tomiz129/bluut/blob/main/docs/CHANGELOG.md">変更の履歴</a>の「専用ファイルの形」を確認してください。長く残すデータは、Excel 形式や CSV でも書き出しておいてください。必要な履歴は時点ごとに取り出して書き出します。</p>
 
         <h3 id="screens-files-install">ブラウザからインストールする</h3>
         <p>一度開くと、オフラインでも使えます。更新が配信されても、開いているタブではそのまま作業を続けられます。新版を使うには、変更を保存してからページを再読み込みしてください。アプリとしてインストールするには、Chrome・Edge ではアドレスバーのインストールボタンを押します。Mac の Safari では「ファイル」→「Dock に追加」を選びます。</p>
@@ -228,7 +228,7 @@
             <tr><td>変数ウォッチ</td><td>「変数ウォッチ」見出しの「＋」から変数名や式（例 <code>rows + 1</code>）を入力して Enter で登録します。コード上で式を選択し、右クリックからも追加できます。鉛筆で編集、ごみ箱で削除します。式はエディタを閉じるまで残ります。停止中はローカル変数も自動表示されます。矢印で配列やオブジェクトを展開できます。前回の停止時から変わった値は強調されます。関数呼び出しや代入はできません。</td></tr>
             <tr><td>出力と変数</td><td>下部のコンソールは一時停止時と終了時に <code>console.log</code> の出力を表示します。停止中は左の変数ウォッチで値を、下部の呼び出し履歴で関数名と行番号を確認できます。<kbd>F5</kbd> で再開します。停止中に「中止」または <kbd>Shift</kbd>＋<kbd>F5</kbd> で途中の変更を破棄します。</td></tr>
             <tr><td>マクロの画面とブックの接続が切れたとき</td><td>別のブックに切り替えたり、ほかの操作でマクロの定義が変わったりすると、その画面からは反映も実行もできません。入力中のコードをコピーしてから画面を閉じ、目的のブックで「マクロ」を開き直してください。</td></tr>
-            <tr><td>外部のマクロ</td><td>TypeScript で書き、VS Code から動かします。書き方は<a href="https://github.com/unhurriedhelix129/bluut/blob/main/site/samples/macros/README.md">マクロの説明</a>にあります。<strong>動かす前に、ブックのファイルをコピーしておいてください。</strong>アプリの「元に戻す」では戻せません。</td></tr>
+            <tr><td>外部のマクロ</td><td>TypeScript で書き、VS Code から動かします。書き方は<a href="https://github.com/tomiz129/bluut/blob/main/site/samples/macros/README.md">マクロの説明</a>にあります。<strong>動かす前に、ブックのファイルをコピーしておいてください。</strong>アプリの「元に戻す」では戻せません。</td></tr>
           </tbody>
         </table></div>
         <p>計算記号や式の例は<a href="formulas.html">数式リファレンス</a>を参照してください。アプリの「ヘルプ」タブから「関数一覧」と「ショートカットキー」を開けます。</p>
@@ -294,7 +294,7 @@
           <li id="screens-intranet"><a href="enterprise.html#intranet">社内サーバーへの配備</a>：配備と更新の手順</li>
           <li><a href="formulas.html">数式リファレンス</a></li>
           <li><a href="philosophy.html">設計思想</a>：Bluut を作るうえでの考え方</li>
-          <li><a href="https://github.com/unhurriedhelix129/bluut/blob/main/docs/CHANGELOG.md">変更の履歴</a>：バージョンごとの変更</li>
+          <li><a href="https://github.com/tomiz129/bluut/blob/main/docs/CHANGELOG.md">変更の履歴</a>：バージョンごとの変更</li>
         </ul>
     </main>
   </div>

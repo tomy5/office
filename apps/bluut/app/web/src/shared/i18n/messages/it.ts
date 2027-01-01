@@ -1590,7 +1590,7 @@ Premi Shift+clic per selezionare un intervallo, ${mod}+clic per selezionare uno 
     constantInUse: (name: string, n: number, what: string, names: string, more: boolean) => `“${name}” viene utilizzato in ${n} ${what}, quindi non può essere eliminato. Rimuovilo prima dalle formule. Utilizzato in: ${names}${more ? ", ecc." : ""}`,
   },
   bugReport: {
-    publicNote: "Chiunque può leggere questo rapporto. Si prega di non includere i contenuti del riepilogo, i nomi dei file o informazioni personali. Per problemi di sicurezza, non scrivere qui; seguire invece https://github.com/unhurriedhelix129/bluut/security/policy.",
+    publicNote: "Chiunque può leggere questo rapporto. Si prega di non includere i contenuti del riepilogo, i nomi dei file o informazioni personali. Per problemi di sicurezza, non scrivere qui; seguire invece https://github.com/tomiz129/bluut/security/policy.",
     what: "Che è successo?",
     steps: "Come può essere riprodotto?",
     expected: "Cosa ti aspettavi?",

@@ -11,9 +11,9 @@ Please do not open a public issue. Use GitHub's **Private vulnerability reportin
 
 ## サポートするバージョン / Supported versions
 
-最新のバージョンだけを直します。古いバージョンを使っているときは、最新のバージョンに入れ替えてください。公開版（https://unhurriedhelix129.github.io/bluut/ ）はいつも最新のビルドです。
+最新のバージョンだけを直します。古いバージョンを使っているときは、最新のバージョンに入れ替えてください。公開版（https://tomiz129.github.io/bluut/ ）はいつも最新のビルドです。
 
-Only the latest version receives fixes. The public site (https://unhurriedhelix129.github.io/bluut/) always runs the latest build.
+Only the latest version receives fixes. The public site (https://tomiz129.github.io/bluut/) always runs the latest build.
 
 | バージョン / Version | サポート / Supported |
 | --- | --- |
@@ -34,4 +34,4 @@ Only the latest version receives fixes. The public site (https://unhurriedhelix1
 - Bluut converts **custom functions** into formula expressions using only supported TypeScript syntax. Macros run only after user confirmation, in QuickJS (WebAssembly) without network or file APIs. Only run macros you trust.
 - The **bundled software** includes React, TypeScript, QuickJS, their dependencies and the Noto Sans JP, Noto Sans Mono and Outfit fonts.
 
-くわしくは「企業で使うとき」（https://unhurriedhelix129.github.io/bluut/docs/enterprise.html ）をご覧ください。
+くわしくは「企業で使うとき」（https://tomiz129.github.io/bluut/docs/enterprise.html ）をご覧ください。
