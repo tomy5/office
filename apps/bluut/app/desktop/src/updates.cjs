@@ -1,6 +1,6 @@
 "use strict";
 
-const releases = "https://github.com/unhurriedhelix129/bluut/releases";
+const releases = "https://github.com/tomiz129/bluut/releases";
 const assets = {
   mac: "Bluut-mac-arm64.zip",
   portable: "Bluut-Portable-x64.exe",
@@ -82,7 +82,7 @@ function createUpdates({ app, getUpdater, net, shell, target, editors, windowFor
     started = true;
     let release;
     try {
-      const response = await net.fetch("https://api.github.com/repos/unhurriedhelix129/bluut/releases/latest", {
+      const response = await net.fetch("https://api.github.com/repos/tomiz129/bluut/releases/latest", {
         credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) return;

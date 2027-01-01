@@ -22,4 +22,4 @@
 | [AGENTS.md](../AGENTS.md)・`.agents/` | 開発体制と担当別の指示 |
 | `.github/` | GitHub の設定、自動化、[脆弱性の報告窓口](../.github/SECURITY.md) |
 
-ハンドブックの公開先は [`/bluut/docs/`](https://unhurriedhelix129.github.io/bluut/docs/)。原稿と公開先の対応は[紹介ページの配置](marketing/website.md#公開の場所)を参照。
+ハンドブックの公開先は [`/bluut/docs/`](https://tomiz129.github.io/bluut/docs/)。原稿と公開先の対応は[紹介ページの配置](marketing/website.md#公開の場所)を参照。

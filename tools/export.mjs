@@ -69,7 +69,7 @@ try {
     renameSync(join(tmp,'LICENSE'), join(out,'LICENSE'))
     for (const file of ['PRIVACY.md','SECURITY.md']) {
       renameSync(join(tmp,'.github',file), join(out,'.github',file))
-      edit('.github/'+file, ['../apps/bluut/.github/SECURITY.md','https://github.com/unhurriedhelix129/bluut/security/policy'])
+      edit('.github/'+file, ['../apps/bluut/.github/SECURITY.md','https://github.com/tomiz129/bluut/security/policy'])
     }
     edit('.github/PRIVACY.md', ['../apps/vleet/README.ja.md','../README.ja.md'])
     for (const file of ['README.md', 'README.ja.md']) {

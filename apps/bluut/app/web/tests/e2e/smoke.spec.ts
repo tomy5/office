@@ -117,7 +117,7 @@ test("ヘルプのタブから、このアプリの趣旨とショートカッ�
   await ribbon.getByRole("button", { name: "バージョン", exact: true }).click();
   const version = page.getByRole("dialog", { name: "バージョン" });
   await expect(version.getByTestId("app-version")).toContainText(/^(\d+\.\d+\.\d+)(\1 のあとの変更を含むビルドです)?\d{4}-\d{2}-\d{2} にビルド(・コミット [0-9a-f]{7,})?変更の履歴$/);
-  await expect(version.getByRole("link", { name: "変更の履歴" })).toHaveAttribute("href", "https://github.com/unhurriedhelix129/bluut/blob/main/docs/CHANGELOG.md");
+  await expect(version.getByRole("link", { name: "変更の履歴" })).toHaveAttribute("href", "https://github.com/tomiz129/bluut/blob/main/docs/CHANGELOG.md");
   await version.getByRole("button", { name: "閉じる" }).click();
   await expect(version).toBeHidden();
 

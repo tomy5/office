@@ -62,7 +62,7 @@
 - 行は、表示順に並べ直して書く。消した行の跡や、使わなくなった辞書の値は残さない
 - 計算列は、encoding を "formula" にして、値を書かない。開いたら計算する
 - ZIP は自作。圧縮と展開は、ブラウザ標準の CompressionStream / DecompressionStream の deflate で行う。ZIP64 と暗号化は扱わない
-- 中に入れる項目は 65,534 件まで（MAX_ZIP_ENTRIES）。65,535 件は、読むときに ZIP64 の目印と見分けられず断るので、書く前に止める。以前は 65,535 件を書けてしまい、保存したのに開き直せなかった（[Issue #108](https://github.com/unhurriedhelix129/bluut/issues/108)）
+- 中に入れる項目は 65,534 件まで（MAX_ZIP_ENTRIES）。65,535 件は、読むときに ZIP64 の目印と見分けられず断るので、書く前に止める。以前は 65,535 件を書けてしまい、保存したのに開き直せなかった（[Issue #108](https://github.com/tomiz129/bluut/issues/108)）
 - 標準の圧縮では圧縮レベルを選べない。性能への影響は[圧縮方式の比較](#bluut-の圧縮は-deflate)を参照
 
 ### 計算列の復元に必要なメモリ

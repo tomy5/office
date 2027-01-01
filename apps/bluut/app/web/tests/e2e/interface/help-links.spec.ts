@@ -9,7 +9,7 @@ test("ヘルプの「GitHub」で GitHub のページを新しいタブで開く
   const opened = context.waitForEvent("page");
   await (await ribbonButton(page, "GitHub")).click();
   const tab = await opened;
-  await expect.poll(() => tab.url()).toBe("https://github.com/unhurriedhelix129/bluut");
+  await expect.poll(() => tab.url()).toBe("https://github.com/tomiz129/bluut");
 });
 
 test("ヘルプの「不具合を報告」で、書く欄と環境の入った GitHub の入力画面を新しいタブで開く。ブックの名前と表の内容は入れない", async ({ page, context }) => {
@@ -20,7 +20,7 @@ test("ヘルプの「不具合を報告」で、書く欄と環境の入った G
   const opened = context.waitForEvent("page");
   await (await ribbonButton(page, "不具合を報告")).click();
   const tab = await opened;
-  await expect.poll(() => tab.url()).toContain("https://github.com/unhurriedhelix129/bluut/issues/new?");
+  await expect.poll(() => tab.url()).toContain("https://github.com/tomiz129/bluut/issues/new?");
   const body = new URL(tab.url()).searchParams.get("body")!;
   expect(body).toContain("## 何が起きましたか");
   expect(body).toContain(await page.evaluate(() => navigator.userAgent));

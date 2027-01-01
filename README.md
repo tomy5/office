@@ -2,7 +2,7 @@
 
 **English** · [日本語](README.ja.md)
 
-[Open office](https://unhurriedhelix129.github.io/office/)
+[Open office](https://tomiz129.github.io/office/)
 
 [Bluut](apps/bluut/README.md) is a spreadsheet app, and [Vleet](apps/vleet/README.md) is a document editor. Both are developed on the `develop` branch of this repository.
 
@@ -110,8 +110,8 @@ Use Node.js 26, npm, Git, and GitHub CLI with write access to the target reposit
 
 The [export script](tools/export.mjs) extracts only the selected app, shared code, the app's icons and brand source assets, and required licenses and policies. Because commits are created in a clone of the target public repository, office's commit history and remote configuration are not included. Verified source is pushed to the target repository's `develop` branch, and `main` advances by one commit per release.
 
-- [Bluut](https://github.com/unhurriedhelix129/bluut/actions) registers a release candidate on `integration/nightly` and triggers the nightly integration after the Mac tests and lightweight checks succeed. After the command returns, verify the full test suite, integration, and GitHub Pages deployment in that order. The procedure stops if a different unpublished candidate exists.
-- [Vleet](https://github.com/unhurriedhelix129/vleet/actions) updates `main` after checks on `develop` succeed and waits for the GitHub Pages deployment.
+- [Bluut](https://github.com/tomiz129/bluut/actions) registers a release candidate on `integration/nightly` and triggers the nightly integration after the Mac tests and lightweight checks succeed. After the command returns, verify the full test suite, integration, and GitHub Pages deployment in that order. The procedure stops if a different unpublished candidate exists.
+- [Vleet](https://github.com/tomiz129/vleet/actions) updates `main` after checks on `develop` succeed and waits for the GitHub Pages deployment.
 
 If interrupted, check Actions and the relevant branches, then resume with the same changes from step 1. Do not add another commit to `main` if the changes are already there. If only deployment failed, rerun the relevant Actions workflow.
 

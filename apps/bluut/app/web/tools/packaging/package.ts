@@ -30,7 +30,7 @@ export const README = `Bluut
   .wasm は application/wasm、.woff2 は font/woff2、.svg は image/svg+xml
 - 更新するときは、フォルダの中身をすべて入れ替えてください（古いファイルは消してかまいません）
 - アプリは同一オリジンのファイルだけを取得し、ブックのデータをサーバーに送信しません
-- くわしい手順：https://unhurriedhelix129.github.io/bluut/docs/enterprise.html#intranet
+- くわしい手順：https://tomiz129.github.io/bluut/docs/enterprise.html#intranet
 
 [English]
 Put the contents of this folder (bluut/) on your internal web server as they are.
@@ -42,7 +42,7 @@ Any path works (e.g. https://intra.example.co.jp/tools/bluut/).
   .wasm application/wasm, .woff2 font/woff2, .svg image/svg+xml.
 - To update, replace the whole folder contents (old files can be deleted).
 - The app fetches files from its own origin only. It does not send workbook data to the server.
-- Details (Japanese): https://unhurriedhelix129.github.io/bluut/docs/enterprise.html#intranet
+- Details (Japanese): https://tomiz129.github.io/bluut/docs/enterprise.html#intranet
 
 License: Apache License 2.0 (see LICENSE and NOTICE).
 `;

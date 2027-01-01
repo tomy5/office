@@ -9,7 +9,7 @@
 ## 用意する
 
 1. Node 25 以上と、VS Code 1.150 以上を入れる
-2. [GitHub の Releases](https://github.com/unhurriedhelix129/bluut/releases/latest) から `bluut-macro-（バージョン）.vsix` をダウンロードする
+2. [GitHub の Releases](https://github.com/tomiz129/bluut/releases/latest) から `bluut-macro-（バージョン）.vsix` をダウンロードする
 3. VS Code の拡張機能の画面で、右上の「…」から「VSIX からのインストール…」を選び、ダウンロードしたファイルを指定する
 
 - 拡張は自動では新しくならない。Bluut が新しくなったら入れ直す

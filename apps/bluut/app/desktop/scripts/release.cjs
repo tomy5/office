@@ -11,7 +11,7 @@ const web = path.join(root, "app/web");
 const desktop = path.join(root, "app/desktop");
 const manifest = path.join(root, "out/release.json");
 const log = path.join(root, "docs/CHANGELOG.md");
-const repo = "unhurriedhelix129/bluut";
+const repo = "tomiz129/bluut";
 const query = (cmd, ...args) => execFileSync(cmd, args, { cwd: root, encoding: "utf8" }).trim();
 const git = (...args) => query("git", ...args);
 const run = (cwd, cmd, ...args) => execFileSync(cmd, args, { cwd, stdio: "inherit" });
